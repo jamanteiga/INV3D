@@ -4,7 +4,7 @@ import { useStore } from '../core/store';
 import { saveText } from '../core/files';
 import { Modal } from './Panels';
 import { UnitsTab, LabelsTab, BoltsTab, BudgetTab, StatusTab, RevTab } from './FabTabs';
-import { collectFlats, nest, placedPolys, nestDxf, buildSpools, spoolSvg, spoolsCsv, assemblyDrawing, partDrawings, type NestPiece } from './fab';
+import { collectFlats, nest, placedPolys, nestDxf, buildSpools, spoolSvg, spoolsCsv, assemblyDrawing, partDrawings, fabDrawing, type NestPiece } from './fab';
 
 const SHEETS: [number, number][] = [[1000, 2000], [1250, 2500], [1500, 3000]];
 const f = (x: number, d = 1) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -97,6 +97,7 @@ function DrawTab({ onClose }: { onClose: () => void }) {
   return (<>
     <p className="phelp">Crea dibujos nuevos a partir del ensamblaje activo. Después se editan como cualquier dibujo (cotas, notas, cajetín).</p>
     <div className="ai-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+      <button className="btn primary" disabled={busy} onClick={() => go(fabDrawing)}>Plano de fabricación (isométrica con globos, peso y CdG + desarrollos 1:1)</button>
       <button className="btn" disabled={busy} onClick={() => go(assemblyDrawing)}>Plano de montaje (alzado, planta, isométrica, globos y lista de piezas)</button>
       <button className="btn" disabled={busy || !n} onClick={() => go(() => partDrawings())}>Planos de taller ({n} pieza{n === 1 ? '' : 's'} distintas: vistas + desarrollo si es chapa)</button>
     </div>

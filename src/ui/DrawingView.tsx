@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, type State } from '../core/store';
 import { cad, type ProjSource } from '../core/cadClient';
 import { flattenPath, bboxOf, type P2 } from '../core/svgpath';
-import { SHEETS, VIEW_CAMERAS, VIEW_NAMES, nextLabel, drawStyle, type DrawingDoc, type DView, type DAnn, type DDim } from '../core/drawing';
+import { hvacFlatResult } from '../core/hvacflat';
+import { SHEETS, sheetWH, VIEW_CAMERAS, VIEW_NAMES, nextLabel, drawStyle, type DrawingDoc, type DView, type DAnn, type DDim } from '../core/drawing';
 import { v3, uid, type PartDoc, type V3 } from '../core/doc';
 import type { AsmDoc } from '../core/asm';
 import { fmt } from '../core/expr';
@@ -54,10 +55,12 @@ export function getProjection(s: State, v: DView): Promise<ProjData> | null {
   const key = src.kind === 'part' ? src.doc : src.asm;
   let m = projStore.get(key);
   if (!m) { m = new Map(); projStore.set(key, m); }
-  const k = v.breakout ? `${v.dir}|bo|${JSON.stringify(v.breakout)}` : v.kind === 'section' ? JSON.stringify(v.section && [v.section.origin, v.section.normal, v.section.x, v.section.path ?? null]) : v.kind === 'aux' ? JSON.stringify(v.aux && [v.aux.toward, v.aux.x]) : v.kind === 'flat' ? 'flat' : v.dir;
+  const k = v.breakout ? `${v.dir}|bo|${JSON.stringify(v.breakout)}` : v.kind === 'section' ? JSON.stringify(v.section && [v.section.origin, v.section.normal, v.section.x, v.section.path ?? null]) : v.kind === 'aux' ? JSON.stringify(v.aux && [v.aux.toward, v.aux.x]) : v.kind === 'flat' ? `flat${v.piece ?? ''}` : v.dir;
   if (!m.has(k) && v.kind === 'flat') {
     if (src.kind !== 'part') return null;
-    const pr = cad.flat(src.doc).then((r) => {
+    const hs = (src.doc as { hvacSpec?: import('../core/hvac').HvacSpec }).hvacSpec;
+    const hf = hs ? hvacFlatResult(hs, v.piece) : null;
+    const pr = (hf && hf.paths.length ? Promise.resolve(hf) : cad.flat(src.doc)).then((r) => {
       const vis = r.paths.flatMap((d) => flattenPath(d)).map((pl) => pl.map(([x, y]) => [x, -y] as P2));
       const data: ProjData = { vis, hid: [], cut: [], bbox: bboxOf(vis), circles: detectCircles(vis), center: [0, 0, 0], bends: r.bends.map((b) => ({ a: b.a as P2, b: b.b as P2, label: b.label })), flat: { t: r.t, r: r.r, k: r.k } };
       resolved.set(pr, data);
@@ -94,7 +97,7 @@ export function bomForDrawing(s: State, drw: DrawingDoc) {
   const d = s.docData(v.source) as AsmDoc | null;
   if (!d || d.format !== 'inv3d.assembly') return null;
   const rows = bomRows(s, d).filter((r) => (r.level ?? 0) === 0);
-  const [W] = SHEETS[drw.sheet];
+  const [W] = sheetWH(drw);
   const cols = [{ w: 10, k: 'item' }, { w: 12, k: 'qty' }, { w: 45, k: 'pn' }, { w: 63, k: 'desc' }, { w: 30, k: 'mat' }, { w: 20, k: 'mass' }] as const;
   const x0 = W - 10 - 180, y0 = 10 + tbHeight(drw);
   const all = [{ item: 'Pos.', qty: 'Cant.', pn: 'Nº de pieza', desc: 'Descripción', mat: 'Material', mass: 'Masa kg' }, ...rows.slice(0, 30).map((r, i) => ({
@@ -110,7 +113,7 @@ export function bomForDrawing(s: State, drw: DrawingDoc) {
 export async function sheetPrims(s: State): Promise<{ W: number; H: number; prims: Prim[] }> {
   const drw = s.drw;
   await Promise.all(drw.views.map((v) => getProjection(s, v)).filter(Boolean));
-  const [W, H] = SHEETS[drw.sheet];
+  const [W, H] = sheetWH(drw);
   return { W, H, prims: buildSheet({ drw: withModelDims(s, drw), proj: projNow(s), bom: bomForDrawing(s, drw) }) };
 }
 
@@ -181,8 +184,9 @@ export default function DrawingView() {
   const [, setTick] = useState(0);
   const [loading, setLoading] = useState<Record<string, string>>({});
   const svgRef = useRef<SVGSVGElement>(null);
-  const [W, H] = SHEETS[drw.sheet];
+  const [W, H] = sheetWH(drw);
   const [vb, setVb] = useState<[number, number, number, number]>([-10, -10, W + 20, H + 20]);
+  useEffect(() => { setVb([-10, -10, W + 20, H + 20]); }, [W, H]);
   const [vmenu, setVmenu] = useState<{ x: number; y: number; id: string } | null>(null);
   useEffect(() => setVb([-10, -10, W + 20, H + 20]), [W, H]);
   // Zoom › Todo (T o Inicio): la hoja completa
@@ -669,7 +673,7 @@ function createSection(pv: DView, A: P2, B: P2, mids: P2[] = [], aligned = false
   const id = uid('v');
   const w = g.rect[2] - g.rect[0], h = g.rect[3] - g.rect[1];
   const dist = Math.abs(n2[0]) > Math.abs(n2[1]) ? w + 25 : h + 25;
-  const [SW, SH] = SHEETS[s.drw.sheet];
+  const [SW, SH] = sheetWH(s.drw);
   let px = pv.x + n2[0] * dist, py = pv.y + n2[1] * dist;
   // si se sale de la hoja, se coloca en el hueco libre más amplio a la derecha o arriba
   if (px - w / 2 < 12 || px + w / 2 > SW - 12 || py - h / 2 < 12 || py + h / 2 > SH - 12) {
@@ -725,7 +729,7 @@ function createDetail(pv: DView, C: P2, r: number) {
   if (r < 2) { s.notify('Radio demasiado pequeño', 'error'); return; }
   const label = nextLabel(s.drw.views);
   const id = uid('v');
-  const k = 2, [W] = SHEETS[s.drw.sheet];
+  const k = 2, [W] = sheetWH(s.drw);
   const nv: DView = {
     id, name: `Detalle ${label}`, source: pv.source, dir: pv.dir, scale: pv.scale * k, hidden: pv.hidden, parent: pv.id, kind: 'detail', label,
     x: Math.min(W - 15 - r * k, g.rect[2] + 20 + r * k), y: C[1], detail: { c: [C[0] - pv.x, C[1] - pv.y], r },

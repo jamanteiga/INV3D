@@ -3,6 +3,8 @@ import type { V3 } from './doc';
 
 export type SheetSize = 'A4' | 'A3' | 'A2' | 'A1' | 'A0';
 export const SHEETS: Record<SheetSize, [number, number]> = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
+/** Medidas de la hoja: las del formato, o las de una hoja libre (sin formato, p. ej. desarrollos a 1:1) */
+export const sheetWH = (d: { sheet: SheetSize; free?: [number, number] | null }): [number, number] => d.free ?? SHEETS[d.sheet];
 
 export type ViewDir = 'front' | 'top' | 'right' | 'left' | 'back' | 'bottom' | 'iso';
 export const VIEW_NAMES: Record<ViewDir, string> = {
@@ -53,6 +55,8 @@ export interface DView {
   holeNotes?: boolean;
   /** Mostrar el centro de gravedad del modelo en esta vista */
   showCog?: boolean;
+  /** Desarrollo de una sola pieza de un codo/virola HVAC (índice) */
+  piece?: number;
   /** Escala propia (no sigue a la de la vista padre) */
   ownScale?: boolean;
 }
@@ -73,7 +77,7 @@ export interface DDim {
   /** La referencia del modelo ya no existe */
   orphan?: boolean;
 }
-export interface DNote { id: string; x: number; y: number; text: string; size: number }
+export interface DNote { id: string; x: number; y: number; text: string; size: number; anchor?: 'start' | 'middle' | 'end' }
 export type AnnKind = 'balloon' | 'leader' | 'surface' | 'weld' | 'centerline' | 'centermark' | 'hole' | 'fcf' | 'datum';
 export type GdtSym = 'straight' | 'flat' | 'circ' | 'cyl' | 'profl' | 'profs' | 'perp' | 'angle' | 'par' | 'pos' | 'conc' | 'sym' | 'runout' | 'truns';
 export const GDT_NAMES: Record<GdtSym, string> = {
@@ -94,7 +98,7 @@ export type TableKind = 'hole' | 'rev' | 'bend';
 export interface DTable { id: string; kind: TableKind; view?: string; x: number; y: number }
 export interface DRev { rev: string; desc: string; date: string; by: string }
 /** Contenido propio de cada hoja. */
-export interface SheetPage { name: string; sheet: SheetSize; views: DView[]; dims: DDim[]; notes: DNote[]; anns: DAnn[]; tables: DTable[]; bom: DrawingDoc['bom'] }
+export interface SheetPage { name: string; sheet: SheetSize; free?: [number, number] | null; views: DView[]; dims: DDim[]; notes: DNote[]; anns: DAnn[]; tables: DTable[]; bom: DrawingDoc['bom'] }
 export interface TitleBlock {
   title: string; partNumber: string; material: string; designer: string; checker: string; date: string; company: string; revision: string; scale: string;
   project?: string; description?: string; approved?: string; approvedDate?: string; generalTol?: string; finish?: string; mass?: string; stock?: string;
@@ -157,6 +161,8 @@ export interface DrawingDoc {
   format: 'inv3d.drawing';
   version: 1;
   sheet: SheetSize;
+  /** Hoja libre sin formato ni cajetín (ancho, alto en mm) */
+  free?: [number, number] | null;
   views: DView[];
   dims: DDim[];
   notes: DNote[];
@@ -206,7 +212,7 @@ export const DRAW_STD: Record<'ISO' | 'DIN' | 'ANSI', DrawStyle> = {
 export function drawStyle(d: Pick<DrawingDoc, 'std' | 'style'>): DrawStyle { return { ...DRAW_STD[d.std ?? 'ISO'], ...(d.style ?? {}) }; }
 
 export function extractPage(d: DrawingDoc, name?: string): SheetPage {
-  return { name: name ?? d.pages?.[d.page ?? 0]?.name ?? `Hoja${(d.page ?? 0) + 1}`, sheet: d.sheet, views: d.views, dims: d.dims, notes: d.notes, anns: d.anns ?? [], tables: d.tables ?? [], bom: d.bom ?? null };
+  return { name: name ?? d.pages?.[d.page ?? 0]?.name ?? `Hoja${(d.page ?? 0) + 1}`, sheet: d.sheet, free: d.free ?? null, views: d.views, dims: d.dims, notes: d.notes, anns: d.anns ?? [], tables: d.tables ?? [], bom: d.bom ?? null };
 }
 /** Todas las hojas con la activa al día. */
 export function allPages(d: DrawingDoc): SheetPage[] {
@@ -217,7 +223,7 @@ export function allPages(d: DrawingDoc): SheetPage[] {
 export function loadPage(d: DrawingDoc, i: number) {
   const pages = allPages(d); const p = pages[i]; if (!p) return;
   d.pages = pages; d.page = i;
-  d.sheet = p.sheet; d.views = p.views; d.dims = p.dims; d.notes = p.notes; d.anns = p.anns; d.tables = p.tables; d.bom = p.bom;
+  d.sheet = p.sheet; d.free = p.free ?? null; d.views = p.views; d.dims = p.dims; d.notes = p.notes; d.anns = p.anns; d.tables = p.tables; d.bom = p.bom;
 }
 
 /** Plantilla de cajetín elegida como predeterminada (Plantilla de cajetín › Por defecto) */

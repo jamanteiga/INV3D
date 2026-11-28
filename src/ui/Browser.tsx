@@ -456,7 +456,7 @@ function DrwTree({ setMenu }: { setMenu: (m: Menu) => void }) {
             { label: 'Nueva hoja', run: drwActions.addSheet },
             ...(pages.length > 1 ? [{ label: 'Eliminar hoja', danger: true, run: () => drwActions.deleteSheet(i) }] : []),
           ] }); }}>
-          <Icon name="sheets" size={16} /><span className="tree-name">{pg.name} ({pg.sheet})</span>{i === cur && <span className="tree-count">activa</span>}
+          <Icon name="sheets" size={16} /><span className="tree-name">{pg.name} ({pg.free ? "libre" : pg.sheet})</span>{i === cur && <span className="tree-count">activa</span>}
         </div>
         {i === cur && (<>
           {s.drw.views.map((v) => (

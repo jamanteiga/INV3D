@@ -14,7 +14,7 @@ import { CONTENT } from '../core/content';
 import { FASTENER_SIZES, fsize, planFix, makeBolt, makeStud, makeNut, makeWasher, quatZTo, type FStd, type FixKind } from '../core/fasteners';
 import { makeEval, fmt } from '../core/expr';
 import { cad, type MeshData } from '../core/cadClient';
-import { projectedDir, drawStyle, SHEETS, SCALES, VIEW_NAMES, scaleLabel, allPages, loadPage, extractPage, type DView, type TableKind } from '../core/drawing';
+import { projectedDir, drawStyle, SHEETS, sheetWH, SCALES, VIEW_NAMES, scaleLabel, allPages, loadPage, extractPage, type DView, type TableKind } from '../core/drawing';
 import { writeDxf, type DxfDoc } from '../core/dxf';
 import { saveText } from '../core/files';
 import { getProjection, viewGeom, sheetPrims } from './DrawingView';
@@ -1000,7 +1000,7 @@ export const drwActions = {
   selView,
   placeBase: async (source: string, dir: DView['dir'], scale: number, hidden: boolean) => {
     const s = S();
-    const [W, H] = SHEETS[s.drw.sheet];
+    const [W, H] = sheetWH(s.drw);
     const id = uid('v');
     const src = s.docData(source) as any;
     s.commitDrw((d) => {
@@ -1047,7 +1047,7 @@ export const drwActions = {
     const tmp = { ...S(), drw: { ...S().drw, views: [...S().drw.views, nv] } } as typeof s;
     const gc = viewGeom(tmp, nv); if (!gc) return;
     const wc = gc.rect[2] - gc.rect[0], hc = gc.rect[3] - gc.rect[1];
-    const [W, H] = SHEETS[s.drw.sheet];
+    const [W, H] = sheetWH(s.drw);
     if (side === 'right') nv.x = v.x + w / 2 + 20 + wc / 2;
     else if (side === 'left') nv.x = v.x - w / 2 - 20 - wc / 2;
     else if (side === 'down') nv.y = v.y - h / 2 - 20 - hc / 2;
@@ -1075,7 +1075,7 @@ export const drwActions = {
     const s = S();
     const src = s.docData(source) as PartDoc | null;
     if (!src || src.format !== 'inv3d.part' || !src.features.some((f) => f.type.startsWith('sm_'))) return s.notify('Elige una pieza de chapa abierta', 'error');
-    const [W, H] = SHEETS[s.drw.sheet];
+    const [W, H] = sheetWH(s.drw);
     const id = uid('v');
     s.commitDrw((d) => { d.views.push({ id, name: 'Desarrollo', source, dir: 'top', scale: 1, x: W * 0.35, y: H * 0.45, hidden: false, kind: 'flat' }); });
     useStore.setState({ selItem: id, dialog: null });
@@ -1091,7 +1091,7 @@ export const drwActions = {
   clearBreaks: () => { const v = selView(); if (v) S().commitDrw((d) => { const t = d.views.find((x) => x.id === v.id)!; delete t.breaks; delete t.crop; }); },
   // ---------- Tablas ----------
   addTable: (kind: TableKind) => {
-    const s = S(); const [W, H] = SHEETS[s.drw.sheet];
+    const s = S(); const [W, H] = sheetWH(s.drw);
     let view: string | undefined;
     if (kind !== 'rev') {
       const sv = selView();
@@ -1230,7 +1230,7 @@ export const drwActions = {
     const s = S();
     const svg = document.querySelector('.sheet-svg') as SVGSVGElement | null;
     if (!svg) return;
-    const [W, H] = SHEETS[s.drw.sheet];
+    const [W, H] = sheetWH(s.drw);
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute('viewBox', `0 0 ${W} ${H}`); clone.setAttribute('width', `${W}mm`); clone.setAttribute('height', `${H}mm`);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');

@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.57.2
+## Versión 0.58
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,12 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.58** — plano de fabricación automático (ensamblaje: **HVAC › Ingeniería › Plano de fabricación**, **Mecánica › Fabricación › Plano de fabricación** o Fabricación › Planos)
+- **Hoja 1** (A3): **isométrica** del conjunto colocada a la izquierda, **globos de todas las piezas** con su **lista de piezas**, símbolo del **centro de gravedad** en la vista y, debajo, **peso total del conjunto** y **CdG (X, Y, Z)**.
+- **Hoja 2 «Desarrollos 1:1»**: hoja **libre, sin formato ni cajetín, a escala 1:1**, con el **desarrollo de cada pieza de chapa** (conductos rectangulares, transiciones, reducciones, piezas de chapa, y cada pieza de los codos: tapas, garganta, talón y gajos; virolas) colocados de izquierda a derecha con separación suficiente. En el centro de cada uno: **nombre de la pieza, cantidad y espesor**. Lista para exportar a **DXF** a escala real.
+- Al terminar se pide **guardar el dibujo** (en la carpeta del proyecto si está definida).
+- Hojas libres: el árbol las marca como «(libre)»; el encuadre se ajusta al cambiar de hoja.
 
 **Novedades 0.57.2** — dibujo
 - **Transiciones y superficies libres en las vistas**: las transiciones rectangular-circular, reducciones y desvíos (caras solevadas de chapa) y cualquier cara B-spline salen con su **contorno aparente** y sus aristas, visibles u ocultas según el resto del modelo (antes podían no dibujarse).

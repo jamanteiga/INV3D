@@ -1,7 +1,7 @@
 import type React from "react";
 import { useMemo, useState } from 'react';
 import { useStore } from '../core/store';
-import { TB_PRESETS, TB_FIELDS, SHEETS, ZONES, tbTemplate, type TbTemplate, type TbCell, type TbLabel, type SheetOverlay, type Corner } from '../core/drawing';
+import { TB_PRESETS, TB_FIELDS, SHEETS, sheetWH, ZONES, tbTemplate, type TbTemplate, type TbCell, type TbLabel, type SheetOverlay, type Corner } from '../core/drawing';
 import { dxfToGeo, dwgToGeo, dgnToGeo, normalizeGeo, fieldForTag } from '../core/cad2d';
 import { tbValue } from '../core/sheet';
 import { saveText, pickFile } from '../core/files';
@@ -216,7 +216,7 @@ async function readOverlay(f: File, scale: number): Promise<SheetOverlay> {
 export function SheetTplDialog({ onClose }: { onClose: () => void }) {
   const s = useStore();
   const d = s.drw;
-  const [W, H] = SHEETS[d.sheet];
+  const [W, H] = sheetWH(d);
   const [scale, setScale] = useState(1);
   const imp = async (key: 'sheetTpl' | 'borderTpl' | 'revTpl' | 'copyright') => {
     const f = await pickFile('.dxf,.dwg,.dgn'); if (!f) return;

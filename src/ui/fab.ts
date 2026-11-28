@@ -238,3 +238,77 @@ export async function partDrawings(max = 25) {
   }
   S().notify(`${n} plano(s) de taller creados${parts.length > max ? ` (de ${parts.length}; máximo ${max} por orden)` : ''}`);
 }
+
+/** Plano de fabricación automático del ensamblaje activo:
+ *  hoja 1: isométrica a la izquierda con globos de todas las piezas, lista de piezas, peso total y centro de gravedad;
+ *  hoja 2 (libre, 1:1, sin formato): desarrollo de cada pieza de chapa con nombre, cantidad y espesor en su centro,
+ *  colocadas de izquierda a derecha sin interferencias. Al final se pide guardar el dibujo. */
+export async function fabDrawing() {
+  const s = S(); if (s.kind !== 'assembly') return s.notify('Abre el ensamblaje', 'error');
+  const asmId = s.active, nm = s.fileName.replace(/\.[^.]+$/, '');
+  const occs = live(); const { cogOf } = await import('./fab2');
+  const all = S().asm.occurrences.filter((o) => !o.suppressed).map((o) => o.id); const g = cogOf(all);
+  const count = new Map<string, number>(); for (const o of occs) count.set(o.part, (count.get(o.part) ?? 0) + 1);
+  const { getProjection } = await import('./DrawingView');
+  const { sheetWH } = await import('../core/drawing');
+  S().newDocument('drawing');
+  // ---- Hoja 1: isométrica, globos, lista de piezas, peso y CdG ----
+  await drwActions.placeBase(asmId, 'iso', 1, false); const iso = lastView();
+  const [W, H] = sheetWH(S().drw);
+  const pr = getProjection(S(), S().drw.views.find((v) => v.id === iso)!); const pd = pr ? await pr : null;
+  S().commitDrw((d) => {
+    const v = d.views.find((x) => x.id === iso)!; v.showCog = true;
+    if (pd) { const bw = (pd.bbox[2] - pd.bbox[0]) * v.scale, bh = (pd.bbox[3] - pd.bbox[1]) * v.scale; v.x = 10 + 40 + bw / 2; v.y = Math.max(20 + bh / 2, H - 20 - bh / 2 - 10); }
+    else { v.x = W * 0.3; v.y = H * 0.55; }
+    d.title.title ||= `Fabricación ${nm}`;
+  });
+  sel(iso); await drwActions.autoBalloons();
+  const vv = S().drw.views.find((x) => x.id === iso)!;
+  const gy = pd ? vv.y - ((pd.bbox[3] - pd.bbox[1]) * vv.scale) / 2 - 16 : 40;
+  S().commitDrw((d) => {
+    d.notes.push({ id: `n${Date.now().toString(36)}a`, x: vv.x, y: Math.max(16, gy), size: 3.5, anchor: 'middle', text: `PESO TOTAL DEL CONJUNTO: ${g.kg.toFixed(1).replace('.', ',')} kg` });
+    d.notes.push({ id: `n${Date.now().toString(36)}b`, x: vv.x, y: Math.max(11, gy - 5.5), size: 3, anchor: 'middle', text: `CENTRO DE GRAVEDAD (X, Y, Z): ${g.cog.map((c) => Math.round(c)).join(', ')} mm` });
+  });
+  // ---- Hoja 2: desarrollos a 1:1 en hoja libre ----
+  drwActions.addSheet();
+  S().commitDrw((d) => { d.free = [1000, 1000]; const pg = d.pages?.[d.page ?? 0]; if (pg) pg.name = 'Desarrollos 1:1'; });
+  type Item = { pid: string; piece?: number; title: string; qty: number; t: number };
+  const items: Item[] = [];
+  for (const [pid, n] of count) {
+    const pd2 = partOf(pid); if (!pd2 || !('features' in pd2)) continue;
+    const pn = pd2.iProperties?.partNumber ?? pid;
+    if (pd2.hvacSpec) {
+      const r = hvacFlatPieces(pd2.hvacSpec);
+      if (r) { const t = hvacThick(pd2.hvacSpec); r.pieces.forEach((p, i) => items.push({ pid, piece: i, title: `${pn} · ${p.name}`, qty: p.qty * n, t })); continue; }
+    }
+    if (pd2.features.some((f) => String(f.type).startsWith('sm_'))) items.push({ pid, title: pn, qty: n, t: NaN });
+  }
+  if (!items.length) S().notify('El ensamblaje no tiene piezas de chapa desarrollables: la hoja de desarrollos queda vacía', 'error');
+  const placed: { id: string; it: Item; w: number; h: number; t: number }[] = [];
+  for (const it of items) {
+    const id = `v${Date.now().toString(36)}${placed.length}`;
+    S().commitDrw((d) => { d.views.push({ id, name: 'Desarrollo', source: it.pid, dir: 'top', scale: 1, x: 0, y: 0, hidden: false, kind: 'flat', ...(it.piece != null ? { piece: it.piece } : {}) } as typeof d.views[number]); });
+    try {
+      const p = getProjection(S(), S().drw.views.find((x) => x.id === id)!); const q = p ? await p : null;
+      if (!q) throw new Error('sin desarrollo');
+      placed.push({ id, it, w: q.bbox[2] - q.bbox[0], h: q.bbox[3] - q.bbox[1], t: Number.isFinite(it.t) ? it.t : (q.flat?.t ?? NaN) });
+    } catch (e) { S().commitDrw((d) => { d.views = d.views.filter((x) => x.id !== id); }); S().notify(`${it.title}: ${(e as Error).message}`, 'error'); }
+  }
+  const maxH = Math.max(200, ...placed.map((p) => p.h)), M = 60, gapOf = (w: number) => Math.max(80, 0.08 * w);
+  let x = M; const yc = M + 40 + maxH / 2;
+  S().commitDrw((d) => {
+    for (const p of placed) {
+      const v = d.views.find((q) => q.id === p.id)!; v.x = x + p.w / 2; v.y = yc;
+      const th = Math.max(5, Math.min(30, Math.min(p.w, p.h) / 12, (0.92 * p.w) / (Math.max(10, p.it.title.length) * 0.55)));
+      const tl = [p.it.title, `CANTIDAD: ${p.it.qty}`, `ESPESOR: ${Number.isFinite(p.t) ? String(Math.round(p.t * 100) / 100).replace('.', ',') : '—'} mm`];
+      tl.forEach((t, i) => d.notes.push({ id: `n${Date.now().toString(36)}${p.id}${i}`, x: v.x, y: yc + th * 1.6 * (1 - i) - th / 2, size: i === 0 ? th : th * 0.85, anchor: 'middle', text: t }));
+      x += p.w + gapOf(p.w);
+    }
+    d.free = [Math.max(400, x - gapOf(0) + M), maxH + 2 * M + 80];
+  });
+  drwActions.gotoSheet(0);
+  S().notify(`Plano de fabricación de ${nm}: isométrica con globos, peso ${g.kg.toFixed(1)} kg y CdG; ${placed.length} desarrollo(s) a 1:1 en la hoja 2`);
+  // guardar en la carpeta del proyecto
+  const { saveDoc } = await import('../core/files');
+  await saveDoc(true);
+}

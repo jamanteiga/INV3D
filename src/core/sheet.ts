@@ -1,6 +1,6 @@
 // Geometría de la hoja de plano: vistas (incluidas secciones y detalles), cotas, anotaciones, cajetín
 // y lista de piezas, como primitivas comunes para la pantalla (SVG) y las exportaciones (PDF, DXF, SVG).
-import { SHEETS, ZONES, scaleLabel, drawStyle, DRAW_STD, tbTemplate, type SheetOverlay, type DrawingDoc, type DView, type DDim, type DAnn, type DBreak, type GdtSym, type DrawStyle } from './drawing';
+import { SHEETS, sheetWH, ZONES, scaleLabel, drawStyle, DRAW_STD, tbTemplate, type SheetOverlay, type DrawingDoc, type DView, type DDim, type DAnn, type DBreak, type GdtSym, type DrawStyle } from './drawing';
 
 /** Estilo activo (lo fija buildSheet con la norma del plano). */
 let ST: DrawStyle = DRAW_STD.ISO;
@@ -522,7 +522,7 @@ export function tbValue(drw: DrawingDoc, field: string): string {
   return t[field] ?? '';
 }
 export function titleBlockGeometry(drw: DrawingDoc) {
-  const [W] = SHEETS[drw.sheet];
+  const [W] = sheetWH(drw);
   const tpl = tbTemplate(drw);
   const x0 = W - 10 - tpl.w, y0 = 10;
   return {
@@ -540,7 +540,8 @@ export function titleBlockGeometry(drw: DrawingDoc) {
 const ZONE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 /** Rectángulos de las partes de la hoja (para doble clic): cajetín, revisiones, copyright */
 export function sheetParts(drw: DrawingDoc): { kind: 'tb' | 'rev' | 'copy' | 'sheet'; x: number; y: number; w: number; h: number }[] {
-  const [W, H] = SHEETS[drw.sheet];
+  if (drw.free) return [];
+  const [W, H] = sheetWH(drw);
   const out: ReturnType<typeof sheetParts> = [];
   const tbOn = !drw.sheetTpl?.hideTb, tpl = tbTemplate(drw);
   if (tbOn) out.push({ kind: 'tb', x: W - 10 - tpl.w, y: 10, w: tpl.w, h: tpl.h });
@@ -563,7 +564,8 @@ function overlayPrims(o: SheetOverlay, x0: number, y0: number, drw: DrawingDoc, 
   return P;
 }
 export function frameAndOverlays(drw: DrawingDoc): Prim[] {
-  const [W, H] = SHEETS[drw.sheet];
+  if (drw.free) return [];
+  const [W, H] = sheetWH(drw);
   const P: Prim[] = [];
   if (drw.sheetTpl) P.push(...overlayPrims(drw.sheetTpl, 0, 0, drw, 'frame'));
   else if (drw.borderTpl) P.push(...overlayPrims(drw.borderTpl, 0, 0, drw, 'frame'));
@@ -616,7 +618,7 @@ export function geomOf(drw: DrawingDoc, proj: (v: DView) => ProjData | null, v: 
 
 export function buildSheet({ drw, proj, bom }: SheetInput): Prim[] {
   ST = drawStyle(drw);
-  const [W, H] = SHEETS[drw.sheet];
+  const [W, H] = sheetWH(drw);
   const P: Prim[] = [];
   P.push(...frameAndOverlays(drw));
   // Vistas
@@ -744,9 +746,9 @@ export function buildSheet({ drw, proj, bom }: SheetInput): Prim[] {
       y -= 6;
     }
   }
-  for (const n of drw.notes) P.push({ t: 'txt', cls: 'note', x: n.x, y: n.y, h: n.size, text: n.text, id: n.id });
+  for (const n of drw.notes) P.push({ t: 'txt', cls: 'note', x: n.x, y: n.y, h: n.size, text: n.text, id: n.id, ...(n.anchor ? { anchor: n.anchor } : {}) });
   // Cajetín
-  if (drw.sheetTpl?.hideTb) return finishSheet(P, drw, bom);
+  if (drw.sheetTpl?.hideTb || drw.free) return finishSheet(P, drw, bom);
   const tb = titleBlockGeometry(drw);
   for (const c of tb.cells) {
     P.push({ t: 'pl', cls: 'tb', pts: [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h], [c.x, c.y]] });

@@ -280,6 +280,7 @@ export default function Ribbon() {
               <Small icon="shell" label="Aislamiento" onClick={() => s.open({ kind: 'insulate' } as never)} title="Aislamiento asociado a las piezas (lana, lana + aluminio o chapa, espuma elastomérica, interior), mínimos RITE, vista translúcida/oculta y mediciones (CSV, BC3)" />
               <Small icon="interf" label={(s.settings.clearCheck ?? true) ? 'Holguras: sí' : 'Holguras: no'} active={s.settings.clearCheck ?? true} onClick={() => s.set({ settings: { ...s.settings, clearCheck: !(s.settings.clearCheck ?? true) } })} title={`Al insertar, avisa si la pieza nueva queda a menos de ${s.settings.clearMin ?? 25} mm (o choca) con otra que no esté unida a ella (Archivo › Opciones)`} />
             </Col>
+            <Big icon="drawing" label="Plano de fabricación" onClick={() => void import('./fab').then((m) => m.fabDrawing())} title="Dibujo automático: hoja 1 con isométrica, globos de todas las piezas, lista de piezas, peso total y centro de gravedad; hoja 2 libre a 1:1 con el desarrollo de cada pieza de chapa (nombre, cantidad y espesor); después se guarda en la carpeta del proyecto" />
             <Big icon="dxf" label="Fabricación" onClick={() => s.open({ kind: 'fab' } as never)} title="Anidado de desarrollos en chapas (DXF), spools de tubería con soldaduras e isométricos, planos de taller y de montaje automáticos" />
           </Group>}
           <Group label="Conductos (EN 1505/1506 · SMACNA)">
@@ -336,6 +337,7 @@ export default function Ribbon() {
           </Group>}
           {k === 'assembly' && <Group label="Fabricación">
             <Big icon="dxf" label="Spools" onClick={() => s.open({ kind: 'fab', tab: 'spools' } as never)} title="Spools de tubería: cortes en bridas, numeración S-01…, soldaduras W-001…, isométrico por spool (SVG) y lista CSV" />
+            <Big icon="drawing" label="Plano de fabricación" onClick={() => void import('./fab').then((m) => m.fabDrawing())} title="Dibujo automático: isométrica con globos, peso y CdG; hoja libre 1:1 con los desarrollos de chapa; guardar en la carpeta del proyecto" />
             <Col><Small icon="dxf" label="Planos automáticos" onClick={() => s.open({ kind: 'fab', tab: 'draw' } as never)} title="Plano de montaje con globos y lista de piezas; planos de taller por pieza" /></Col>
           </Group>}
           {([['ASME', 'Tubería ASME (B36.10 · B16.5 · B16.47 · B16.9 · B16.11)'], ['EN', 'Tubería EN (EN 10220 · EN 1092-1 · EN 10253)']] as const).map(([norm, lbl]) => (

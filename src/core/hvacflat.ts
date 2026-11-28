@@ -65,8 +65,9 @@ export function hvacFlatPieces(s: HvacSpec): { pieces: FlatPiece[]; notes: strin
 }
 
 /** Como resultado de desarrollo (para el cuadro de desarrollo): piezas en fila */
-export function hvacFlatResult(s: HvacSpec): FlatResult | null {
-  const r = hvacFlatPieces(s); if (!r) return null;
+export function hvacFlatResult(s: HvacSpec, piece?: number): FlatResult | null {
+  const r0 = hvacFlatPieces(s); if (!r0) return null;
+  const r = piece != null ? { ...r0, pieces: r0.pieces.slice(piece, piece + 1) } : r0;
   const paths: string[] = []; let x = 0;
   const notes = [...r.notes];
   for (const p of r.pieces) {
