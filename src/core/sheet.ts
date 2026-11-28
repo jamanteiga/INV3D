@@ -19,7 +19,7 @@ import { fmt } from './expr';
 
 export interface Circ { c: P2; r: number; full: boolean }
 export interface Bend { a: P2; b: P2; label: string }
-export interface ProjData { vis: P2[][]; hid: P2[][]; cut: P2[][]; bbox: [number, number, number, number]; circles: Circ[]; center: V3; bends?: Bend[]; flat?: { t: number; r: number; k: number }; anchors?: { id: string; c: P2; r: [number, number, number, number]; z: number }[]; /** centro de gravedad en coordenadas de la vista y del modelo */ cog?: P2; cog3?: V3 }
+export interface ProjData { vis: P2[][]; hid: P2[][]; cut: P2[][]; bbox: [number, number, number, number]; circles: Circ[]; center: V3; bends?: Bend[]; flat?: { t: number; r: number; k: number }; anchors?: { id: string; c: P2; r: [number, number, number, number]; z: number; pt?: P2 }[]; /** centro de gravedad en coordenadas de la vista y del modelo */ cog?: P2; cog3?: V3 }
 
 export type Prim =
   | { t: 'pl'; cls: string; pts: P2[]; id?: string }
@@ -410,7 +410,7 @@ export function annGeometry(a: DAnn): { lines: P2[][]; thin: P2[][]; fills: P2[]
       const R = 4.5, u = unit(sub(p0, p1));
       out.circles.push({ c: p1, r: R });
       out.thin.push([p0, add(p1, mul(u, R))]);
-      out.fills.push(dot(p0, 0.6));
+      out.fills.push(arrowTri(p0, sub(p0, p1)));
       out.texts.push({ x: p1[0], y: p1[1] - 1.3, h: 3.5, text: a.text ?? '1', anchor: 'middle' });
       break;
     }

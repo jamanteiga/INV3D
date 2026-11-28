@@ -1150,6 +1150,7 @@ export const drwActions = {
       const others = pd.anchors.filter((o) => o !== an && (o.r[2] - o.r[0]) * (o.r[3] - o.r[1]) < area * 0.9).map((o) => box(o.r));
       const inside = (q: P2, b: number[], m = 0) => q[0] > b[0] - m && q[0] < b[2] + m && q[1] > b[1] - m && q[1] < b[3] + m;
       let bp: P2 = C, bd = Infinity;
+      if (an.pt) { best.set(n, { a: g.T(an.pt), area }); continue; } // punto visible en medio de la pieza (calculado sobre su malla)
       for (const pl of g.vis) for (let i = 0; i + 1 < pl.length; i++) {
         const A = pl[i], B = pl[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy;
         const t = L2 > 0 ? Math.max(0, Math.min(1, ((C[0] - A[0]) * dx + (C[1] - A[1]) * dy) / L2)) : 0;

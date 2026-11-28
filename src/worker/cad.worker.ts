@@ -177,15 +177,25 @@ async function sourceShape(src: { kind: 'part'; doc: PartDoc } | { kind: 'asm'; 
 // ---------- Siluetas y aristas de superficies libres (solevadas, B-spline, desfases) ----------
 // El HLR exacto de OpenCascade no siempre da el contorno aparente de estas caras (p. ej. transiciones de chapa):
 // se calcula aquí sobre su mallado (cambio de signo de n·dirección) con ocultación por la malla de todo el modelo.
-const ANALYTIC = new Set(['PLANE', 'CYLINDRE', 'CONE', 'SPHERE', 'TORUS']);
-function freeformLines(shape: Shape3D, dir: V3, x: V3, up: V3, c: V3): { vis: string[]; hid: string[] } {
-  const out = { vis: [] as string[], hid: [] as string[] };
-  let faces: any[] = [];
-  try { faces = (shape as any).faces as any[]; } catch { return out; }
-  const cx = faces.filter((f) => { try { return !ANALYTIC.has(f.geomType); } catch { return false; } });
-  if (!cx.length) return out;
+const segDist = (p: number[], A: number[], B: number[]) => { const dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy, t = L2 > 0 ? Math.max(0, Math.min(1, ((p[0] - A[0]) * dx + (p[1] - A[1]) * dy) / L2)) : 0; return Math.hypot(A[0] + dx * t - p[0], A[1] + dy * t - p[1]); };
+/** Punto de un triángulo (proyectado, con profundidad) más cercano en 2D a p; devuelve [u, v, z] */
+function closestInTri(p: number[], a: number[], b: number[], c: number[]): number[] {
+  const den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+  if (Math.abs(den) > 1e-12) {
+    const l1 = ((b[1] - c[1]) * (p[0] - c[0]) + (c[0] - b[0]) * (p[1] - c[1])) / den, l2 = ((c[1] - a[1]) * (p[0] - c[0]) + (a[0] - c[0]) * (p[1] - c[1])) / den, l3 = 1 - l1 - l2;
+    if (l1 >= 0 && l2 >= 0 && l3 >= 0) return [p[0], p[1], l1 * a[2] + l2 * b[2] + l3 * c[2]];
+  }
+  let best: number[] = a, bd = Infinity;
+  for (const [A, B] of [[a, b], [b, c], [c, a]]) {
+    const dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy, t = L2 > 0 ? Math.max(0, Math.min(1, ((p[0] - A[0]) * dx + (p[1] - A[1]) * dy) / L2)) : 0;
+    const q = [A[0] + dx * t, A[1] + dy * t, A[2] + (B[2] - A[2]) * t], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (d < bd) { bd = d; best = q; }
+  }
+  return best;
+}
+function occluder(shape: Shape3D, dir: V3, x: V3, up: V3, c: V3) {
   let m: { vertices: number[]; triangles: number[] };
-  try { m = (shape as any).mesh({ tolerance: 0.3, angularTolerance: 0.15 }); } catch { return out; }
+  try { m = (shape as any).mesh({ tolerance: 0.3, angularTolerance: 0.15 }); } catch { return null; }
   const P = (p: number[]) => { const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]]; return [d[0] * x[0] + d[1] * x[1] + d[2] * x[2], d[0] * up[0] + d[1] * up[1] + d[2] * up[2], -(d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2])]; };
   // malla de ocultación en coordenadas de la vista, con rejilla 2D
   const V = m.vertices, T = m.triangles, nv = V.length / 3, Q = new Float64Array(nv * 3);
@@ -212,6 +222,17 @@ function freeformLines(shape: Shape3D, dir: V3, x: V3, up: V3, c: V3): { vis: st
     }
     return false;
   };
+  return { P, hidden };
+}
+const ANALYTIC = new Set(['PLANE', 'CYLINDRE', 'CONE', 'SPHERE', 'TORUS']);
+function freeformLines(shape: Shape3D, dir: V3, x: V3, up: V3, c: V3): { vis: string[]; hid: string[] } {
+  const out = { vis: [] as string[], hid: [] as string[] };
+  let faces: any[] = [];
+  try { faces = (shape as any).faces as any[]; } catch { return out; }
+  const cx = faces.filter((f) => { try { return !ANALYTIC.has(f.geomType); } catch { return false; } });
+  if (!cx.length) return out;
+  const oc = occluder(shape, dir, x, up, c); if (!oc) return out;
+  const { P, hidden } = oc;
   const segs: { vis: number[][][]; hid: number[][][] } = { vis: [], hid: [] };
   const addSeg = (A: number[], B: number[]) => { const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2]; (hidden(M) ? segs.hid : segs.vis).push([A, B]); };
   const seenE = new Set<number>();
@@ -430,7 +451,8 @@ self.onmessage = async (ev: MessageEvent) => {
       const bb = shape.boundingBox;
       const c = bb.center as V3;
       // Anclajes por componente (globos automáticos): caja proyectada y su centro, en coordenadas de la vista
-      const anchors: { id: string; c: [number, number]; r: [number, number, number, number]; z: number }[] = [];
+      const anchors: { id: string; c: [number, number]; r: [number, number, number, number]; z: number; pt?: [number, number] }[] = [];
+      let occ0: ReturnType<typeof occluder> | false | null = null;
       if (ev.data.source.kind === 'asm') for (const it of lastAsm) {
         if (!it.id) continue;
         try {
@@ -441,7 +463,44 @@ self.onmessage = async (ev: MessageEvent) => {
             const u = v3.dot(d, x), w = v3.dot(d, up);
             u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, w); v1 = Math.max(v1, w); z = Math.max(z, -v3.dot(d, dir));
           }
-          anchors.push({ id: it.id, c: [(u0 + u1) / 2, (v0 + v1) / 2], r: [u0, v0, u1, v1], z });
+          // punto del componente para el globo: centro de un triángulo grande, de cara al observador y visible,
+          // lo más cerca posible del centro de su caja (así la flecha cae en medio de la pieza, no en una arista)
+          let pt: [number, number] | undefined;
+          try {
+            if (!occ0) occ0 = occluder(shape, dir, x, up, c) ?? false;
+            if (occ0) {
+              const mm = (it.shape as any).mesh({ tolerance: 0.3, angularTolerance: 0.15 }) as { vertices: number[]; triangles: number[]; faceGroups?: { start: number; count: number; faceId: number }[] };
+              const V = mm.vertices, Tt = mm.triangles, sz = Math.max(u1 - u0, v1 - v0) || 1;
+              const groups = mm.faceGroups?.length ? mm.faceGroups : [{ start: 0, count: Tt.length, faceId: 0 }];
+              // zona visible del componente: el globo apunta al punto visible más cercano a su centro (dentro de la pieza)
+              type Tri = { pa: number[]; pb: number[]; pc: number[]; a: number; g: number[] };
+              let bestFace: Tri[] = [], bestA = 0;
+              for (const gr of groups) {
+                const tris: Tri[] = []; let A = 0;
+                for (let t = gr.start; t < gr.start + gr.count; t += 3) {
+                  const pa = occ0.P([V[3 * Tt[t]], V[3 * Tt[t] + 1], V[3 * Tt[t] + 2]]), pb = occ0.P([V[3 * Tt[t + 1]], V[3 * Tt[t + 1] + 1], V[3 * Tt[t + 1] + 2]]), pc = occ0.P([V[3 * Tt[t + 2]], V[3 * Tt[t + 2] + 1], V[3 * Tt[t + 2] + 2]]);
+                  const a = Math.abs((pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0])) / 2; if (a < 1e-9) continue;
+                  const g = [(pa[0] + pb[0] + pc[0]) / 3, (pa[1] + pb[1] + pc[1]) / 3, (pa[2] + pb[2] + pc[2]) / 3];
+                  if (occ0.hidden(g)) continue;
+                  tris.push({ pa, pb, pc, a, g }); A += a;
+                }
+                bestFace.push(...tris); bestA += A; // todo lo visible del componente
+              }
+              if (bestFace.length && bestA > sz * sz * 1e-4) {
+                const tgt = [0, 0]; for (const t of bestFace) { tgt[0] += t.g[0] * t.a; tgt[1] += t.g[1] * t.a; } tgt[0] /= bestA; tgt[1] /= bestA;
+                let bd = Infinity;
+                for (const t of bestFace) {
+                  const cl = closestInTri(tgt, t.pa, t.pb, t.pc);
+                  for (const w of [0, 0.3, 0.6]) {
+                    const q = [cl[0] * (1 - w) + t.g[0] * w, cl[1] * (1 - w) + t.g[1] * w, cl[2] * (1 - w) + t.g[2] * w];
+                    const d = Math.hypot(q[0] - tgt[0], q[1] - tgt[1]) / sz - 0.5 * Math.min(segDist(q, t.pa, t.pb), segDist(q, t.pb, t.pc), segDist(q, t.pc, t.pa)) / sz;
+                    if (d < bd && !occ0.hidden(q)) { bd = d; pt = [q[0], q[1]]; }
+                  }
+                }
+              }
+            }
+          } catch { /* sin malla */ }
+          anchors.push({ id: it.id, c: [(u0 + u1) / 2, (v0 + v1) / 2], r: [u0, v0, u1, v1], z, ...(pt ? { pt } : {}) });
         } catch { /* sin caja */ }
       }
       const cam = new ProjectionCamera(v3.sub(c, v3.mul(dir, 10000)), dir, x);
