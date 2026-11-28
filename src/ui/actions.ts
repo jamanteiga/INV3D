@@ -1173,6 +1173,16 @@ export const drwActions = {
       for (const [num, b] of list) { anns.push({ id: uid('an'), kind: 'balloon', pts: [b.a, [X, Y]], text: String(num), view: v.id }); Y -= gap; }
     };
     column(left, x0 - 14); column(right, x1 + 14);
+    // desenredar: si dos directrices se cruzan, se intercambian sus globos (misma columna) hasta que no quede ninguno
+    const X = (p: P2, q: P2, r: P2, t: P2) => { const d = (a: P2, b: P2, c: P2) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const d1 = d(p, q, r), d2 = d(p, q, t), d3 = d(r, t, p), d4 = d(r, t, q); return d1 * d2 < 0 && d3 * d4 < 0; };
+    for (let it = 0; it < 200; it++) {
+      let sw = false;
+      for (let i = 0; i < anns.length; i++) for (let j = i + 1; j < anns.length; j++) {
+        const A = anns[i], B = anns[j]; if (Math.abs(A.pts[1][0] - B.pts[1][0]) > 1e-6) continue;
+        if (X(A.pts[0], A.pts[1], B.pts[0], B.pts[1])) { const t = A.pts[1]; A.pts[1] = B.pts[1]; B.pts[1] = t; sw = true; }
+      }
+      if (!sw) break;
+    }
     s.commitDrw((d) => {
       d.anns = [...(d.anns ?? []).filter((a) => !(a.kind === 'balloon' && a.view === v.id)), ...anns];
       if (!d.bom) d.bom = { view: v.id, x: 0, y: 0 };

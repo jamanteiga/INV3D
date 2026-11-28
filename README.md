@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.58
+## Versión 0.58.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,10 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.58.1**
+- Dibujo: ya no aparecen **ejes (líneas de trazo y punto) sueltos** atravesando la hoja: las marcas de centro automáticas no se ponen en vistas isométricas ni en «círculos» mayores que la propia vista.
+- **Globos automáticos sin cruces**: si dos directrices se cruzan se intercambian sus globos en la columna hasta que no quede ninguno.
 
 **Novedades 0.58** — plano de fabricación automático (ensamblaje: **HVAC › Ingeniería › Plano de fabricación**, **Mecánica › Fabricación › Plano de fabricación** o Fabricación › Planos)
 - **Hoja 1** (A3): **isométrica** del conjunto colocada a la izquierda, **globos de todas las piezas** con su **lista de piezas**, símbolo del **centro de gravedad** en la vista y, debajo, **peso total del conjunto** y **CdG (X, Y, Z)**.

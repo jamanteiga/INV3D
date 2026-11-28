@@ -627,7 +627,9 @@ export function buildSheet({ drw, proj, bom }: SheetInput): Prim[] {
     if (g.cut.length) P.push({ t: 'fill', cls: 'hatch', loops: g.cut, id: v.id });
     for (const l of g.hid) P.push({ t: 'pl', cls: 'hid', pts: l, id: v.id });
     for (const l of g.vis) P.push({ t: 'pl', cls: 'vis', pts: l, id: v.id });
-    if (v.centers !== false) for (const c of g.circles) if (c.full && c.r > 0.8) {
+    // marcas de centro automáticas: no en isométricas (círculos en perspectiva) ni para «círculos» mayores que la propia vista
+    const vsz = Math.max(g.rect[2] - g.rect[0], g.rect[3] - g.rect[1]);
+    if (v.centers !== false && v.dir !== 'iso' && v.kind !== 'iso') for (const c of g.circles) if (c.full && c.r > 0.8 && c.r * 2 < vsz * 1.05) {
       const r = c.r + ST.centerExt;
       P.push({ t: 'pl', cls: 'center', pts: [[c.c[0] - r, c.c[1]], [c.c[0] + r, c.c[1]]], id: v.id }, { t: 'pl', cls: 'center', pts: [[c.c[0], c.c[1] - r], [c.c[0], c.c[1] + r]], id: v.id });
     }
