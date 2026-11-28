@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.57.1
+## Versión 0.57.2
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,10 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.57.2** — dibujo
+- **Transiciones y superficies libres en las vistas**: las transiciones rectangular-circular, reducciones y desvíos (caras solevadas de chapa) y cualquier cara B-spline salen con su **contorno aparente** y sus aristas, visibles u ocultas según el resto del modelo (antes podían no dibujarse).
+- **Mover cualquier vista**: todas las vistas se arrastran libremente; las proyectadas y auxiliares se **enganchan** a la alineación con su vista padre al acercarse a menos de 5 mm (**Mayús** al arrastrar: sin enganche). Los **globos y anotaciones** de una vista se mueven con ella (también Ctrl + arrastrar en bloque).
 
 **Novedades 0.57.1**
 - **eProperties** (antes iProperties) y **eLogic** (antes iLogic): reglas en Administrar con `eProp()` (sigue valiendo `iProp()`) y desencadenador **eTrigger**.

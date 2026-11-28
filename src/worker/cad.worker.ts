@@ -173,6 +173,94 @@ async function sourceShape(src: { kind: 'part'; doc: PartDoc } | { kind: 'asm'; 
   return compoundShapes(lastAsm.map((x) => x.shape.clone() as Shape3D)) as unknown as Shape3D;
 }
 
+
+// ---------- Siluetas y aristas de superficies libres (solevadas, B-spline, desfases) ----------
+// El HLR exacto de OpenCascade no siempre da el contorno aparente de estas caras (p. ej. transiciones de chapa):
+// se calcula aquí sobre su mallado (cambio de signo de n·dirección) con ocultación por la malla de todo el modelo.
+const ANALYTIC = new Set(['PLANE', 'CYLINDRE', 'CONE', 'SPHERE', 'TORUS']);
+function freeformLines(shape: Shape3D, dir: V3, x: V3, up: V3, c: V3): { vis: string[]; hid: string[] } {
+  const out = { vis: [] as string[], hid: [] as string[] };
+  let faces: any[] = [];
+  try { faces = (shape as any).faces as any[]; } catch { return out; }
+  const cx = faces.filter((f) => { try { return !ANALYTIC.has(f.geomType); } catch { return false; } });
+  if (!cx.length) return out;
+  let m: { vertices: number[]; triangles: number[] };
+  try { m = (shape as any).mesh({ tolerance: 0.3, angularTolerance: 0.15 }); } catch { return out; }
+  const P = (p: number[]) => { const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]]; return [d[0] * x[0] + d[1] * x[1] + d[2] * x[2], d[0] * up[0] + d[1] * up[1] + d[2] * up[2], -(d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2])]; };
+  // malla de ocultación en coordenadas de la vista, con rejilla 2D
+  const V = m.vertices, T = m.triangles, nv = V.length / 3, Q = new Float64Array(nv * 3);
+  let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity;
+  for (let i = 0; i < nv; i++) { const q = P([V[3 * i], V[3 * i + 1], V[3 * i + 2]]); Q[3 * i] = q[0]; Q[3 * i + 1] = q[1]; Q[3 * i + 2] = q[2]; u0 = Math.min(u0, q[0]); u1 = Math.max(u1, q[0]); v0 = Math.min(v0, q[1]); v1 = Math.max(v1, q[1]); }
+  const N = 96, gw = (u1 - u0) / N || 1, gh = (v1 - v0) / N || 1, grid: number[][] = Array.from({ length: N * N }, () => []);
+  const cell = (u: number, v: number) => [Math.min(N - 1, Math.max(0, Math.floor((u - u0) / gw))), Math.min(N - 1, Math.max(0, Math.floor((v - v0) / gh)))];
+  for (let t = 0; t < T.length; t += 3) {
+    const a = T[t], b = T[t + 1], d = T[t + 2];
+    const [i0, j0] = cell(Math.min(Q[3 * a], Q[3 * b], Q[3 * d]), Math.min(Q[3 * a + 1], Q[3 * b + 1], Q[3 * d + 1]));
+    const [i1, j1] = cell(Math.max(Q[3 * a], Q[3 * b], Q[3 * d]), Math.max(Q[3 * a + 1], Q[3 * b + 1], Q[3 * d + 1]));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) grid[j * N + i].push(t);
+  }
+  const tol = 0.6 + 0.002 * Math.max(u1 - u0, v1 - v0);
+  const hidden = (q: number[]) => {
+    const [i, j] = cell(q[0], q[1]);
+    for (const t of grid[j * N + i]) {
+      const a = 3 * T[t], b = 3 * T[t + 1], d = 3 * T[t + 2];
+      const x1 = Q[a], y1 = Q[a + 1], x2 = Q[b], y2 = Q[b + 1], x3 = Q[d], y3 = Q[d + 1];
+      const den = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3); if (Math.abs(den) < 1e-12) continue;
+      const l1 = ((y2 - y3) * (q[0] - x3) + (x3 - x2) * (q[1] - y3)) / den, l2 = ((y3 - y1) * (q[0] - x3) + (x1 - x3) * (q[1] - y3)) / den, l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      if (l1 * Q[a + 2] + l2 * Q[b + 2] + l3 * Q[d + 2] > q[2] + tol) return true;
+    }
+    return false;
+  };
+  const segs: { vis: number[][][]; hid: number[][][] } = { vis: [], hid: [] };
+  const addSeg = (A: number[], B: number[]) => { const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2]; (hidden(M) ? segs.hid : segs.vis).push([A, B]); };
+  const seenE = new Set<number>();
+  for (const f of cx) {
+    // contorno aparente
+    let tr: { vertices: number[]; trianglesIndexes: number[]; verticesNormals: number[] } | null = null;
+    try { tr = f.triangulation(); } catch { tr = null; }
+    if (tr) {
+      const fv = tr.vertices, fn = tr.verticesNormals, ti = tr.trianglesIndexes, k = fv.length / 3;
+      const sg = new Float64Array(k); for (let i = 0; i < k; i++) sg[i] = fn[3 * i] * dir[0] + fn[3 * i + 1] * dir[1] + fn[3 * i + 2] * dir[2];
+      const pt = (i: number) => [fv[3 * i], fv[3 * i + 1], fv[3 * i + 2]];
+      const cross = (i: number, j: number) => { const t = sg[i] / (sg[i] - sg[j]); const a = pt(i), b = pt(j); return P([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); };
+      for (let t = 0; t < ti.length; t += 3) {
+        const ids = [ti[t], ti[t + 1], ti[t + 2]], pts: number[][] = [];
+        for (let e = 0; e < 3; e++) { const i = ids[e], j = ids[(e + 1) % 3]; if ((sg[i] > 0) !== (sg[j] > 0)) pts.push(cross(i, j)); }
+        if (pts.length === 2) addSeg(pts[0], pts[1]);
+      }
+    }
+    // aristas de la cara (el HLR puede omitirlas)
+    let edges: any[] = []; try { edges = f.edges; } catch { edges = []; }
+    for (const e of edges) {
+      let h = 0; try { h = e.hashCode; } catch { /* */ } if (h && seenE.has(h)) continue; if (h) seenE.add(h);
+      const n = 24; let prev: number[] | null = null;
+      for (let i = 0; i <= n; i++) { let q: number[]; try { const v = e.pointAt(i / n); q = P([v.x, v.y, v.z]); } catch { prev = null; continue; } if (prev) addSeg(prev, q); prev = q; }
+    }
+  }
+  // encadena tramos contiguos en polilíneas SVG (Y hacia abajo, como replicad)
+  const chain = (L: number[][][]) => {
+    const key = (p: number[]) => `${Math.round(p[0] * 20)},${Math.round(p[1] * 20)}`;
+    const used = new Uint8Array(L.length), byKey = new Map<string, number[]>();
+    L.forEach((s2, i) => { for (const p of s2) { const kk = key(p); (byKey.get(kk) ?? byKey.set(kk, []).get(kk)!).push(i); } });
+    const res: string[] = [];
+    for (let i = 0; i < L.length; i++) {
+      if (used[i]) continue; used[i] = 1; const pl = [L[i][0], L[i][1]];
+      for (const end of [1, 0]) {
+        for (;;) {
+          const tip = end ? pl[pl.length - 1] : pl[0]; const nx = (byKey.get(key(tip)) ?? []).find((j) => !used[j]); if (nx === undefined) break;
+          used[nx] = 1; const s2 = L[nx]; const other = key(s2[0]) === key(tip) ? s2[1] : s2[0];
+          if (end) pl.push(other); else pl.unshift(other);
+        }
+      }
+      if (pl.length >= 2) res.push('M ' + pl.map((p) => `${p[0].toFixed(3)} ${(-p[1]).toFixed(3)}`).join(' L '));
+    }
+    return res;
+  };
+  out.vis = chain(segs.vis); out.hid = chain(segs.hid);
+  return out;
+}
+
 const projCache = new Map<string, unknown>();
 
 self.onmessage = async (ev: MessageEvent) => {
@@ -364,7 +452,8 @@ self.onmessage = async (ev: MessageEvent) => {
       for (let i = 0; i + 2 < cutSegs.length; i += 3) { const d = v3.sub([cutSegs[i], cutSegs[i + 1], cutSegs[i + 2]], c); cut.push(v3.dot(d, x), v3.dot(d, up)); }
       void secC;
       const cogUV = cog ? [v3.dot(v3.sub(cog, c), x), v3.dot(v3.sub(cog, c), up)] as [number, number] : undefined;
-      const result = { visible: flat(visible.toSVGPaths()), hidden: flat(hidden.toSVGPaths()), center: c, cut, anchors, cog: cog ?? undefined, cogUV };
+      const extra = freeformLines(shape, dir, x, up, c);
+      const result = { visible: [...flat(visible.toSVGPaths()), ...extra.vis], hidden: [...flat(hidden.toSVGPaths()), ...extra.hid], center: c, cut, anchors, cog: cog ?? undefined, cogUV };
       projCache.set(key, result);
       if (projCache.size > 60) projCache.delete(projCache.keys().next().value!);
       return post({ id, ok: true, result });

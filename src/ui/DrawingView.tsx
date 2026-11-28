@@ -257,7 +257,7 @@ export default function DrawingView() {
     return { kind, offset };
   };
 
-  const addAnn = (a: Omit<DAnn, 'id'>) => { const id = uid('an'); useStore.getState().commitDrw((d) => { (d.anns ??= []).push({ ...a, id }); }); useStore.setState({ selItem: id }); };
+  const addAnn = (a: Omit<DAnn, 'id'>) => { const id = uid('an'); const vw = a.view ?? (a.pts[0] ? viewAt(a.pts[0] as P2)?.id : undefined); useStore.getState().commitDrw((d) => { (d.anns ??= []).push({ ...a, ...(vw ? { view: vw } : {}), id }); }); useStore.setState({ selItem: id }); };
   const reset = () => setClicks({ pts: [], refs: [] });
 
   const onDown = (e: React.PointerEvent) => {
@@ -470,19 +470,22 @@ export default function DrawingView() {
       if (!dr.pushed) { dr.pushed = true; const st = useStore.getState(); useStore.setState({ past: [...st.past.slice(-99), st.drw], future: [], dirty: true }); }
       useStore.setState((s) => {
         const d = s.drw;
-        if (dr.kind === 'block') return { drw: { ...d, views: d.views.map((q) => (dr.orig[q.id] ? { ...q, x: dr.orig[q.id][0] + dx, y: dr.orig[q.id][1] + dy } : q)) } };
+        if (dr.kind === 'block') return { drw: withViewItems(d, d.views.map((q) => (dr.orig[q.id] ? { ...q, x: dr.orig[q.id][0] + dx, y: dr.orig[q.id][1] + dy } : q))) };
         if (dr.kind === 'view') {
-          // proyectadas y auxiliares: solo se desplazan alineadas con su vista padre; base, sección, detalle e isométrica, libres
+          // todas las vistas se mueven libremente; las proyectadas y auxiliares se «enganchan» a la alineación con su
+          // vista padre cuando quedan a menos de 5 mm de ella (Mayús: sin enganche)
           const q = d.views.find((x) => x.id === dr.id)!, pv = q.parent ? d.views.find((x) => x.id === q.parent) : null;
-          let mx = dx, my = dy;
+          let mx = dx, my = dy; const SN = e.shiftKey ? 0 : 5;
           if (pv && (q.kind === 'proj' || !q.kind) && q.dir !== 'iso') {
-            const horiz = Math.abs(dr.orig[1] - pv.y) < 1e-6, vert = Math.abs(dr.orig[0] - pv.x) < 1e-6;
-            if (horiz) my = 0; else if (vert) mx = 0;
+            const nx = dr.orig[0] + dx, ny = dr.orig[1] + dy;
+            if (Math.abs(ny - pv.y) < SN && Math.abs(ny - pv.y) <= Math.abs(nx - pv.x)) my = pv.y - dr.orig[1];
+            else if (Math.abs(nx - pv.x) < SN) mx = pv.x - dr.orig[0];
           } else if (pv && q.kind === 'aux' && q.aux) {
             const n = q.aux.n2, L = Math.hypot(n[0], n[1]) || 1, t = (dx * n[0] + dy * n[1]) / L;
-            mx = (n[0] / L) * t; my = (n[1] / L) * t;
+            const ax = (n[0] / L) * t, ay = (n[1] / L) * t;
+            if (Math.hypot(dx - ax, dy - ay) < SN) { mx = ax; my = ay; }
           }
-          return { drw: { ...d, views: moveView(d.views, dr.id, dr.orig[0] + mx, dr.orig[1] + my) } };
+          return { drw: withViewItems(d, moveView(d.views, dr.id, dr.orig[0] + mx, dr.orig[1] + my)) };
         }
         if (dr.kind === 'table') return { drw: { ...d, tables: (d.tables ?? []).map((t) => (t.id === dr.id ? { ...t, x: dr.orig[0] + dx, y: dr.orig[1] + dy } : t)) } };
         if (dr.kind === 'note') return { drw: { ...d, notes: d.notes.map((n) => (n.id === dr.id ? { ...n, x: dr.orig[0] + dx, y: dr.orig[1] + dy } : n)) } };
@@ -732,6 +735,15 @@ function createDetail(pv: DView, C: P2, r: number) {
 }
 
 /** Mueve una vista; las vistas proyectadas de ella mantienen la alineación. */
+/** Aplica las nuevas posiciones de las vistas y mueve con ellas sus anotaciones y globos (las cotas ya van referidas a su vista) */
+export function withViewItems<D extends { views: DView[]; anns?: { view?: string; pts: P2[] }[] }>(d: D, views: DView[]): D {
+  const del = new Map<string, P2>();
+  for (const v of views) { const o = d.views.find((q) => q.id === v.id); if (o && (o.x !== v.x || o.y !== v.y)) del.set(v.id, [v.x - o.x, v.y - o.y]); }
+  if (!del.size) return { ...d, views };
+  const sh = (q: P2, t: P2) => [q[0] + t[0], q[1] + t[1]] as P2;
+  return { ...d, views,
+    ...(d.anns ? { anns: d.anns.map((a) => { const t = a.view ? del.get(a.view) : undefined; return t ? { ...a, pts: a.pts.map((q) => sh(q, t)) } : a; }) } : {}) };
+}
 export function moveView(views: DView[], id: string, x: number, y: number): DView[] {
   const v = views.find((q) => q.id === id)!;
   const dx = x - v.x, dy = y - v.y;
