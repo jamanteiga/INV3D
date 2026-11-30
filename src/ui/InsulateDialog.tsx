@@ -35,6 +35,7 @@ export default function InsulateDialog({ onClose, scope }: { onClose: () => void
         <button className="btn" onClick={() => insulate(0, type, scope, k)}>Quitar aislamiento</button>
         <span className="grow" />
         <label>Ver <select value={view} onChange={(ev) => s.set({ settings: { ...s.settings, insView: ev.target.value as 'transp' } })}><option value="transp">translúcido</option><option value="solid">opaco</option><option value="hidden">oculto</option></select></label>
+        {view === 'transp' && <label>Transparencia <input type="range" min={0} max={95} step={5} value={s.settings.insTransp ?? 75} onChange={(ev) => s.set({ settings: { ...s.settings, insTransp: Number(ev.target.value) } })} style={{ width: 110, verticalAlign: 'middle' }} /> {s.settings.insTransp ?? 75} %</label>}
       </div>
       <div className="plabel" style={{ marginTop: 10 }}>Mediciones</div>
       {rows.length ? <table className="bom-table"><thead><tr><th>Tipo</th><th>e mm</th><th>Piezas</th><th>m² (superficie de conducto)</th><th>m³</th><th>kg</th><th>Acabado m²</th></tr></thead>

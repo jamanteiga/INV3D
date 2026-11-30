@@ -381,7 +381,15 @@ export default function AsmViewport() {
           const iv = o.tag === 'insulation' ? (s.settings.insView ?? 'transp') : null; if (iv === 'hidden') continue;
           const n0 = modelGroup.children.length;
           add('occ', o.id, meshOf('occ', o.id), color, tr ? tr.clone().multiply(xfMatrix(xf, explodeOf(s, o.id))) : xfMatrix(xf, explodeOf(s, o.id)));
-          if (iv === 'transp') for (const g of modelGroup.children.slice(n0)) g.traverse((x: any) => { if (x.material) { x.material = x.material.clone(); x.material.transparent = true; x.material.opacity = x.isMesh ? 0.28 : 0.35; x.material.depthWrite = false; } x.renderOrder = 5; });
+          if (iv === 'transp') {
+            // aislamiento translúcido (75 % de transparencia por defecto) con su color: lana amarillenta, espuma elastomérica gris oscuro
+            const tr = Math.min(95, Math.max(0, s.settings.insTransp ?? 75)) / 100, op = 1 - tr;
+            const elast = /elastom/i.test((s.docData(o.part) as { iProperties?: { material?: string } } | null)?.iProperties?.material ?? '');
+            for (const g of modelGroup.children.slice(n0)) g.traverse((x: any) => {
+              if (x.material) { x.material = x.material.clone(); x.material.transparent = true; x.material.opacity = x.isMesh ? op : Math.min(1, op + 0.25); x.material.depthWrite = false; if (x.isMesh && x.material.color) x.material.color.set(elast ? '#4a4d52' : '#d8b65e'); }
+              x.renderOrder = 5;
+            });
+          }
         }
         for (const m of r.members) {
           const fm = s.asm.frames.find((f) => f.id === m.id);
@@ -1068,7 +1076,7 @@ export default function AsmViewport() {
     const unsubCalc = useAsmCalc.subscribe((a, b) => { if (a.colorBy !== b.colorBy || a.revDiff !== b.revDiff || (a.colorBy !== 'none' && a.calc !== b.calc)) build(useStore.getState()); });
     const unsub = useStore.subscribe((s, p) => {
       if (s.kind !== 'assembly') return;
-      if (s.asmResult !== p.asmResult || s.interf !== p.interf || s.wire !== p.wire || s.clip !== p.clip || s.selItem !== p.selItem || s.selGroup !== p.selGroup || s.memberUtil !== p.memberUtil || s.showEdges !== p.showEdges || s.explodeT !== p.explodeT || s.mode !== p.mode || s.tool !== p.tool || s.asm.explode !== p.asm.explode || s.hud !== p.hud || s.settings.insView !== p.settings.insView) {
+      if (s.asmResult !== p.asmResult || s.interf !== p.interf || s.wire !== p.wire || s.clip !== p.clip || s.selItem !== p.selItem || s.selGroup !== p.selGroup || s.memberUtil !== p.memberUtil || s.showEdges !== p.showEdges || s.explodeT !== p.explodeT || s.mode !== p.mode || s.tool !== p.tool || s.asm.explode !== p.asm.explode || s.hud !== p.hud || s.settings.insView !== p.settings.insView || s.settings.insTransp !== p.settings.insTransp) {
         build(s);
         if (first && s.asmResult && V.hasModel) { first = false; V.setView('home'); }
       }
