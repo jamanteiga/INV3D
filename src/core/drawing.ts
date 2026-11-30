@@ -94,7 +94,7 @@ export interface DDim {
 export interface DNote { id: string; x: number; y: number; text: string; size: number; anchor?: 'start' | 'middle' | 'end';
   /** vista a la que pertenece (se mueve y se borra con ella) */ view?: string;
   /** no se mueve con su vista (solo se borra con ella) */ fixed?: boolean }
-export type AnnKind = 'balloon' | 'leader' | 'surface' | 'weld' | 'centerline' | 'centermark' | 'hole' | 'fcf' | 'datum';
+export type AnnKind = 'balloon' | 'leader' | 'surface' | 'weld' | 'centerline' | 'centermark' | 'hole' | 'fcf' | 'datum' | 'poly';
 export type GdtSym = 'straight' | 'flat' | 'circ' | 'cyl' | 'profl' | 'profs' | 'perp' | 'angle' | 'par' | 'pos' | 'conc' | 'sym' | 'runout' | 'truns';
 export const GDT_NAMES: Record<GdtSym, string> = {
   straight: 'Rectitud', flat: 'Planitud', circ: 'Redondez', cyl: 'Cilindricidad', profl: 'Forma de una línea', profs: 'Forma de una superficie',
@@ -112,6 +112,8 @@ export interface DAnn {
   size?: number;
   /** Globo sin directriz ni flecha */
   noLeader?: boolean;
+  /** Polilínea («poly»): trazo fino (contorno de chapa) en lugar de grueso */
+  thin?: boolean;
 }
 export type TableKind = 'hole' | 'rev' | 'bend';
 /** Tablas colocadas en la hoja (x, y = esquina superior izquierda). */

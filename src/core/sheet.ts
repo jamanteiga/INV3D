@@ -413,6 +413,7 @@ export function annGeometry(a: DAnn): { lines: P2[][]; thin: P2[][]; fills: P2[]
       out.texts.push({ x: p1[0], y: p1[1] - 1.3 * k, h: 3.5 * k, text: a.text ?? '1', anchor: 'middle' });
       break;
     }
+    case 'poly': { (a.thin ? out.thin : out.lines).push(a.pts as P2[]); break; }
     case 'leader': case 'hole': {
       const pts = a.pts, last = pts[pts.length - 1], prev = pts[pts.length - 2] ?? p0;
       const right = last[0] >= prev[0];

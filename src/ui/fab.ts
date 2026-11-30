@@ -251,6 +251,7 @@ export async function fabDrawing() {
   const count = new Map<string, number>(); for (const o of occs) count.set(o.part, (count.get(o.part) ?? 0) + 1);
   // marca de cada pieza = número de la lista de piezas y de los globos de la hoja 1 (orden de aparición)
   const mark = new Map<string, number>(); for (const o of S().asm.occurrences) if (!o.suppressed && !mark.has(o.part)) mark.set(o.part, mark.size + 1);
+  const nestIn = await collectFlats(); // antes de cambiar al dibujo (lee el ensamblaje activo)
   const { getProjection } = await import('./DrawingView');
   const { sheetWH } = await import('../core/drawing');
   S().newDocument('drawing');
@@ -316,8 +317,34 @@ export async function fabDrawing() {
     }
     d.free = [Math.max(400, x - gapOf(0) + M), maxH + below + 2 * M];
   });
+  // ---- Hoja 3: nesting 1:1 de todas las chapas ----
+  const [NW, NH] = [2500, 1250];
+  const nres = nest(nestIn.pieces, NW, NH, 10);
+  if (nres.sheets.length) {
+    drwActions.addSheet();
+    S().commitDrw((d) => {
+      const pg = d.pages?.[d.page ?? 0]; if (pg) pg.name = 'Nesting 1:1';
+      const G = 300, M2 = 80, TH = 40; let ox = M2; const anns: typeof d.anns = [];
+      nres.sheets.forEach((sh, i) => {
+        const oy = M2;
+        anns!.push({ id: `nz${i}`, kind: 'poly', thin: true, pts: [[ox, oy], [ox + sh.W, oy], [ox + sh.W, oy + sh.H], [ox, oy + sh.H], [ox, oy]] });
+        for (const [j, it] of sh.items.entries()) {
+          const pp = placedPolys(it);
+          pp.forEach((pl, k) => anns!.push({ id: `nz${i}_${j}_${k}`, kind: 'poly', pts: pl.map(([x, y]) => [ox + x, oy + y]) }));
+          const w = it.rot ? it.p.h : it.p.w, h = it.rot ? it.p.w : it.p.h, kk = Math.max(3, Math.min(20, Math.min(w, h) / 12));
+          anns!.push({ id: `nb${i}_${j}`, kind: 'balloon', noLeader: true, size: kk, text: String(mark.get(it.p.part) ?? '?'), pts: [[ox + it.x + w / 2, oy + it.y + h / 2], [ox + it.x + w / 2, oy + it.y + h / 2]] });
+        }
+        const kgB = sh.W * sh.H * sh.t * 7.85e-6, kgN = sh.usage * kgB;
+        d.notes.push({ id: `nn${i}`, x: ox, y: oy + sh.H + TH * 0.6 + TH * 1.6 * 2, size: TH, text: `CHAPA ${i + 1} de ${nres.sheets.length} · ${sh.W} × ${sh.H} · ESPESOR ${String(sh.t).replace('.', ',')} mm\n${sh.material || 'Material sin definir'} · ${sh.items.length} pieza(s)\nAPROVECHAMIENTO ${(sh.usage * 100).toFixed(1).replace('.', ',')} % · ${kgB.toFixed(1).replace('.', ',')} kg bruto / ${kgN.toFixed(1).replace('.', ',')} kg neto` });
+        ox += sh.W + G;
+      });
+      d.anns = [...(d.anns ?? []), ...anns!];
+      d.free = [ox - G + M2, NH + 2 * M2 + TH * 6];
+    });
+  }
+  if (nres.tooBig.length) S().notify(`Nesting: no caben en chapa de ${NW}×${NH}: ${nres.tooBig.join(', ')}`, 'error');
   drwActions.gotoSheet(0);
-  S().notify(`Plano de fabricación de ${nm}: isométrica con globos, peso ${g.kg.toFixed(1)} kg y CdG; ${placed.length} desarrollo(s) a 1:1 en la hoja 2`);
+  S().notify(`Plano de fabricación de ${nm}: isométrica con globos, peso ${g.kg.toFixed(1)} kg y CdG; ${placed.length} desarrollo(s) a 1:1 en la hoja 2; nesting en ${nres.sheets.length} chapa(s) de ${NW}×${NH} en la hoja 3`);
   // guardar en la carpeta del proyecto
   const { saveDoc } = await import('../core/files');
   await saveDoc(true);

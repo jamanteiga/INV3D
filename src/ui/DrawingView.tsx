@@ -637,7 +637,7 @@ export default function DrawingView() {
           </div>
         </>);
       })()}
-      {!drw.views.length && <div className="drw-empty">Hoja vacía. Usa <b>Vista base</b> en la cinta para colocar una pieza o un ensamblaje abierto.</div>}
+      {!drw.views.length && !(drw.anns ?? []).length && !drw.notes.length && <div className="drw-empty">Hoja vacía. Usa <b>Vista base</b> en la cinta para colocar una pieza o un ensamblaje abierto.</div>}
     </div>
   );
 }
