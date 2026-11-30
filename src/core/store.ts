@@ -106,7 +106,6 @@ export type Dialog =
   | { kind: 'fab'; tab?: 'nest' | 'spools' | 'draw' | 'units' | 'labels' | 'bolts' | 'budget' | 'status' | 'rev' }
   | { kind: 'segunits' }
   | { kind: 'insulate'; scope?: string[] }
-  | { kind: 'help'; topic?: string }
   | { kind: 'pmi'; pmiKind: import('./pmi').PmiKind; editId?: string }
   | { kind: 'tolstack' | 'toladvisor' | 'promote' | 'drf' | 'analysis' | 'region' | 'limits' | 'material' | 'appearance' | 'docset' | 'news' | 'links' | 'addins' | 'macros' | 'find' | 'purge' | 'insertobj' | 'exportobj' | 'structshape' | 'cloud' | 'rules' | 'publish' | 'studio' | 'mold' | 'bim' | 'print3d' | 'share' }
   | { kind: 'savenewpart'; part: string; occ: string }
@@ -216,6 +215,8 @@ export interface State {
   asmRotate: boolean;
   /** Panel del asistente IA abierto */
   aiOpen: boolean;
+  /** Ventana de ayuda (Ayuda › Ayuda de INV3D) */
+  helpWin: { topic?: string; n: number } | null;
   /** Chapa: el visor muestra el patrón plano */
   flatView: boolean;
   /** Ajustar a malla: zona elegida de una malla de referencia y su ajuste */
@@ -389,7 +390,7 @@ export const useStore = create<State>((set, get) => ({
   fileName: 'Pieza1.i3p',
   dirty: false,
   mode: 'model', sketchId: null, tool: null,
-  selFeature: null, selEntity: null, selItem: null, selEntities: [], selCon: null, conType: 'coincident', showCons: true, skStyle: 'normal', skInfo: null, asmDof: null, interf: null, toolParam: '', placing: null, asmOrigins: [], epConnect: null, createCat: null, createRecursive: (() => { try { return localStorage.getItem('inv3d.recursive') !== '0'; } catch { return true; } })(), freeRot: null, createTarget: null, reattach: null, inlineAt: null, routePick: null, selGroup: null, unitPick: null, epMove: null, asmRotate: false, aiOpen: false, flatView: false, meshSel: null, analysis: null, studio: false, picks: [], selFacePlane: null, pendingFeature: null, ctxEdit: null, collide: false, memberUtil: null, fem: null, epPick: null, projSrc: null, epMode: 'facec', epEdges: [],
+  selFeature: null, selEntity: null, selItem: null, selEntities: [], selCon: null, conType: 'coincident', showCons: true, skStyle: 'normal', skInfo: null, asmDof: null, interf: null, toolParam: '', placing: null, asmOrigins: [], epConnect: null, createCat: null, createRecursive: (() => { try { return localStorage.getItem('inv3d.recursive') !== '0'; } catch { return true; } })(), freeRot: null, createTarget: null, reattach: null, inlineAt: null, routePick: null, selGroup: null, unitPick: null, epMove: null, asmRotate: false, aiOpen: false, helpWin: null, flatView: false, meshSel: null, analysis: null, studio: false, picks: [], selFacePlane: null, pendingFeature: null, ctxEdit: null, collide: false, memberUtil: null, fem: null, epPick: null, projSrc: null, epMode: 'facec', epEdges: [],
   dialog: null,
   result: null, preview: null, pickBase: null, asmResult: null, explodeT: 0, busy: false,
   oc: 'loading', ocProgress: 0, ocError: '',

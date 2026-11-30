@@ -1,3 +1,4 @@
+import { openHelp } from './helpwin';
 import { openRecent } from './session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useStore, surfaceIds } from '../core/store';
@@ -997,7 +998,7 @@ function FileMenu() {
         <button onClick={act(() => s.open({ kind: 'iprops' }))}><Icon name="iprops" size={20} />eProperties</button>
         <hr />
         <button onClick={act(() => s.open({ kind: 'options' }))}><Icon name="settings" size={20} />Opciones de la aplicación…</button>
-        <button onClick={act(() => s.open({ kind: 'help' }))}><Icon name="help" size={20} />Ayuda de INV3D</button>
+        <button onClick={act(() => openHelp())}><Icon name="help" size={20} />Ayuda de INV3D</button>
         <button onClick={act(() => s.open({ kind: 'about' }))}><Icon name="help" size={20} />Acerca de INV3D</button>
         <div className="fm-foot">Abre .i3p, .i3a, .i3d, .fdp, .step/.stp, .ipj, .dwg, .dxf · lee metadatos y miniatura de .ipt, .iam, .idw, .ipn</div>
       </div>
@@ -1017,12 +1018,12 @@ function HelpMenu() {
       <button className={`qat-b ${open ? 'on' : ''}`} style={{ width: 'auto', padding: '0 8px', gap: 4, display: 'flex' }} title="Ayuda" onClick={() => setOpen(!open)}><Icon name="help" size={16} />Ayuda ▾</button>
       {open && (
         <div className="qat-hm" onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={go(() => s.open({ kind: 'help' }))}>Ayuda de INV3D</button>
-          <button onClick={go(() => s.open({ kind: 'help', topic: 'start' }))}>Primeros pasos</button>
-          <button onClick={go(() => s.open({ kind: 'help', topic: 'hvac' }))}>HVAC: conductos y tendido</button>
-          <button onClick={go(() => s.open({ kind: 'help', topic: 'fabdrw' }))}>Plano de fabricación</button>
-          <button onClick={go(() => s.open({ kind: 'help', topic: 'drw' }))}>Dibujo (planos)</button>
-          <button onClick={go(() => s.open({ kind: 'help', topic: 'trouble' }))}>Solución de problemas</button>
+          <button onClick={go(() => openHelp())}>Ayuda de INV3D</button>
+          <button onClick={go(() => openHelp('start'))}>Primeros pasos</button>
+          <button onClick={go(() => openHelp('hvac'))}>HVAC: conductos y tendido</button>
+          <button onClick={go(() => openHelp('fabdrw'))}>Plano de fabricación</button>
+          <button onClick={go(() => openHelp('drw'))}>Dibujo (planos)</button>
+          <button onClick={go(() => openHelp('trouble'))}>Solución de problemas</button>
           <hr />
           <button onClick={go(() => s.open({ kind: 'shortcuts' }))}>Atajos de teclado…</button>
           <button onClick={go(() => window.open('https://github.com/jamanteiga/INV3D#readme', '_blank'))}>Novedades (GitHub)</button>

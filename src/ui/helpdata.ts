@@ -4,6 +4,7 @@ export interface HelpTopic { id: string; title: string; group: string; body: str
 export const HELP: HelpTopic[] = [
   { id: 'start', group: 'Empezar', title: 'Primeros pasos', body: `
 INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de Autodesk Inventor, con entornos propios de **HVAC**, **Mecánica (tubería)**, **Chapa**, **Estructura** y **Dibujo**.
+![Pantalla de INV3D con una pieza (transición rectangular-circular) abierta](start.webp)
 ## Tipos de documento
 - **Pieza (.i3p)**: bocetos y operaciones 3D (también chapa).
 - **Ensamblaje (.i3a)**: componentes unidos por ePoints o restricciones. Tipos Normal, HVAC, Mecánica y Soldadura (Archivo › Nuevo).
@@ -17,6 +18,15 @@ INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de
 ## Guardar
 - **Ctrl+S** guarda; **Archivo › Guardar como** para elegir nombre. Con **carpeta de trabajo** (Chrome/Edge) se guarda directamente en ella.
 - La sesión se guarda sola en el navegador; si se cierra de golpe, al volver se reabre. Con carpeta de trabajo hay copia en **_Recuperacion/**.
+` },
+  { id: 'helpuse', group: 'Empezar', title: 'Cómo usar esta ayuda', body: `
+Se abre desde **Ayuda ▾** (barra superior, a la derecha de IA) o **Archivo › Ayuda de INV3D**. Es una ventana independiente: se mueve por la barra de título, se cambia de tamaño por la esquina inferior derecha y se puede seguir trabajando con ella abierta.
+- **Contenido**: temas agrupados en libros; clic para abrir.
+- **Índice**: escribe una palabra clave; doble clic o **Mostrar**. Si aparece en varios temas, elige en *Temas encontrados*.
+- **Buscar**: escribe una o varias palabras y **Enumerar temas** (o Intro). Los temas se ordenan por número de apariciones y las coincidencias se **resaltan** en el texto. No distingue mayúsculas ni tildes.
+- **Atrás / Adelante** (Alt+← / Alt+→), **Inicio**, **Ocultar** el panel izquierdo, **Imprimir** el tema y **Ventana aparte**: toda la ayuda en una ventana del navegador.
+- **Imágenes**: clic para verlas ampliadas.
+- **Minimizar**, **maximizar** (o doble clic en el título) y **cerrar** (Esc).
 ` },
   { id: 'view', group: 'Empezar', title: 'Ratón, vista y selección', body: `
 - **Girar**: botón central (o derecho) arrastrando. **Desplazar**: Mayús + botón central. **Zoom**: rueda (velocidad en Archivo › Opciones).
@@ -37,6 +47,7 @@ INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de
 - **Terminar boceto** para volver al modelo.
 ` },
   { id: 'part', group: 'Modelado', title: 'Pieza (Modelo 3D)', body: `
+![Pestaña Modelo 3D de la cinta](ribbon-part.webp)
 - **Crear**: extrusión, revolución, solevación, barrido, nervio, bobina, relieve, agujero (asistente de taladro), empalme, chaflán, vaciado, inclinación, rosca, dividir, engrosar, patrones y simetría.
 - **Operaciones de trabajo**: planos, ejes, puntos y SCU.
 - **Fin de pieza**: arrástralo en el árbol para ver la pieza en un punto de su historia.
@@ -47,12 +58,14 @@ INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de
 ` },
   { id: 'sheet', group: 'Modelado', title: 'Chapa', body: `
 Pieza de chapa (Archivo › Nuevo › Chapa) o **Entornos › Convertir a chapa**.
+![Pestaña Chapa de la cinta](ribbon-sheet.webp)
 - **Crear**: cara, pestaña, pestaña de contorno, pestaña solevada, rodillo de contorno, dobladillo, pliegue, plegado.
 - **Modificar**: corte, costura de esquina, punzonado, rasgadura, desplegar/volver a plegar, redondeo y chaflán de esquina, marcar.
 - **Estilo de chapa**: espesor, radio y K (DIN 6935), desahogo de esquina.
 - **Patrón plano › Desarrollo**: chapa desarrollada con líneas de pliegue; *Cotas y DXF* para exportar (capas CORTE, PLIEGUE, TEXTO, MARCADO).
 ` },
   { id: 'asm', group: 'Ensamblaje', title: 'Ensamblaje: colocar y unir', body: `
+![Ensamblaje HVAC: árbol con los componentes, vista 3D y propiedades](asm.webp)
 - **Ensamblar › Colocar (P)**: piezas abiertas, del disco o de la carpeta de trabajo. El **primer componente** pide su ePoint, el punto de destino y la orientación.
 - **Inserción espacial / paramétrica** (Ensamblar › Componente): *espacial* = la pieza entra unida por ePoints a la boca libre seleccionada o a la última; *paramétrica* = la pieza sigue al cursor y se restringe después.
 - **ePoints**: los del mismo nombre y tipo se unen solos al colocar. Clic derecho sobre un ePoint › *Restringir ePoint origen → destino*.
@@ -71,15 +84,19 @@ Clic derecho sobre un componente unido:
 ` },
   { id: 'hvac', group: 'HVAC', title: 'HVAC: conductos y tendido', body: `
 Pestaña **HVAC** (norma EN/UNE o SMACNA).
+![Pestaña HVAC: Tendido, Ingeniería, Conductos y Terminales](ribbon-hvac.webp)
 - **Conductos y accesorios**: rectangulares (chapa plegada con desarrollo), circulares, espirales y ovales; codos, transiciones, reducciones, desvíos, tes, derivaciones, tapas, plenums, compuertas, terminales, UTA y fancoil.
 - **Tendido › Añadir**: clic en una boca libre y elige la pieza; toma la sección de la boca y queda unida (Recursivo para seguir).
 - Clic derecho sobre un tramo recto: **Cortar aquí** (bridas + junta), *Cortar a…*, **Insertar en línea aquí…**, *Dividir en tramos*, **Longitud del tramo…**, **Paso por mamparo** (estanco o A-60).
+![Clic derecho sobre un tramo recto](ctx.webp)
 - Clic derecho sobre una boca libre: **Tender hasta…** un punto o otra boca (rectos y codos de 90°), **Insertar plantilla**.
 - **Tramos máximos** (por defecto 1500 mm / 80 kg con bridas y juntas): división automática por la longitud que cumple; **HVAC › Tendido › Máximos y unidades** (por ensamblaje), por proyecto en Proyectos (.fdp) › Opciones o en Archivo › Opciones.
+- Aislamiento, cálculo y soportes: [[eng|Ingeniería]]. Espiral: [[spiro|Espirotubo]].
 - **Unidades de montaje**: clic derecho › *Unidad de montaje ▸* para elegir piezas con el ratón; se ajustan solas a los máximos.
 ` },
   { id: 'spiro', group: 'HVAC', title: 'Espirotubo', body: `
 **HVAC › Espirotubo**: tubo helicoidal Ø80–1250 y accesorios con extremo macho (EN 1506 / EN 12237).
+![Tubo espiral aislado Ø250 con la grapa helicoidal](spiro.webp)
 - Tubo en longitudes de catálogo; la **grapa helicoidal** se dibuja en el 3D y en los planos (paso 100 mm hasta Ø200, 137 mm por encima).
 - **Tubo espiral aislado** y **aislado acústico**: Ød interior, ØD exterior, M (kg por 3 m) y **código COPIC** según tablas; L máx. 3000 mm. **Tapa extremo aislado hembra**.
 - Codos prensados o por gajos, tes, cruces, tomas de silla, reducciones, manguitos, tapones, abrazaderas, compuertas y sombreretes.
@@ -90,6 +107,8 @@ Pestaña **HVAC** (norma EN/UNE o SMACNA).
 - **Calcular**: caudales desde los terminales (clic derecho › *Caudal de diseño…*), velocidad, pérdidas por pieza, circuito índice, ventilador; colores por velocidad, sistema o estado; CSV.
 - **Soportes**: trapecios en horizontales y ménsulas en verticales cada X mm.
 - **Aislamiento**: asociado a cada pieza (se rehace al cortar, dividir o mover); lana, lana + aluminio o chapa, espuma elastomérica o interior; mínimos RITE; **Ver** translúcido (transparencia ajustable), opaco u oculto; mediciones CSV y BC3. También desde **Propiedades** del componente.
+![HVAC › Ingeniería › Aislamiento](ins-dlg.webp)
+![Aislamiento translúcido al 75 % en el 3D](ins.webp)
 - **Holguras**: aviso al insertar piezas a menos de 25 mm de otras.
 - **Sistemas**: clic derecho › *Ramal ▸ Asignar sistema*; lista de materiales por sistema.
 ` },
@@ -103,6 +122,7 @@ Pestaña **Mecánica**.
 ` },
   { id: 'fab', group: 'Fabricación', title: 'Fabricación', body: `
 **HVAC › Ingeniería › Fabricación** (o Mecánica › Fabricación):
+![Fabricación › Anidado](fab.webp)
 - **Anidado**: desarrollos de todas las chapas en formatos 1000×2000, 1250×2500 o 1500×3000; DXF.
 - **Spools**: numeración, soldaduras, isométrico SVG y CSV.
 - **Unidades e izado**: medidas, peso, CdG y peso de izado.
@@ -111,7 +131,7 @@ Pestaña **Mecánica**.
 - **Presupuesto**: por kg, m², unidades y horas; CSV.
 - **Estados**: diseñada, revisada, fabricada, enviada, montada (colores en el 3D; clic derecho › *Estado ▸*).
 - **Revisiones**: guardar y comparar (nuevas, modificadas, eliminadas).
-- **Planos**: plano de montaje y planos de taller por pieza.
+- **Planos**: plano de montaje y planos de taller por pieza. Ver [[fabdrw|Plano de fabricación automático]].
 ` },
   { id: 'fabdrw', group: 'Fabricación', title: 'Plano de fabricación automático', body: `
 **HVAC › Ingeniería › Plano de fabricación** (con el ensamblaje abierto):
@@ -119,8 +139,13 @@ Pestaña **Mecánica**.
 - **Hoja 2 «Desarrollos 1:1»** (sin formato): desarrollo de cada pieza de chapa con su globo (marca de la hoja 1) y texto multilínea con nombre, cantidad y espesor.
 - **Hoja 3 «Nesting 1:1»**: anidado de todas las chapas en formato 2500×1250 con marcas, espesor, material y aprovechamiento.
 - Al terminar se pide guardar el dibujo. Exporta a **DXF** a escala real.
+![Hoja 1: isométrica con globos, lista de piezas, peso y CdG](fab1.webp)
+![Hoja 2: desarrollos 1:1 con globo, nombre, cantidad y espesor](fab2.webp)
+![Hoja 3: nesting de las chapas en formatos 2500×1250](fab3.webp)
+Ver también [[drw|Dibujo (planos)]] y [[fab|Fabricación]].
 ` },
   { id: 'drw', group: 'Dibujo', title: 'Dibujo (planos)', body: `
+![Entorno de dibujo: hojas en el árbol, plano y propiedades del cajetín](fab1.webp)
 - **Colocar vistas**: base (escala automática), proyectada, sección, detalle, auxiliar, partida, recortada, corte parcial, desarrollo de chapa.
 - **Mover vistas**: arrastra cualquier vista; las proyectadas se enganchan a la alineación cerca de ella (**Mayús**: sin enganche); **Ctrl + arrastrar** mueve en bloque. Globos, anotaciones y notas de la vista se mueven con ella.
 - **Borrar una vista** (Supr) borra todo lo suyo: vistas hijas, cotas, globos, ejes, notas y la lista de piezas si depende de ella.
@@ -138,6 +163,7 @@ Pestaña **Mecánica**.
 Botón **IA** de la barra superior (o **F1**).
 - Proveedores: Gemini, OpenAI (ChatGPT), Anthropic (Claude), Perplexity o cualquier API compatible con OpenAI (⚙ del panel: clave y modelo, guardados solo en este navegador).
 - Puede crear piezas y operaciones, cambiar parámetros, tender conductos y tubería («tiende un conducto 600×400 de 2 m en X, codo hacia arriba…»), revisar el ensamblaje.
+![Panel del asistente IA](ai.webp)
 - Dictado por voz con el 🎤. Cada cambio se confirma y se deshace con Ctrl+Z.
 ` },
   { id: 'files', group: 'Archivos', title: 'Proyectos, carpetas e intercambio', body: `

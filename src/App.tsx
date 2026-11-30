@@ -19,6 +19,10 @@ import { fmt } from './core/expr';
 import { Icon, IconDefs, KitDefs } from './ui/icons';
 import { asmActions } from './ui/actions';
 import { folderApi } from './ui/session';
+import { installCtxFit } from './ui/ctxfit';
+import { lazy as lazyC, Suspense as SuspenseC } from 'react';
+const HelpWindow = lazyC(() => import('./ui/HelpWindow'));
+installCtxFit();
 
 const TOOL_MSG: Record<string, string> = {
   pickPlane: 'Selecciona un plano de origen, un plano de trabajo o una cara plana para el boceto',
@@ -227,6 +231,7 @@ export default function App() {
   }, []);
 
   const [drag, setDrag] = useState(false);
+  const helpOn = useStore((st) => !!st.helpWin);
   return (
     <div className="app"
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
@@ -250,6 +255,7 @@ export default function App() {
       <StatusBar />
       <FloatBars />
       <Modals />
+      {helpOn && <SuspenseC fallback={null}><HelpWindow /></SuspenseC>}
       <ConfirmBox />
       <Toast />
       <Loader />
