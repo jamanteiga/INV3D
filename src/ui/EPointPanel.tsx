@@ -1,3 +1,4 @@
+import { HelpBtn } from './HelpBtn';
 import { useEffect, useState } from 'react';
 import { useStore } from '../core/store';
 import { uid, type V3 } from '../core/doc';
@@ -42,7 +43,7 @@ export default function EPointPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fem-panel ep-panel" role="dialog" aria-label="ePoints">
-      <div className="modal-head"><span>ePoints de la pieza</span><button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={18} /></button></div>
+      <div className="modal-head"><span>ePoints de la pieza</span><HelpBtn topic="epoint" /><button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={18} /></button></div>
       <div className="modal-body">
         <table className="ptable"><tbody>
           {list.map((e) => (

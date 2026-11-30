@@ -889,3 +889,26 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .hw-zoom { position: absolute; inset: 0; z-index: 5; background: rgba(15,20,28,.86); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #fff; cursor: zoom-out; padding: 16px; }
 .hw-zoom img { max-width: 100%; max-height: calc(100% - 30px); box-shadow: 0 6px 30px rgba(0,0,0,.5); }
 @media (max-width: 700px) { .hw { min-width: 0; } .hw-nav { width: 180px; } .hw-tb { min-width: 44px; font-size: 10px; } }
+/* Ayuda dinámica */
+.hbtn { margin-left: auto; width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 50%; background: var(--panel); color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer; padding: 0; }
+.hbtn:hover { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.modal-head .hbtn { margin: 0 6px 0 auto; }
+.fdlg-head .hbtn { margin-left: auto; }
+.rtip { position: fixed; z-index: 70; width: 320px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 7px; box-shadow: 0 8px 26px rgba(0,0,0,.22); padding: 10px 12px; font-size: 12.5px; color: var(--fg); }
+.rtip-h { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+.rtip-t { color: var(--fg-2); margin-bottom: 4px; }
+.rtip-d { margin-bottom: 6px; line-height: 1.4; }
+.rtip-f { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 11.5px; color: var(--fg-2); }
+.rtip-f a { color: var(--accent); }
+.qat-hm kbd { margin-left: auto; font: 11px inherit; color: var(--fg-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+.dynh { flex: none; border-top: 2px solid var(--accent); background: var(--panel); max-height: 45%; display: flex; flex-direction: column; }
+.dynh.closed { max-height: none; }
+.dynh-head { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-weight: 600; font-size: 12px; cursor: pointer; background: var(--panel-2); user-select: none; }
+.dynh-where { flex: 1; text-align: right; font-weight: 400; color: var(--fg-2); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dynh-head button { border: 0; background: none; color: var(--fg-2); cursor: pointer; padding: 0 2px; }
+.dynh-body { overflow: auto; padding: 6px 10px 10px; font-size: 12.5px; line-height: 1.45; }
+.dynh-title { display: block; font-weight: 700; font-size: 13.5px; color: var(--accent); margin-bottom: 4px; text-decoration: none; }
+.dynh-tip { margin: 4px 0 6px; background: var(--accent-soft); border-radius: 5px; padding: 5px 7px; }
+.dynh-body ul { margin: 4px 0 8px; padding-left: 16px; } .dynh-body li { margin: 2px 0; }
+.dynh-rel { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; font-size: 11.5px; } .dynh-rel a { color: var(--accent); }
+.hw-main code { background: #eef2f6; border: 1px solid #dde3ea; border-radius: 3px; padding: 0 4px; font-size: 12.5px; }

@@ -20,9 +20,13 @@ import { Icon, IconDefs, KitDefs } from './ui/icons';
 import { asmActions } from './ui/actions';
 import { folderApi } from './ui/session';
 import { installCtxFit } from './ui/ctxfit';
+import { openHelp } from './ui/helpwin';
+import { helpContext } from './ui/helpctx';
 import { lazy as lazyC, Suspense as SuspenseC } from 'react';
 const HelpWindow = lazyC(() => import('./ui/HelpWindow'));
 installCtxFit();
+// ayuda contextual (Mayús+F1): en captura, para que valga también con cuadros abiertos o escribiendo en una casilla
+window.addEventListener('keydown', (e) => { if (e.key === 'F1' && e.shiftKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); openHelp(helpContext().topic); } }, true);
 
 const TOOL_MSG: Record<string, string> = {
   pickPlane: 'Selecciona un plano de origen, un plano de trabajo o una cara plana para el boceto',

@@ -1,3 +1,4 @@
+import { HelpBtn } from './HelpBtn';
 import { useEffect, useRef, useState } from 'react';
 import { useStore, type FemLoad, type FemState } from '../core/store';
 import type { FemIn, FemOut } from '../worker/fem.worker';
@@ -110,7 +111,7 @@ export default function FemPanel({ onClose, shape = false }: { onClose: () => vo
 
   return (
     <div className="fem-panel" role="dialog" aria-label="Análisis de tensiones">
-      <div className="modal-head"><span>{shape ? 'Generador de formas (optimización topológica)' : 'Análisis de tensiones (FEM lineal)'}</span><button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={18} /></button></div>
+      <div className="modal-head"><span>{shape ? 'Generador de formas (optimización topológica)' : 'Análisis de tensiones (FEM lineal)'}</span><HelpBtn topic="fem" /><button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={18} /></button></div>
       <div className="modal-body">
         <div className="fem-row"><b>Material</b><span className="muted">{mat}</span></div>
         <div className="fem-row">E {num(props.E, (x) => setProps({ ...props, E: x }), 80)} MPa · ν {num(props.nu, (x) => setProps({ ...props, nu: x }), 54)} · Re {num(props.fy, (x) => setProps({ ...props, fy: x }), 60)} MPa</div>

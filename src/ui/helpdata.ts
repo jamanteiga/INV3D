@@ -1,7 +1,9 @@
 // Contenido de la ayuda de INV3D (Ayuda › Ayuda de INV3D). Formato: párrafos, «- » viñetas, **negrita**, «## » subtítulo.
 export interface HelpTopic { id: string; title: string; group: string; body: string }
 
-export const HELP: HelpTopic[] = [
+import { MORE } from './helpmore';
+
+const BASE: HelpTopic[] = [
   { id: 'start', group: 'Empezar', title: 'Primeros pasos', body: `
 INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de Autodesk Inventor, con entornos propios de **HVAC**, **Mecánica (tubería)**, **Chapa**, **Estructura** y **Dibujo**.
 ![Pantalla de INV3D con una pieza (transición rectangular-circular) abierta](start.webp)
@@ -26,6 +28,11 @@ Se abre desde **Ayuda ▾** (barra superior, a la derecha de IA) o **Archivo ›
 - **Buscar**: escribe una o varias palabras y **Enumerar temas** (o Intro). Los temas se ordenan por número de apariciones y las coincidencias se **resaltan** en el texto. No distingue mayúsculas ni tildes.
 - **Atrás / Adelante** (Alt+← / Alt+→), **Inicio**, **Ocultar** el panel izquierdo, **Imprimir** el tema y **Ventana aparte**: toda la ayuda en una ventana del navegador.
 - **Imágenes**: clic para verlas ampliadas.
+## Ayuda dinámica
+- **Mayús+F1** (o Ayuda ▾ › *Ayuda de lo que estoy haciendo*) abre el tema del cuadro abierto, la orden activa o la pestaña de la cinta. Con el ratón sobre un botón de la cinta, abre el tema de ese botón.
+- **?** en la barra de título de cada cuadro de diálogo y de cada operación: su tema.
+- **Fichas de la cinta**: deja el ratón sobre un botón para ver qué hace, su atajo y *Más información*.
+- **Panel Ayuda dinámica** (Ayuda ▾ › *Ayuda dinámica (panel)*): bajo Propiedades, cambia solo con lo que haces y muestra un consejo, los puntos clave y temas relacionados.
 - **Minimizar**, **maximizar** (o doble clic en el título) y **cerrar** (Esc).
 ` },
   { id: 'view', group: 'Empezar', title: 'Ratón, vista y selección', body: `
@@ -189,3 +196,12 @@ Botón **IA** de la barra superior (o **F1**).
 - Código y novedades: README del proyecto en GitHub (Ayuda › Novedades).
 ` },
 ];
+
+const GROUPS = ['Empezar', 'Modelado', 'Ensamblaje', 'HVAC', 'Mecánica', 'Fabricación', 'Dibujo', 'Otros entornos', 'Archivos'];
+/** Orden de lectura dentro de cada grupo */
+const ORDER = ['start', 'helpuse', 'view', 'options', 'clip', 'sketch', 'skdraw', 'skcons', 'skmod', 'part', 'extrude', 'loft', 'hole', 'fillet', 'pattern', 'workfeat', 'surface', 'params', 'elogic', 'epoint', 'sheet', 'sheetfl', 'sheetstyle', 'flat',
+  'asm', 'place', 'constrain', 'create', 'asmmove', 'bom', 'interf', 'reps', 'present', 'hvac', 'hvacgen', 'routeto', 'cut', 'segunits', 'branch', 'spiro', 'eng', 'insulate', 'calc', 'supports', 'ductnet',
+  'mech', 'pipegen', 'fastener', 'pressure', 'spools', 'fab', 'nest', 'labels', 'budget', 'status', 'fabdrw', 'autodrw', 'drw', 'drwviews', 'drwdims', 'drwbom', 'drwtb', 'drwexp',
+  'struct', 'framecalc', 'fem', 'measure', 'ai', 'files', 'exchange', 'keys', 'trouble'];
+const rank = (t: HelpTopic) => GROUPS.indexOf(t.group) * 1000 + (ORDER.indexOf(t.id) + 1 || 999);
+export const HELP: HelpTopic[] = [...BASE, ...MORE].sort((a, b) => rank(a) - rank(b));

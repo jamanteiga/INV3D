@@ -22,7 +22,8 @@ function mark(t: string, q: string, k: string | number): ReactNode {
 }
 
 function inline(t: string, q: string, go: (id: string) => void): ReactNode[] {
-  return t.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[\[[a-z]+\|[^\]]+\]\])/).map((p, i) => {
+  return t.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|\[\[[a-z]+\|[^\]]+\]\])/).map((p, i) => {
+    if (p.length > 2 && p.startsWith('`') && p.endsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
     if (p.startsWith('**')) return <b key={i}>{mark(p.slice(2, -2), q, i)}</b>;
     if (p.length > 2 && p.startsWith('*') && p.endsWith('*')) return <i key={i}>{mark(p.slice(1, -1), q, i)}</i>;
     const L = /^\[\[([a-z]+)\|([^\]]+)\]\]$/.exec(p);
@@ -58,7 +59,7 @@ function buildIndex() {
 function standalone(topics: HelpTopic[], print = false) {
   const base = new URL('.', location.href).href;
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const inl = (s: string) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/\[\[([a-z]+)\|([^\]]+)\]\]/g, '<a href="#$1">$2</a>');
+  const inl = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/\[\[([a-z]+)\|([^\]]+)\]\]/g, '<a href="#$1">$2</a>');
   const body = (t: HelpTopic) => { let h = '', inUl = false; for (const l of t.body.trim().split('\n')) { const im = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(l.trim()); if (l.startsWith('- ')) { if (!inUl) { h += '<ul>'; inUl = true; } h += `<li>${inl(l.slice(2))}</li>`; continue; } if (inUl) { h += '</ul>'; inUl = false; } if (im) h += `<figure><img src="${base}${img(im[2])}" alt=""><figcaption>${esc(im[1])}</figcaption></figure>`; else if (l.startsWith('## ')) h += `<h3>${esc(l.slice(3))}</h3>`; else if (l.trim()) h += `<p>${inl(l)}</p>`; } return h + (inUl ? '</ul>' : ''); };
   const toc = topics.length > 1 ? `<nav><b>Contenido</b>${[...new Set(topics.map((t) => t.group))].map((g) => `<div class=g>${esc(g)}</div>${topics.filter((t) => t.group === g).map((t) => `<a href="#${t.id}">${esc(t.title)}</a>`).join('')}`).join('')}</nav>` : '';
   return `<!doctype html><html lang=es><head><meta charset=utf-8><title>Ayuda de INV3D</title><style>

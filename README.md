@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.60.0
+## Versión 0.61.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,13 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.61** — ayuda dinámica
+- **Mayús+F1**: abre la ayuda de lo que estás haciendo: el cuadro abierto (Aislamiento, Fabricación y cada una de sus pestañas, Extrusión…), la orden activa (línea, cota, recortar, Tender hasta, unidad de montaje…), el modo (boceto, patrón plano, presentación) o la pestaña de la cinta. Con el ratón sobre un botón de la cinta, el tema de ese botón. También en Ayuda ▾ › *Ayuda de lo que estoy haciendo*.
+- **Botón ?** en la barra de título de todos los cuadros de diálogo y de las operaciones del panel de propiedades.
+- **Fichas ampliadas en la cinta**: al dejar el ratón sobre un botón, qué hace, su atajo y *Más información*.
+- **Panel «Ayuda dinámica»** (Ayuda ▾ › *Ayuda dinámica (panel)*): bajo Propiedades, cambia solo con el contexto y muestra un consejo, los puntos clave y temas relacionados.
+- **72 temas** (antes 20): boceto (dibujar, restricciones, modificar), extrusión, solevación, agujero, empalme, patrones, operaciones de trabajo, superficies, parámetros, eLogic, ePoints, chapa (pestañas, estilo, patrón plano), colocar, restringir, crear componente, lista de materiales, interferencias, generador HVAC, Tender hasta, cortar y dividir, máximos y unidades, ramal, aislamiento, calcular, soportes, red de conductos, tubería, tornillería, presión, spools, anidado, etiquetas, presupuesto, estados, planos, vistas, cotas, globos, cajetín, EC3, FEM, medir, importar/exportar…
 
 **Novedades 0.60** — ayuda
 - **Ventana de ayuda al estilo Windows** (Ayuda ▾ › *Ayuda de INV3D*, o Archivo › Ayuda de INV3D): ventana independiente que se mueve, cambia de tamaño, minimiza y maximiza, con barra *Ocultar · Atrás · Adelante · Inicio · Imprimir · Ventana aparte* y panel con **Contenido** (libros y temas), **Índice** (palabras clave) y **Buscar** (temas por nº de apariciones y coincidencias resaltadas, sin distinguir tildes).

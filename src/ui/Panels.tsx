@@ -24,6 +24,8 @@ const AsmCalcDialog = lazy(() => import('./AsmCalcDialog'));
 const FabDialog = lazy(() => import('./FabDialog'));
 const SegUnitsDialog = lazy(() => import('./SegUnitsDialog'));
 const InsulateDialog = lazy(() => import('./InsulateDialog'));
+const DynHelp = lazy(() => import('./DynHelp'));
+import { HelpBtn } from './HelpBtn';
 import { useStore, activeSketch } from '../core/store';
 import { evaluate, resolveParams, makeEval, fmt, isValidName } from '../core/expr';
 import {
@@ -115,7 +117,7 @@ const Btns = ({ onOk, onCancel, onPlus, okLabel = 'Aceptar', okDisabled }: { onO
 );
 const Err = ({ text }: { text?: string }) => (text ? <div className="fdlg-err"><Icon name="error" size={16} />{text}</div> : null);
 const Head = ({ icon, name, onName }: { icon: string; name: string; onName?: (v: string) => void }) => (
-  <div className="fdlg-head"><Icon name={icon} size={20} />{onName ? <input className="fdlg-name" value={name} onChange={(e) => onName(e.target.value)} /> : <span className="fdlg-title">{name}</span>}</div>
+  <div className="fdlg-head"><Icon name={icon} size={20} />{onName ? <input className="fdlg-name" value={name} onChange={(e) => onName(e.target.value)} /> : <span className="fdlg-title">{name}</span>}<HelpBtn /></div>
 );
 const Steps = ({ items, current }: { items: [string, boolean][]; current: number }) => (
   <ol className="steps">{items.map(([l, done], i) => <li key={i} className={`${done ? 'done' : ''} ${i === current ? 'cur' : ''}`}>{l}</li>)}</ol>
@@ -1469,6 +1471,7 @@ export function PropertyPanel() {
     <aside className="props">
       <div className="br-head"><span>Propiedades</span></div>
       <div className="props-body">{body}</div>
+      {s.settings.dynHelp && <Suspense fallback={null}><DynHelp /></Suspense>}
     </aside>
   );
 }
@@ -1482,7 +1485,7 @@ export function Modal({ title, onClose, children, wide, xwide, float }: { title:
   return (
     <div className={`modal-shade nb ${float ? 'float' : ''}`}>
       <div ref={restoreDlg} className={`modal ${wide ? 'wide' : ''} ${xwide ? 'xwide' : ''}`} role="dialog" aria-label={title}>
-        <div className="modal-head" title="Arrastrar para mover · doble clic: volver a su sitio"><span>{title}</span><button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={18} /></button></div>
+        <div className="modal-head" title="Arrastrar para mover · doble clic: volver a su sitio"><span>{title}</span><HelpBtn /><button className="x" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={18} /></button></div>
         <div className="modal-body">{children}</div>
       </div>
     </div>

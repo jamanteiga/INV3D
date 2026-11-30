@@ -1,4 +1,6 @@
 import { openHelp } from './helpwin';
+import RibbonTips from './RibbonTips';
+import { helpContext } from './helpctx';
 import { openRecent } from './session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useStore, surfaceIds } from '../core/store';
@@ -101,7 +103,8 @@ export default function Ribbon() {
   const hasSolid = !!s.result?.mesh;
 
   return (
-    <header className="ribbon">
+    <header className="ribbon" data-tab={cur} data-kind={k}>
+      <RibbonTips />
       <div className="qat">
         <div className="brand" title="INV3D">
           <svg viewBox="0 0 32 32" width="22" height="22"><rect width="32" height="32" rx="6" fill="var(--accent)" /><path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><path d="M7 11l9 5 9-5M16 16v10" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /></svg>
@@ -1019,6 +1022,9 @@ function HelpMenu() {
       {open && (
         <div className="qat-hm" onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={go(() => openHelp())}>Ayuda de INV3D</button>
+          <button onClick={go(() => openHelp(helpContext(false).topic))}>Ayuda de lo que estoy haciendo <kbd>Mayús+F1</kbd></button>
+          <button onClick={go(() => s.set({ settings: { ...s.settings, dynHelp: !s.settings.dynHelp } }))}>{s.settings.dynHelp ? '☑' : '☐'} Ayuda dinámica (panel)</button>
+          <hr />
           <button onClick={go(() => openHelp('start'))}>Primeros pasos</button>
           <button onClick={go(() => openHelp('hvac'))}>HVAC: conductos y tendido</button>
           <button onClick={go(() => openHelp('fabdrw'))}>Plano de fabricación</button>

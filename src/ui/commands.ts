@@ -1,4 +1,5 @@
 import { openHelp } from './helpwin';
+import { helpContext } from './helpctx';
 // Comandos con atajo de teclado personalizable (Herramientas › Atajos de teclado).
 // Cada comando tiene un contexto (dónde vale), sus atajos por defecto y la acción.
 import { useStore, rebuildAll, type State } from '../core/store';
@@ -33,6 +34,8 @@ export const COMMANDS: Command[] = [
   { id: 'tools.rebuild', label: 'Actualizar todo (pieza, ensamblaje y ePoints)', ctx: 'all', keys: ['Shift+F2'], run: () => rebuildAll() },
   { id: 'tools.keys', label: 'Atajos de teclado', ctx: 'all', keys: [], run: (s) => s.open({ kind: 'shortcuts' }) },
   { id: 'help.main', label: 'Ayuda de INV3D', ctx: 'all', keys: [], run: () => openHelp() },
+  { id: 'help.ctx', label: 'Ayuda de lo que estoy haciendo (contextual)', ctx: 'all', keys: ['Shift+F1'], run: () => openHelp(helpContext().topic) },
+  { id: 'help.dyn', label: 'Ayuda dinámica (panel)', ctx: 'all', keys: [], run: (s) => s.set({ settings: { ...s.settings, dynHelp: !s.settings.dynHelp } }) },
   { id: 'tools.osnap', label: 'Referencias a objetos (activar/desactivar)', ctx: 'all', keys: ['F3'], run: () => toggleOsnap() },
   { id: 'tools.osnapcfg', label: 'Referencias a objetos (modos)', ctx: 'all', keys: [], run: (s) => s.open({ kind: 'osnap' }) },
   // Vista
