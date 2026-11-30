@@ -120,7 +120,7 @@ export default function Ribbon() {
         )}
         <div className="title">INV3D <span className="title-sep">·</span> {s.fileName}{s.dirty ? ' *' : ''}</div>
         <button className={`qat-b qat-ai ${s.aiOpen ? 'on' : ''}`} title="Asistente IA · Gemini (F1)" onClick={() => s.set({ aiOpen: !s.aiOpen })}>IA</button>
-        <button className="qat-b" title="Atajos de teclado" onClick={() => s.open({ kind: 'shortcuts' })}><Icon name="help" size={16} /></button>
+        <HelpMenu />
       </div>
       <nav className="tabs">
         <button className={`tab file ${s.menuOpen ? 'on' : ''}`} onClick={() => s.set({ menuOpen: !s.menuOpen })}>Archivo</button>
@@ -997,6 +997,7 @@ function FileMenu() {
         <button onClick={act(() => s.open({ kind: 'iprops' }))}><Icon name="iprops" size={20} />eProperties</button>
         <hr />
         <button onClick={act(() => s.open({ kind: 'options' }))}><Icon name="settings" size={20} />Opciones de la aplicación…</button>
+        <button onClick={act(() => s.open({ kind: 'help' }))}><Icon name="help" size={20} />Ayuda de INV3D</button>
         <button onClick={act(() => s.open({ kind: 'about' }))}><Icon name="help" size={20} />Acerca de INV3D</button>
         <div className="fm-foot">Abre .i3p, .i3a, .i3d, .fdp, .step/.stp, .ipj, .dwg, .dxf · lee metadatos y miniatura de .ipt, .iam, .idw, .ipn</div>
       </div>
@@ -1004,3 +1005,31 @@ function FileMenu() {
   );
 }
 
+
+// Menú Ayuda (barra superior)
+function HelpMenu() {
+  const s = useStore();
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!open) return; const c = () => setOpen(false); const t = setTimeout(() => window.addEventListener('pointerdown', c), 0); return () => { clearTimeout(t); window.removeEventListener('pointerdown', c); }; }, [open]);
+  const go = (f: () => void) => () => { setOpen(false); f(); };
+  return (
+    <div className="qat-help">
+      <button className={`qat-b ${open ? 'on' : ''}`} style={{ width: 'auto', padding: '0 8px', gap: 4, display: 'flex' }} title="Ayuda" onClick={() => setOpen(!open)}><Icon name="help" size={16} />Ayuda ▾</button>
+      {open && (
+        <div className="qat-hm" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={go(() => s.open({ kind: 'help' }))}>Ayuda de INV3D</button>
+          <button onClick={go(() => s.open({ kind: 'help', topic: 'start' }))}>Primeros pasos</button>
+          <button onClick={go(() => s.open({ kind: 'help', topic: 'hvac' }))}>HVAC: conductos y tendido</button>
+          <button onClick={go(() => s.open({ kind: 'help', topic: 'fabdrw' }))}>Plano de fabricación</button>
+          <button onClick={go(() => s.open({ kind: 'help', topic: 'drw' }))}>Dibujo (planos)</button>
+          <button onClick={go(() => s.open({ kind: 'help', topic: 'trouble' }))}>Solución de problemas</button>
+          <hr />
+          <button onClick={go(() => s.open({ kind: 'shortcuts' }))}>Atajos de teclado…</button>
+          <button onClick={go(() => window.open('https://github.com/jamanteiga/INV3D#readme', '_blank'))}>Novedades (GitHub)</button>
+          <hr />
+          <button onClick={go(() => s.open({ kind: 'about' }))}>Acerca de INV3D</button>
+        </div>
+      )}
+    </div>
+  );
+}

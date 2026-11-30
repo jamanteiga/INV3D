@@ -24,6 +24,7 @@ const AsmCalcDialog = lazy(() => import('./AsmCalcDialog'));
 const FabDialog = lazy(() => import('./FabDialog'));
 const SegUnitsDialog = lazy(() => import('./SegUnitsDialog'));
 const InsulateDialog = lazy(() => import('./InsulateDialog'));
+const HelpDialog = lazy(() => import('./HelpDialog'));
 import { useStore, activeSketch } from '../core/store';
 import { evaluate, resolveParams, makeEval, fmt, isValidName } from '../core/expr';
 import {
@@ -3467,6 +3468,7 @@ export function Modals() {
     case 'meshfit': return <MeshFitDialog onClose={close} />;
     case 'flat': return <FlatDialog key={(d as { pid?: string }).pid ?? ''} pid={(d as { pid?: string }).pid} onClose={close} />;
     case 'asmcalc': return <Suspense fallback={null}><AsmCalcDialog onClose={close} /></Suspense>;
+    case 'help': return <Suspense fallback={null}><HelpDialog onClose={close} topic={(d as { topic?: string }).topic} /></Suspense>;
     case 'insulate': return <Suspense fallback={null}><InsulateDialog onClose={close} scope={(d as { scope?: string[] }).scope} /></Suspense>;
     case 'segunits': return <Suspense fallback={null}><SegUnitsDialog onClose={close} /></Suspense>;
     case 'fab': return <Suspense fallback={null}><FabDialog onClose={close} tab={(d as { tab?: 'nest' }).tab} /></Suspense>;

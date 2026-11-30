@@ -31,6 +31,7 @@ export const COMMANDS: Command[] = [
   { id: 'tools.ai', label: 'Asistente IA (Gemini)', ctx: 'all', keys: ['F1'], run: (s) => s.set({ aiOpen: !s.aiOpen }) },
   { id: 'tools.rebuild', label: 'Actualizar todo (pieza, ensamblaje y ePoints)', ctx: 'all', keys: ['Shift+F2'], run: () => rebuildAll() },
   { id: 'tools.keys', label: 'Atajos de teclado', ctx: 'all', keys: [], run: (s) => s.open({ kind: 'shortcuts' }) },
+  { id: 'help.main', label: 'Ayuda de INV3D', ctx: 'all', keys: [], run: (s) => s.open({ kind: 'help' }) },
   { id: 'tools.osnap', label: 'Referencias a objetos (activar/desactivar)', ctx: 'all', keys: ['F3'], run: () => toggleOsnap() },
   { id: 'tools.osnapcfg', label: 'Referencias a objetos (modos)', ctx: 'all', keys: [], run: (s) => s.open({ kind: 'osnap' }) },
   // Vista

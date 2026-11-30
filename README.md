@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.59.1
+## Versión 0.59.2
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.59.2**
+- Menú **Ayuda** (barra superior, a la derecha de IA): *Ayuda de INV3D* con temas y buscador (primeros pasos, ratón y vista, boceto, pieza, chapa, ensamblaje, HVAC, espirotubo, ingeniería y aislamiento, mecánica, fabricación, plano de fabricación, dibujo, IA, archivos, atajos y solución de problemas), atajos de teclado, novedades y Acerca de. También en Archivo › Ayuda de INV3D y como orden asignable a un atajo.
 
 **Novedades 0.59.1**
 - Plano de fabricación: **hoja 3 «Nesting 1:1»** (libre, a escala real) con el **anidado de todas las chapas** en formatos de **2500 × 1250**: contorno de cada chapa, piezas colocadas (con giro de 90°), **globo con la marca** de cada pieza (la de la hoja 1) y, encima de cada chapa, texto con nº de chapa, formato, **espesor, material, nº de piezas, aprovechamiento y kg bruto/neto**. Separado por espesor y material; aviso si alguna pieza no cabe. Exportable a DXF a 1:1.

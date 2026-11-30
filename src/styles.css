@@ -827,3 +827,23 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .ctx-indent { padding-left: 12px; display: flex; flex-direction: column; }
 .unit-bar { position: absolute; z-index: 40; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: calc(100% - 32px); padding: 7px 10px; background: var(--panel, #fff); border: 1px solid var(--line, #d6d9de); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 12.5px; }
 .unit-bar .ok { color: #1f8a4c; font-weight: 600; } .unit-bar .bad { color: #c0392b; font-weight: 600; }
+/* Ayuda */
+.help-wrap { display: flex; gap: 14px; height: min(70vh, 640px); }
+.help-side { width: 230px; flex: none; overflow: auto; border-right: 1px solid var(--line); padding-right: 8px; }
+.help-q { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.help-g { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-2); opacity: .7; margin: 10px 0 3px; }
+.help-t { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 4px; color: var(--fg); cursor: pointer; font-size: 13px; }
+.help-t:hover { background: var(--panel-2); }
+.help-t.on { background: var(--line); font-weight: 600; }
+.help-main { flex: 1; overflow: auto; padding-right: 6px; font-size: 13.5px; line-height: 1.5; }
+.help-main p { margin: 6px 0; }
+.help-title { margin: 2px 0 8px; font-size: 18px; }
+.help-h { margin: 12px 0 4px; font-size: 14px; }
+.help-ul { margin: 4px 0 8px; padding-left: 20px; }
+.help-ul li { margin: 2px 0; }
+.qat-help { position: relative; }
+.qat-hm { position: absolute; right: 0; top: 32px; z-index: 50; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: 4px; min-width: 210px; }
+.qat-hm button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 6px 10px; text-align: left; color: var(--fg); border-radius: 4px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.qat-hm button:hover { background: var(--line); }
+.qat-hm hr { border: 0; border-top: 1px solid var(--line); margin: 3px 0; }
+@media (max-width: 640px) { .help-wrap { flex-direction: column; height: 75vh; } .help-side { width: auto; max-height: 30%; border-right: 0; border-bottom: 1px solid var(--line); } }

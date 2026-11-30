@@ -1,0 +1,165 @@
+// Contenido de la ayuda de INV3D (Ayuda › Ayuda de INV3D). Formato: párrafos, «- » viñetas, **negrita**, «## » subtítulo.
+export interface HelpTopic { id: string; title: string; group: string; body: string }
+
+export const HELP: HelpTopic[] = [
+  { id: 'start', group: 'Empezar', title: 'Primeros pasos', body: `
+INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de Autodesk Inventor, con entornos propios de **HVAC**, **Mecánica (tubería)**, **Chapa**, **Estructura** y **Dibujo**.
+## Tipos de documento
+- **Pieza (.i3p)**: bocetos y operaciones 3D (también chapa).
+- **Ensamblaje (.i3a)**: componentes unidos por ePoints o restricciones. Tipos Normal, HVAC, Mecánica y Soldadura (Archivo › Nuevo).
+- **Dibujo (.i3d)**: planos con vistas, cotas, globos y lista de piezas.
+- **Proyecto (.fdp)**: carpeta de trabajo, subcarpetas y bibliotecas.
+## La pantalla
+- **Cinta** arriba (pestañas según el documento), **Archivo** a la izquierda de las pestañas.
+- **Árbol del modelo** a la izquierda; **Propiedades** a la derecha.
+- **Barra de vista** sobre el área gráfica: zoom, vista anterior, sección, orientación, estilo de visualización, mostrar/ocultar.
+- Pestañas de documentos abajo; ✕ en la esquina del área gráfica cierra el documento.
+## Guardar
+- **Ctrl+S** guarda; **Archivo › Guardar como** para elegir nombre. Con **carpeta de trabajo** (Chrome/Edge) se guarda directamente en ella.
+- La sesión se guarda sola en el navegador; si se cierra de golpe, al volver se reabre. Con carpeta de trabajo hay copia en **_Recuperacion/**.
+` },
+  { id: 'view', group: 'Empezar', title: 'Ratón, vista y selección', body: `
+- **Girar**: botón central (o derecho) arrastrando. **Desplazar**: Mayús + botón central. **Zoom**: rueda (velocidad en Archivo › Opciones).
+- **T** o **Inicio**: zoom todo. **F6**: vista inicial. **Re Pág**: mirar al boceto.
+- **Cubo de vistas** (arriba a la derecha): clic en caras, aristas o vértices.
+- **Mayús + doble clic** sobre una pieza: girar en torno a ella.
+- **Clic** selecciona; **clic derecho** abre el menú contextual de lo que hay bajo el cursor.
+- **Esc** cancela la orden en curso.
+- Los cuadros de diálogo son flotantes: se arrastran por el título y se puede seguir girando la vista con ellos abiertos.
+` },
+  { id: 'sketch', group: 'Modelado', title: 'Boceto 2D', body: `
+**Modelo 3D › Iniciar boceto 2D** (o clic en una cara + **S**).
+- Dibujo: línea, círculo, arco, rectángulo, ranura, polígono, elipse, spline, punto, texto.
+- **Cotas flotantes** al dibujar: escribe el valor, **Tab** cambia de cuadro, **Intro** crea.
+- **Restricciones** geométricas y **cotas** (lineal, radio, diámetro, ángulo…) con parámetros y expresiones (d0, d1…).
+- Modificar: recortar, alargar, desfase, empalme, chaflán, simetría, patrones, mover, copiar, girar, escalar, proyectar geometría.
+- Color de la geometría totalmente restringida; grados de libertad en la barra de estado.
+- **Terminar boceto** para volver al modelo.
+` },
+  { id: 'part', group: 'Modelado', title: 'Pieza (Modelo 3D)', body: `
+- **Crear**: extrusión, revolución, solevación, barrido, nervio, bobina, relieve, agujero (asistente de taladro), empalme, chaflán, vaciado, inclinación, rosca, dividir, engrosar, patrones y simetría.
+- **Operaciones de trabajo**: planos, ejes, puntos y SCU.
+- **Fin de pieza**: arrástralo en el árbol para ver la pieza en un punto de su historia.
+- **Doble clic** en una cara o arista abre la operación que la creó; clic derecho sobre una cara: nuevo boceto, extrusión, taladro, ePoint…
+- **Herramientas › Parámetros**: parámetros con fórmulas. **eProperties**: nº de pieza, descripción, material…
+- **Administrar › Reglas (eLogic)**: reglas JavaScript con Param(), eProp(), Suppress… y desencadenador **eTrigger**.
+- **ePoints** (Modelo 3D › ePoint): puntos de conexión para los ensamblajes.
+` },
+  { id: 'sheet', group: 'Modelado', title: 'Chapa', body: `
+Pieza de chapa (Archivo › Nuevo › Chapa) o **Entornos › Convertir a chapa**.
+- **Crear**: cara, pestaña, pestaña de contorno, pestaña solevada, rodillo de contorno, dobladillo, pliegue, plegado.
+- **Modificar**: corte, costura de esquina, punzonado, rasgadura, desplegar/volver a plegar, redondeo y chaflán de esquina, marcar.
+- **Estilo de chapa**: espesor, radio y K (DIN 6935), desahogo de esquina.
+- **Patrón plano › Desarrollo**: chapa desarrollada con líneas de pliegue; *Cotas y DXF* para exportar (capas CORTE, PLIEGUE, TEXTO, MARCADO).
+` },
+  { id: 'asm', group: 'Ensamblaje', title: 'Ensamblaje: colocar y unir', body: `
+- **Ensamblar › Colocar (P)**: piezas abiertas, del disco o de la carpeta de trabajo. El **primer componente** pide su ePoint, el punto de destino y la orientación.
+- **Inserción espacial / paramétrica** (Ensamblar › Componente): *espacial* = la pieza entra unida por ePoints a la boca libre seleccionada o a la última; *paramétrica* = la pieza sigue al cursor y se restringe después.
+- **ePoints**: los del mismo nombre y tipo se unen solos al colocar. Clic derecho sobre un ePoint › *Restringir ePoint origen → destino*.
+- **Restringir (R)**: coincidir, al ras, ángulo, perpendicular, tangente, insertar, simetría, rígida, uniones y restricciones de movimiento.
+- **Grados de libertad**: un componente a 0 GDL o fijo no se arrastra; se mueve con clic derecho.
+- **Crear** (Ensamblar › Crear): pieza nueva en contexto o desde el centro de contenido unida a un ePoint o a una cara.
+- **Doble clic** en un componente: editar (las piezas HVAC y de tubería abren su generador); **Ctrl + doble clic**: editar en contexto.
+` },
+  { id: 'asmmove', group: 'Ensamblaje', title: 'Mover, girar y ramales', body: `
+Clic derecho sobre un componente unido:
+- **Girar ▸**: eje del ePoint o X, Y, Z; ±15…±90° o ángulo personalizado. Gira también lo que arrastra detrás.
+- **Mover / girar con la tríada…**: flechas para desplazar (doble clic = mm exactos, con − en sentido negativo) y anillos para girar (arrastrar; doble clic = ángulo).
+- **Desplazar a lo largo de la unión**, **Cambiar boca**, **Cambiar boca de destino**, **Soltar (mover / girar libre)**.
+- **Ramal ▸**: seleccionar, cambiar sección (con reducción automática), copiar, asignar sistema, soportes, aislar, guardar como plantilla y borrar.
+- **Propiedades**: masa, medidas, CdG, cotas editables y **aislamiento** de la pieza.
+` },
+  { id: 'hvac', group: 'HVAC', title: 'HVAC: conductos y tendido', body: `
+Pestaña **HVAC** (norma EN/UNE o SMACNA).
+- **Conductos y accesorios**: rectangulares (chapa plegada con desarrollo), circulares, espirales y ovales; codos, transiciones, reducciones, desvíos, tes, derivaciones, tapas, plenums, compuertas, terminales, UTA y fancoil.
+- **Tendido › Añadir**: clic en una boca libre y elige la pieza; toma la sección de la boca y queda unida (Recursivo para seguir).
+- Clic derecho sobre un tramo recto: **Cortar aquí** (bridas + junta), *Cortar a…*, **Insertar en línea aquí…**, *Dividir en tramos*, **Longitud del tramo…**, **Paso por mamparo** (estanco o A-60).
+- Clic derecho sobre una boca libre: **Tender hasta…** un punto o otra boca (rectos y codos de 90°), **Insertar plantilla**.
+- **Tramos máximos** (por defecto 1500 mm / 80 kg con bridas y juntas): división automática por la longitud que cumple; **HVAC › Tendido › Máximos y unidades** (por ensamblaje), por proyecto en Proyectos (.fdp) › Opciones o en Archivo › Opciones.
+- **Unidades de montaje**: clic derecho › *Unidad de montaje ▸* para elegir piezas con el ratón; se ajustan solas a los máximos.
+` },
+  { id: 'spiro', group: 'HVAC', title: 'Espirotubo', body: `
+**HVAC › Espirotubo**: tubo helicoidal Ø80–1250 y accesorios con extremo macho (EN 1506 / EN 12237).
+- Tubo en longitudes de catálogo; la **grapa helicoidal** se dibuja en el 3D y en los planos (paso 100 mm hasta Ø200, 137 mm por encima).
+- **Tubo espiral aislado** y **aislado acústico**: Ød interior, ØD exterior, M (kg por 3 m) y **código COPIC** según tablas; L máx. 3000 mm. **Tapa extremo aislado hembra**.
+- Codos prensados o por gajos, tes, cruces, tomas de silla, reducciones, manguitos, tapones, abrazaderas, compuertas y sombreretes.
+- Los espirotubos no se dividen con bridas: se unen con manguitos.
+` },
+  { id: 'eng', group: 'HVAC', title: 'Ingeniería: cálculo, soportes y aislamiento', body: `
+**HVAC › Ingeniería**:
+- **Calcular**: caudales desde los terminales (clic derecho › *Caudal de diseño…*), velocidad, pérdidas por pieza, circuito índice, ventilador; colores por velocidad, sistema o estado; CSV.
+- **Soportes**: trapecios en horizontales y ménsulas en verticales cada X mm.
+- **Aislamiento**: asociado a cada pieza (se rehace al cortar, dividir o mover); lana, lana + aluminio o chapa, espuma elastomérica o interior; mínimos RITE; **Ver** translúcido (transparencia ajustable), opaco u oculto; mediciones CSV y BC3. También desde **Propiedades** del componente.
+- **Holguras**: aviso al insertar piezas a menos de 25 mm de otras.
+- **Sistemas**: clic derecho › *Ramal ▸ Asignar sistema*; lista de materiales por sistema.
+` },
+  { id: 'mech', group: 'Mecánica', title: 'Mecánica: tubería y tornillería', body: `
+Pestaña **Mecánica**.
+- Tubo ASME B36.10/B36.19 y EN 10220; bridas B16.5, B16.47 y EN 1092-1; codos, tes, reducciones, casquetes, accesorios B16.11. Materiales ASME/EN.
+- **Tendido › Añadir**: desde un extremo libre, con norma, tamaño, schedule y material del extremo.
+- **Tornillería y juntas** (ASME/EN) y **Fijación** automática en los taladros de una brida.
+- **Tuberías y presión**: red de tuberías, comprobación a presión, recipientes EN 13445.
+- **Fabricación › Spools**: cortes en bridas, soldaduras W-001…, isométricos.
+` },
+  { id: 'fab', group: 'Fabricación', title: 'Fabricación', body: `
+**HVAC › Ingeniería › Fabricación** (o Mecánica › Fabricación):
+- **Anidado**: desarrollos de todas las chapas en formatos 1000×2000, 1250×2500 o 1500×3000; DXF.
+- **Spools**: numeración, soldaduras, isométrico SVG y CSV.
+- **Unidades e izado**: medidas, peso, CdG y peso de izado.
+- **Etiquetas QR**: PDF de piezas o unidades (A4 2×7 o etiquetadora 100×50).
+- **Tornillería**: TDC, marco angular, juntas y bridas de tubería.
+- **Presupuesto**: por kg, m², unidades y horas; CSV.
+- **Estados**: diseñada, revisada, fabricada, enviada, montada (colores en el 3D; clic derecho › *Estado ▸*).
+- **Revisiones**: guardar y comparar (nuevas, modificadas, eliminadas).
+- **Planos**: plano de montaje y planos de taller por pieza.
+` },
+  { id: 'fabdrw', group: 'Fabricación', title: 'Plano de fabricación automático', body: `
+**HVAC › Ingeniería › Plano de fabricación** (con el ensamblaje abierto):
+- **Hoja 1**: isométrica a la izquierda con globos de todas las piezas (flecha al centro visible de cada una), lista de piezas, símbolo del CdG y, junto al cajetín, **peso total** y **CdG**.
+- **Hoja 2 «Desarrollos 1:1»** (sin formato): desarrollo de cada pieza de chapa con su globo (marca de la hoja 1) y texto multilínea con nombre, cantidad y espesor.
+- **Hoja 3 «Nesting 1:1»**: anidado de todas las chapas en formato 2500×1250 con marcas, espesor, material y aprovechamiento.
+- Al terminar se pide guardar el dibujo. Exporta a **DXF** a escala real.
+` },
+  { id: 'drw', group: 'Dibujo', title: 'Dibujo (planos)', body: `
+- **Colocar vistas**: base (escala automática), proyectada, sección, detalle, auxiliar, partida, recortada, corte parcial, desarrollo de chapa.
+- **Mover vistas**: arrastra cualquier vista; las proyectadas se enganchan a la alineación cerca de ella (**Mayús**: sin enganche); **Ctrl + arrastrar** mueve en bloque. Globos, anotaciones y notas de la vista se mueven con ella.
+- **Borrar una vista** (Supr) borra todo lo suyo: vistas hijas, cotas, globos, ejes, notas y la lista de piezas si depende de ella.
+- **Anotar**: cotas, cotas recuperadas del modelo, tolerancias, símbolos, notas (multilínea), globos y **globos automáticos**, lista de piezas, tablas.
+- Doble clic en una vista: propiedades (escala, aristas ocultas, marcas de centro…). Doble clic en el cajetín: su plantilla.
+- **Exportar**: DXF (capas ISO), PDF y SVG. Plantillas A4–A0 y hojas libres a 1:1.
+` },
+  { id: 'struct', group: 'Otros entornos', title: 'Estructura, generadores y simulación', body: `
+- **Estructura**: perfiles EN, ingletes, recortar/alargar; **Diseño › Cálculo** de pórticos 3D con comprobaciones EC3; uniones atornilladas y soldadas.
+- **Diseño › Generadores**: ejes, chavetas, engranajes, rodamientos y muelles.
+- **Inspeccionar › Análisis de tensiones** (FEM lineal) de piezas.
+- **Presentación**: explosionados, animación y vídeo.
+` },
+  { id: 'ai', group: 'Otros entornos', title: 'Asistente IA', body: `
+Botón **IA** de la barra superior (o **F1**).
+- Proveedores: Gemini, OpenAI (ChatGPT), Anthropic (Claude), Perplexity o cualquier API compatible con OpenAI (⚙ del panel: clave y modelo, guardados solo en este navegador).
+- Puede crear piezas y operaciones, cambiar parámetros, tender conductos y tubería («tiende un conducto 600×400 de 2 m en X, codo hacia arriba…»), revisar el ensamblaje.
+- Dictado por voz con el 🎤. Cada cambio se confirma y se deshace con Ctrl+Z.
+` },
+  { id: 'files', group: 'Archivos', title: 'Proyectos, carpetas e intercambio', body: `
+- **Archivo › Proyectos (.fdp)**: espacio de trabajo, subcarpetas, bibliotecas, opciones (versiones antiguas, máximos de tramo…).
+- **Carpeta de trabajo** (Chrome/Edge): guardar y abrir sin diálogos; configuración en *inv3d-config.json*.
+- **Importar**: STEP, DXF, DWG (visor), metadatos de .ipt/.iam/.idw/.ipn. **Exportar**: STEP, STL, 3MF, OBJ, glTF, IFC4, DXF, PDF.
+- **Archivo › Opciones de la aplicación**: usuario, materiales, norma, tramos, inserción, aspecto, zoom…
+` },
+  { id: 'keys', group: 'Archivos', title: 'Atajos principales', body: `
+- **Ctrl+N** nuevo · **Ctrl+O** abrir · **Ctrl+S** guardar · **Ctrl+Z / Ctrl+Y** deshacer / rehacer.
+- **T / Inicio** zoom todo · **F6** vista inicial · **Esc** cancelar · **Supr** borrar lo seleccionado.
+- Pieza: **S** boceto en la cara seleccionada · **Mayús+T** texto de boceto.
+- Ensamblaje: **P** colocar · **R** restringir · **G** giro libre · **Mayús+R** rotar · **Mayús+F2** actualizar todo.
+- **F1** asistente IA · **F3** referencias a objetos.
+- Todos se cambian en **Herramientas › Atajos de teclado**.
+` },
+  { id: 'trouble', group: 'Archivos', title: 'Solución de problemas', body: `
+- **Restricción no satisfecha / GDL**: revisa las uniones en el árbol (rojo); *Ensamblar › Conectar ePoints* une los pendientes; **Mayús+F2** recalcula todo.
+- **Una vista del plano no coincide con el 3D**: el aislamiento no se dibuja en las vistas; regenera el plano o la vista.
+- **No veo el aislamiento**: HVAC › Ingeniería › Aislamiento › **Ver** = translúcido.
+- **Se cerró el navegador**: al volver se reabre la sesión; si no, *Recuperar documentos de una sesión interrumpida* en el cuadro de inicio.
+- **IGES** no está disponible: usa STEP.
+- Código y novedades: README del proyecto en GitHub (Ayuda › Novedades).
+` },
+];
