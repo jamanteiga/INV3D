@@ -1,3 +1,4 @@
+import { removeViews } from '../core/drawing';
 import { makeEval } from '../core/expr';
 import { docParams } from '../core/doc';
 import { partEPoints, EP_KIND_NAMES, epRef, epJoint, type EPoint } from '../core/epoints';
@@ -463,10 +464,7 @@ function DrwTree({ setMenu }: { setMenu: (m: Menu) => void }) {
             <div key={v.id} className={`tree-row ${s.selItem === v.id ? 'sel' : ''}`} style={{ paddingLeft: v.parent ? 44 : 30 }} onClick={() => s.set({ selItem: v.id })}
               onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, items: [
                 ...(v.breaks?.length || v.crop ? [{ label: 'Quitar roturas y recorte', run: () => { s.set({ selItem: v.id }); drwActions.clearBreaks(); } }] : []),
-                { label: 'Eliminar vista', danger: true, run: () => s.commitDrw((d) => {
-                  const gone = new Set([v.id, ...d.views.filter((x) => x.parent === v.id).map((x) => x.id)]);
-                  d.views = d.views.filter((x) => !gone.has(x.id)); d.dims = d.dims.filter((x) => !gone.has(x.view)); d.tables = (d.tables ?? []).filter((x) => !x.view || !gone.has(x.view));
-                }) }] }); }}>
+                { label: 'Eliminar vista', danger: true, run: () => s.commitDrw((d) => removeViews(d, [v.id])) }] }); }}>
               <Icon name={VI[v.kind ?? ''] ?? (v.parent ? 'projview' : 'baseview')} size={15} /><span className="tree-name">{v.name}{v.breaks?.length ? ' · partida' : ''}{v.crop ? ' · recortada' : ''} · {scaleLabel(v.scale)}</span>
               <span className="tree-count" title={name(v.source)}>{name(v.source).replace(/\.[^.]+$/, '')}</span>
             </div>

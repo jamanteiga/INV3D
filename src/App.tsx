@@ -1,3 +1,4 @@
+import { removeViews } from './core/drawing';
 import AiPanel from './ui/AiPanel';
 import { useEffect, useState } from 'react';
 import { toggleOsnap } from './ui/osnap';
@@ -211,7 +212,7 @@ export default function App() {
           const id = s.selItem;
           return s.commitDrw((d) => {
             d.dims = d.dims.filter((x) => x.id !== id); d.notes = d.notes.filter((x) => x.id !== id); d.anns = (d.anns ?? []).filter((x) => x.id !== id);
-            if (d.views.some((v) => v.id === id)) { const gone = new Set([id, ...d.views.filter((v) => v.parent === id).map((v) => v.id)]); d.views = d.views.filter((v) => !gone.has(v.id)); d.dims = d.dims.filter((x) => !gone.has(x.view)); }
+            if (d.views.some((v) => v.id === id)) removeViews(d, [id]);
           });
         }
       }

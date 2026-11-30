@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.58.3
+## Versión 0.58.4
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.58.4**
+- **Borrar una vista borra todo lo suyo**: sus vistas hijas, cotas, globos, anotaciones (ejes, marcas de centro…), notas, tablas y la lista de piezas si dependía de ella (Supr, árbol o propiedades de la vista). Las notas pueden ir ligadas a una vista: se mueven y se borran con ella.
+- **El aislamiento no se dibuja en las vistas de ensamblaje** (la vista coincide con el 3D con el aislamiento oculto); antes la isométrica salía con las fundas de aislamiento y el conducto por dentro en líneas ocultas.
+- Plano de fabricación: **peso total y CdG al lado del cajetín**; en la hoja de desarrollos el **globo va sin flecha** y el rótulo es **un solo texto multilínea** (nombre, cantidad, espesor), editable como una nota (Intro = nueva línea). **Notas multilínea** en general; al exportar a DXF cada renglón sale alineado como en el dibujo.
 
 **Novedades 0.58.3**
 - Plano de fabricación, hoja de desarrollos 1:1: **debajo de cada pieza** van un **globo con su marca** (la misma de la lista de piezas y de los globos de la hoja 1), con flecha a la pieza, y bajo él **nombre, cantidad y espesor**. Rótulos y globos escalados para leerse a 1:1, y las piezas se separan lo suficiente para que los rótulos no se pisen.

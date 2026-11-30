@@ -986,12 +986,12 @@ const pageFields = (p: ReturnType<typeof extractPage>) => ({ sheet: p.sheet, vie
 async function sheetEntities(st?: ReturnType<typeof S>) {
   const s = st ?? S();
   const { W, H, prims } = await sheetPrims(s);
-  const out = { W, H, lines: [] as { cls: string; pts: P2[] }[], fills: [] as P2[][], texts: [] as { x: number; y: number; h: number; text: string; rot?: number; anchor?: string; bold?: boolean }[] };
+  const out = { W, H, lines: [] as { cls: string; pts: P2[] }[], fills: [] as P2[][], texts: [] as { x: number; y: number; h: number; text: string; rot?: number; anchor?: string; bold?: boolean; id?: string }[] };
   for (const p of prims) {
     if (p.t === 'pl') out.lines.push({ cls: p.cls, pts: p.pts });
     else if (p.t === 'circ') { const pts: P2[] = []; for (let i = 0; i <= 64; i++) { const t = (i / 64) * Math.PI * 2; pts.push([p.c[0] + p.r * Math.cos(t), p.c[1] + p.r * Math.sin(t)]); } out.lines.push({ cls: p.cls, pts }); }
     else if (p.t === 'fill') { if (p.cls === 'hatch') { for (const l of hatchLines(p.loops)) out.lines.push({ cls: 'hatch', pts: l }); for (const l of p.loops) out.lines.push({ cls: 'vis', pts: [...l, l[0]] }); } else out.fills.push(...p.loops); }
-    else out.texts.push({ x: p.x, y: p.y, h: p.h, text: p.text, rot: p.rot, anchor: p.anchor, bold: p.bold });
+    else out.texts.push({ x: p.x, y: p.y, h: p.h, text: p.text, rot: p.rot, anchor: p.anchor, bold: p.bold, id: (p as { id?: string }).id });
   }
   return out;
 }
@@ -1201,12 +1201,15 @@ export const drwActions = {
   exportDxf: async () => {
     const s = S();
     const e = await sheetEntities();
+    const ml = new Map(s.drw.notes.filter((n) => n.text.includes('\n')).map((n) => [n.id, n]));
     const layerOf: Record<string, string> = { frame: 'MARCO', tb: 'MARCO', vis: 'VISIBLES', hid: 'OCULTAS', dim: 'COTAS', center: 'EJES', cutline: 'EJES', hatch: 'RAYADO', thin: 'ANOTACIONES', thick: 'ANOTACIONES', ann: 'ANOTACIONES', cutend: 'ANOTACIONES', detailc: 'DETALLES' };
     const doc: DxfDoc = {
       layers: [{ name: 'MARCO', color: 7 }, { name: 'VISIBLES', color: 7 }, { name: 'OCULTAS', color: 8, ltype: 'DASHED' }, { name: 'COTAS', color: 3 }, { name: 'EJES', color: 1, ltype: 'CENTER' }, { name: 'RAYADO', color: 9 }, { name: 'ANOTACIONES', color: 4 }, { name: 'DETALLES', color: 4, ltype: 'DASHED' }, { name: 'TEXTO', color: 7 }],
       lines: [...e.lines.map((l) => ({ layer: layerOf[l.cls] ?? 'ANOTACIONES', pts: l.pts })), ...e.fills.map((f) => ({ layer: 'COTAS', pts: [...f, f[0]] }))],
-      texts: e.texts.map((t) => ({ layer: 'TEXTO', x: t.anchor === 'middle' ? t.x - t.text.length * t.h * 0.3 : t.anchor === 'end' ? t.x - t.text.length * t.h * 0.6 : t.x, y: t.y, h: t.h, text: t.text, rot: t.rot })),
+      texts: e.texts.filter((t) => !(t.id && ml.has(t.id))).map((t) => ({ layer: 'TEXTO', x: t.anchor === 'middle' ? t.x - t.text.length * t.h * 0.3 : t.anchor === 'end' ? t.x - t.text.length * t.h * 0.6 : t.x, y: t.y, h: t.h, text: t.text, rot: t.rot })),
     };
+    // notas de varias líneas: un bloque de texto con sus renglones alineados
+    for (const n of ml.values()) doc.texts.push({ layer: 'TEXTO', x: n.x, y: n.y + n.size, h: n.size, text: n.text, align: n.anchor === 'middle' ? 2 : n.anchor === 'end' ? 3 : 1 });
     await saveText(writeDxf(doc), s.fileName.replace(/\.[^.]+$/, '.dxf'), 'DXF', '.dxf', 'application/dxf');
   },
   exportPdf: async () => {

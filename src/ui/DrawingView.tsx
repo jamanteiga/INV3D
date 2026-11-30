@@ -48,10 +48,14 @@ export function viewCamera(v: DView): { toward: V3; x: V3; up: V3 } {
   return { toward, x: cam.x, up: v3.cross(toward, cam.x) };
 }
 
+const insFreeCache = new WeakMap<object, import('../core/asm').AsmDoc>();
+function insFree(a: import('../core/asm').AsmDoc) { let r = insFreeCache.get(a); if (!r) { r = { ...a, occurrences: a.occurrences.filter((o) => o.tag !== 'insulation') }; insFreeCache.set(a, r); } return r; }
 export function getProjection(s: State, v: DView): Promise<ProjData> | null {
   if (v.kind === 'detail') { const pv = s.drw.views.find((x) => x.id === v.parent); return pv ? getProjection(s, pv) : null; }
-  const src = sourceFor(s, v.source);
-  if (!src) return null;
+  const src0 = sourceFor(s, v.source);
+  if (!src0) return null;
+  // el aislamiento no se dibuja salvo que la vista lo pida (como en el 3D con el aislamiento oculto)
+  const src = src0.kind === 'asm' && !v.showIns && src0.asm.occurrences.some((o) => o.tag === 'insulation') ? { ...src0, asm: insFree(src0.asm) } : src0;
   const key = src.kind === 'part' ? src.doc : src.asm;
   let m = projStore.get(key);
   if (!m) { m = new Map(); projStore.set(key, m); }
@@ -740,13 +744,14 @@ function createDetail(pv: DView, C: P2, r: number) {
 
 /** Mueve una vista; las vistas proyectadas de ella mantienen la alineación. */
 /** Aplica las nuevas posiciones de las vistas y mueve con ellas sus anotaciones y globos (las cotas ya van referidas a su vista) */
-export function withViewItems<D extends { views: DView[]; anns?: { view?: string; pts: P2[] }[] }>(d: D, views: DView[]): D {
+export function withViewItems<D extends { views: DView[]; anns?: { view?: string; pts: P2[] }[]; notes?: { view?: string; fixed?: boolean; x: number; y: number }[] }>(d: D, views: DView[]): D {
   const del = new Map<string, P2>();
   for (const v of views) { const o = d.views.find((q) => q.id === v.id); if (o && (o.x !== v.x || o.y !== v.y)) del.set(v.id, [v.x - o.x, v.y - o.y]); }
   if (!del.size) return { ...d, views };
   const sh = (q: P2, t: P2) => [q[0] + t[0], q[1] + t[1]] as P2;
   return { ...d, views,
-    ...(d.anns ? { anns: d.anns.map((a) => { const t = a.view ? del.get(a.view) : undefined; return t ? { ...a, pts: a.pts.map((q) => sh(q, t)) } : a; }) } : {}) };
+    ...(d.anns ? { anns: d.anns.map((a) => { const t = a.view ? del.get(a.view) : undefined; return t ? { ...a, pts: a.pts.map((q) => sh(q, t)) } : a; }) } : {}),
+    ...(d.notes ? { notes: d.notes.map((n) => { const t = n.view && !n.fixed ? del.get(n.view) : undefined; return t ? { ...n, x: n.x + t[0], y: n.y + t[1] } : n; }) } : {}) };
 }
 export function moveView(views: DView[], id: string, x: number, y: number): DView[] {
   const v = views.find((q) => q.id === id)!;

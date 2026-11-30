@@ -2,7 +2,7 @@
 import type { P2 } from './svgpath';
 
 export interface DxfLayer { name: string; color: number; ltype?: 'CONTINUOUS' | 'DASHED' | 'CENTER' }
-export interface DxfDoc { layers: DxfLayer[]; lines: { layer: string; pts: P2[]; closed?: boolean }[]; texts: { layer: string; x: number; y: number; h: number; text: string; rot?: number }[] }
+export interface DxfDoc { layers: DxfLayer[]; lines: { layer: string; pts: P2[]; closed?: boolean }[]; texts: { layer: string; x: number; y: number; h: number; text: string; rot?: number; /** texto multilínea: y = parte superior; 1 izquierda, 2 centro, 3 derecha */ align?: number }[] }
 
 const f = (n: number) => (Math.round(n * 10000) / 10000).toString();
 
@@ -30,6 +30,14 @@ export function writeDxf(doc: DxfDoc): string {
     }
   }
   for (const t of doc.texts) {
+    // texto multilínea: una línea de TEXT por renglón (DXF R12), alineadas como el original (izq./centro/der.)
+    if (t.text.includes('\n')) {
+      t.text.split('\n').forEach((ln, i) => {
+        const y = t.y - t.h - i * t.h * 1.6, j = (t.align ?? 1) - 1;
+        g(0, 'TEXT'); g(8, t.layer); g(10, f(t.x)); g(20, f(y)); g(30, 0); g(40, f(t.h)); g(1, ln); if (j) { g(72, j); g(11, f(t.x)); g(21, f(y)); g(31, 0); }
+      });
+      continue;
+    }
     g(0, 'TEXT'); g(8, t.layer); g(10, f(t.x)); g(20, f(t.y)); g(30, 0); g(40, f(t.h)); g(1, t.text.replace(/\n/g, ' ')); if (t.rot) g(50, f(t.rot));
   }
   g(0, 'ENDSEC'); g(0, 'EOF');

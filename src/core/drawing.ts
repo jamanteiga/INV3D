@@ -3,6 +3,18 @@ import type { V3 } from './doc';
 
 export type SheetSize = 'A4' | 'A3' | 'A2' | 'A1' | 'A0';
 export const SHEETS: Record<SheetSize, [number, number]> = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
+/** Borra vistas con sus vistas hijas y todo lo asociado: cotas, globos y anotaciones (ejes, marcas de centro…), notas,
+ *  tablas y la lista de piezas que dependan de ellas */
+export function removeViews(d: DrawingDoc, ids: string[]) {
+  const gone = new Set(ids); let grew = true;
+  while (grew) { grew = false; for (const v of d.views) if (v.parent && gone.has(v.parent) && !gone.has(v.id)) { gone.add(v.id); grew = true; } }
+  d.views = d.views.filter((x) => !gone.has(x.id));
+  d.dims = d.dims.filter((x) => !gone.has(x.view));
+  d.anns = (d.anns ?? []).filter((x) => !x.view || !gone.has(x.view));
+  d.notes = d.notes.filter((x) => !x.view || !gone.has(x.view));
+  d.tables = (d.tables ?? []).filter((x) => !x.view || !gone.has(x.view));
+  if (d.bom && gone.has(d.bom.view)) d.bom = null;
+}
 /** Medidas de la hoja: las del formato, o las de una hoja libre (sin formato, p. ej. desarrollos a 1:1) */
 export const sheetWH = (d: { sheet: SheetSize; free?: [number, number] | null }): [number, number] => d.free ?? SHEETS[d.sheet];
 
@@ -57,6 +69,8 @@ export interface DView {
   showCog?: boolean;
   /** Desarrollo de una sola pieza de un codo/virola HVAC (índice) */
   piece?: number;
+  /** Dibujar también el aislamiento del ensamblaje */
+  showIns?: boolean;
   /** Escala propia (no sigue a la de la vista padre) */
   ownScale?: boolean;
 }
@@ -77,7 +91,9 @@ export interface DDim {
   /** La referencia del modelo ya no existe */
   orphan?: boolean;
 }
-export interface DNote { id: string; x: number; y: number; text: string; size: number; anchor?: 'start' | 'middle' | 'end' }
+export interface DNote { id: string; x: number; y: number; text: string; size: number; anchor?: 'start' | 'middle' | 'end';
+  /** vista a la que pertenece (se mueve y se borra con ella) */ view?: string;
+  /** no se mueve con su vista (solo se borra con ella) */ fixed?: boolean }
 export type AnnKind = 'balloon' | 'leader' | 'surface' | 'weld' | 'centerline' | 'centermark' | 'hole' | 'fcf' | 'datum';
 export type GdtSym = 'straight' | 'flat' | 'circ' | 'cyl' | 'profl' | 'profs' | 'perp' | 'angle' | 'par' | 'pos' | 'conc' | 'sym' | 'runout' | 'truns';
 export const GDT_NAMES: Record<GdtSym, string> = {
@@ -94,6 +110,8 @@ export interface DAnn {
   view?: string;
   /** Escala del símbolo (globos en hojas a 1:1) */
   size?: number;
+  /** Globo sin directriz ni flecha */
+  noLeader?: boolean;
 }
 export type TableKind = 'hole' | 'rev' | 'bend';
 /** Tablas colocadas en la hoja (x, y = esquina superior izquierda). */

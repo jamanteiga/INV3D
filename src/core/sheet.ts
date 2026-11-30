@@ -409,8 +409,7 @@ export function annGeometry(a: DAnn): { lines: P2[][]; thin: P2[][]; fills: P2[]
     case 'balloon': {
       const k = a.size ?? 1, R = 4.5 * k, u = unit(sub(p0, p1));
       out.circles.push({ c: p1, r: R });
-      out.thin.push([p0, add(p1, mul(u, R))]);
-      out.fills.push(arrowTri(p0, sub(p0, p1), 3 * k, 0.9 * k));
+      if (!a.noLeader) { out.thin.push([p0, add(p1, mul(u, R))]); out.fills.push(arrowTri(p0, sub(p0, p1), 3 * k, 0.9 * k)); }
       out.texts.push({ x: p1[0], y: p1[1] - 1.3 * k, h: 3.5 * k, text: a.text ?? '1', anchor: 'middle' });
       break;
     }
@@ -748,7 +747,7 @@ export function buildSheet({ drw, proj, bom }: SheetInput): Prim[] {
       y -= 6;
     }
   }
-  for (const n of drw.notes) P.push({ t: 'txt', cls: 'note', x: n.x, y: n.y, h: n.size, text: n.text, id: n.id, ...(n.anchor ? { anchor: n.anchor } : {}) });
+  for (const n of drw.notes) n.text.split('\n').forEach((ln, i) => P.push({ t: 'txt', cls: 'note', x: n.x, y: n.y - i * n.size * 1.6, h: n.size, text: ln, id: n.id, ...(n.anchor ? { anchor: n.anchor } : {}) }));
   // Cajetín
   if (drw.sheetTpl?.hideTb || drw.free) return finishSheet(P, drw, bom);
   const tb = titleBlockGeometry(drw);

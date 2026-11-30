@@ -1,3 +1,4 @@
+import { removeViews } from '../core/drawing';
 import { restoreDlg } from './dragdlg';
 import { hvacFlatResult } from '../core/hvacflat';
 import { epFrame as epFrameOf } from './hvacroute';
@@ -1369,7 +1370,7 @@ function DrwPanel() {
           <button className="btn wide" onClick={() => s.commitDrw((dd) => { delete dd.views.find((x) => x.id === v.id)!.breakout; })}>Quitar corte parcial</button>
         </>)}
         {v.kind === 'flat' && <button className="btn wide" onClick={() => drwActions.addTable('bend')}>Tabla de pliegues</button>}
-        <button className="btn danger wide" onClick={() => s.commitDrw((dd) => { const gone = new Set([v.id, ...dd.views.filter((x) => x.parent === v.id).map((x) => x.id)]); dd.views = dd.views.filter((x) => !gone.has(x.id)); dd.dims = dd.dims.filter((x) => !gone.has(x.view)); })}><Icon name="trash" size={16} />Eliminar vista</button>
+        <button className="btn danger wide" onClick={() => s.commitDrw((dd) => removeViews(dd, [v.id]))}><Icon name="trash" size={16} />Eliminar vista</button>
       </div>
     )}
     {dim && (

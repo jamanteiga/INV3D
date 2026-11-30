@@ -265,11 +265,12 @@ export async function fabDrawing() {
     d.title.title ||= `Fabricación ${nm}`;
   });
   sel(iso); await drwActions.autoBalloons();
-  const vv = S().drw.views.find((x) => x.id === iso)!;
-  const gy = pd ? vv.y - ((pd.bbox[3] - pd.bbox[1]) * vv.scale) / 2 - 16 : 40;
+  // peso y CdG al lado del cajetín (a su izquierda, abajo); van ligados a la isométrica (se borran con ella)
+  const { sheetParts } = await import('../core/sheet');
+  const tb = sheetParts(S().drw).find((q) => q.kind === 'tb');
+  const nx = tb ? tb.x - 4 : W - 15, ny = tb ? tb.y + 9 : 20;
   S().commitDrw((d) => {
-    d.notes.push({ id: `n${Date.now().toString(36)}a`, x: vv.x, y: Math.max(16, gy), size: 3.5, anchor: 'middle', text: `PESO TOTAL DEL CONJUNTO: ${g.kg.toFixed(1).replace('.', ',')} kg` });
-    d.notes.push({ id: `n${Date.now().toString(36)}b`, x: vv.x, y: Math.max(11, gy - 5.5), size: 3, anchor: 'middle', text: `CENTRO DE GRAVEDAD (X, Y, Z): ${g.cog.map((c) => Math.round(c)).join(', ')} mm` });
+    d.notes.push({ id: `n${Date.now().toString(36)}a`, x: nx, y: ny, size: 3.5, anchor: 'end', view: iso, fixed: true, text: `PESO TOTAL DEL CONJUNTO: ${g.kg.toFixed(1).replace('.', ',')} kg\nCENTRO DE GRAVEDAD (X, Y, Z): ${g.cog.map((c) => Math.round(c)).join(', ')} mm` });
   });
   // ---- Hoja 2: desarrollos a 1:1 en hoja libre ----
   drwActions.addSheet();
@@ -304,13 +305,13 @@ export async function fabDrawing() {
   S().commitDrw((d) => {
     for (const p of placed) {
       const tw = Math.max(p.w, Math.max(p.it.title.length, 16) * 0.6 * thOf(p)); const v = d.views.find((q) => q.id === p.id)!; v.x = x + tw / 2; v.y = yc;
-      // debajo de la pieza: globo con su marca (la de la hoja 1) apuntando a la pieza y, debajo, nombre, cantidad y espesor
+      // debajo de la pieza: globo con su marca (la de la hoja 1), sin flecha, y bajo él un texto multilínea
+      // (nombre, cantidad y espesor), ambos ligados a la vista del desarrollo
       const th = thOf(p), k = th / 3.5, R = 4.5 * k, ybot = yc - p.h / 2;
       const bc: [number, number] = [v.x, ybot - th * 0.8 - R];
-      const tip: [number, number] = [v.x, ybot + Math.min(p.h * 0.25, 3 * R)];
-      d.anns = [...(d.anns ?? []), { id: `a${Date.now().toString(36)}${p.id}`, kind: 'balloon', pts: [tip, bc], text: String(mark.get(p.it.pid) ?? '?'), view: p.id, size: k }];
-      const tl = [p.it.title, `CANTIDAD: ${p.it.qty}`, `ESPESOR: ${Number.isFinite(p.t) ? String(Math.round(p.t * 100) / 100).replace('.', ',') : '—'} mm`];
-      tl.forEach((t, i) => d.notes.push({ id: `n${Date.now().toString(36)}${p.id}${i}`, x: v.x, y: bc[1] - R - th * 1.4 - th * 1.6 * i, size: i === 0 ? th : th * 0.85, anchor: 'middle', text: t }));
+      d.anns = [...(d.anns ?? []), { id: `a${Date.now().toString(36)}${p.id}`, kind: 'balloon', pts: [bc, bc], text: String(mark.get(p.it.pid) ?? '?'), view: p.id, size: k, noLeader: true }];
+      const txt = [p.it.title, `CANTIDAD: ${p.it.qty}`, `ESPESOR: ${Number.isFinite(p.t) ? String(Math.round(p.t * 100) / 100).replace('.', ',') : '—'} mm`].join('\n');
+      d.notes.push({ id: `n${Date.now().toString(36)}${p.id}`, x: v.x, y: bc[1] - R - th * 1.4, size: th, anchor: 'middle', text: txt, view: p.id });
       x += tw + gapOf(tw);
     }
     d.free = [Math.max(400, x - gapOf(0) + M), maxH + below + 2 * M];
