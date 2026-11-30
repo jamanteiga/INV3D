@@ -5,6 +5,27 @@ import { makeEval, fmt } from '../core/expr';
 import { partDims, setPartDim, type PartDim } from '../core/partdims';
 import { asmActions } from './actions';
 import { Modal } from './Panels';
+import { INS_TYPES, insulate, insulable, type InsType } from './insul';
+import { riteMin } from './asmcalc';
+
+/** Aislamiento de este componente (asociado: se rehace solo con la pieza) */
+function InsBox({ occ }: { occ: string }) {
+  const s = useStore(); const o = s.asm.occurrences.find((x) => x.id === occ);
+  const [type, setType] = useState<InsType>(o?.ins?.type ?? 'mw'), [e, setE] = useState(o?.ins?.e ?? riteMin('int', 'cold'));
+  if (!o) return null;
+  if (!insulable(o)) return <p className="phelp" style={{ marginTop: 10 }}>Aislamiento: este componente no admite aislamiento asociado.</p>;
+  return (
+    <div style={{ marginTop: 12 }}>
+      <div className="psec-title">Aislamiento {o.ins ? <span className="muted" style={{ fontWeight: 400 }}>· {INS_TYPES[o.ins.type].name} {o.ins.e} mm</span> : <span className="muted" style={{ fontWeight: 400 }}>· sin aislar</span>}</div>
+      <div className="ai-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <select value={type} onChange={(ev) => setType(ev.target.value as InsType)}>{(Object.keys(INS_TYPES) as InsType[]).map((t) => <option key={t} value={t}>{INS_TYPES[t].name}</option>)}</select>
+        <label>e <input type="number" min={5} step={5} value={e} onChange={(ev) => setE(Math.max(0, Number(ev.target.value) || 0))} onKeyDown={(ev) => ev.stopPropagation()} style={{ width: 56 }} /> mm</label>
+        <button className="btn sm primary" disabled={!(e > 0)} onClick={() => insulate(e, type, [o.id])}>{o.ins ? 'Cambiar' : 'Aislar'}</button>
+        {o.ins && <button className="btn sm" onClick={() => insulate(0, type, [o.id])}>Quitar</button>}
+      </div>
+    </div>
+  );
+}
 
 /** Campo de cota evaluado con los parámetros de la pieza (no con los del documento activo) */
 function DimIn({ dim, ev, onCommit }: { dim: PartDim; ev: (x: string) => number; onCommit: (v: string) => void }) {
@@ -79,6 +100,7 @@ export default function OccPropsDialog({ occ, onClose }: { occ: string; onClose:
             <button className="btn" title="Acepta los cambios y edita la pieza en el ensamblaje" onClick={() => { accept(); asmActions.editInPlace(o.id); }}>Editar en contexto</button>
             <button className="btn" title="Acepta los cambios y abre la pieza" onClick={() => { accept(); s.activate(o.part); }}>Abrir pieza</button>
           </div>
+          {!o.tag && <InsBox occ={o.id} />}
         </div>
         <div className="occp-col">
           <div className="psec-title">Geométricas {copies > 1 && <span className="muted" style={{ fontWeight: 400 }}>· afecta a las {copies} apariciones</span>}</div>

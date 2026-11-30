@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.58.5
+## Versión 0.59
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,13 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.59** — espirotubo y aislamiento en propiedades
+- **Espirotubo con su grapa helicoidal a la vista**: en el 3D y en las vistas del plano (con aristas ocultas) se dibuja la doble línea de la grapa con su paso (100 mm hasta Ø200, 137 mm por encima), sin geometría pesada.
+- **Tubo espiral aislado** y **aislado acústico** (HVAC › Espirotubo › Tubo): doble pared, tubo interior **Ød**, lana y camisa espiral exterior **ØD**, el tubo interior sobresale 50 mm por cada extremo; **L máx. 3000 mm**. Tablas 4S-1 / 4T-1: Ød → ØD, **M** (kg por tubo de 3 m; la masa del modelo la reproduce) y **código COPIC** (en eProperties › Nº de existencias y en la descripción). **Tapa extremo aislado hembra** (detalle 4R-1, collar 30 mm) en Uniones y cierres.
+- **Aislamiento en Propiedades del componente** (doble clic o clic derecho › Propiedades): tipo, espesor, *Aislar / Cambiar / Quitar*. Ahora se puede aislar cualquier pieza, también las que no tienen especificación HVAC (con funda sobre su envolvente).
+- Los **espirotubos ya no se dividen** automáticamente con bridas (se unen con manguitos y van en longitudes de catálogo).
+- Corregido: al cargar los materiales del usuario se borraban los materiales registrados por los catálogos.
 
 **Novedades 0.58.5**
 - Aislamiento en el 3D: translúcido al **75 % de transparencia** por defecto y con su color (lana mineral amarillenta, espuma elastomérica gris oscuro), con los bordes algo más marcados. **Deslizador de transparencia** (0–95 %) en HVAC › Ingeniería › Aislamiento › Ver: translúcido.

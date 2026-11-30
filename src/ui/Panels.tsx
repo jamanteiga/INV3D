@@ -57,6 +57,7 @@ import { COMMANDS, CTX_NAMES, comboOf, keysOf, conflicts, type Ctx } from './com
 import { HOLE_TYPES, THREAD_STDS, threadsOf, threadByName, clearance, cboreFor, csinkFor, FASTENERS, SCREW_SIZES, FIT_NAMES, type ThreadStd, type Fastener, type Fit } from '../core/holes';
 import { osCfg, setOsCfg, OS_MODES, OS_NAMES, OS_GLYPH, type OsMode } from './osnap';
 import { viewModelDims, viewGeom } from './DrawingView';
+import { INS_SPIRO, INS_SPIRO_LMAX } from '../core/spiro';
 import { makeSpiroPart, SPIRO_KINDS, SPIRO_GROUPS, SPIRO_D, SPIRO_D2, SPIRO_T, SPIRO_ANGLES, SPIRO_L, tubeT, fitT, spigotL, goresFor, type SpiroKind, type SpiroSpec } from '../core/spiro';
 import { makeHvacPart, HVAC_KINDS, HVAC_GROUPS, OVAL_KINDS, spiralPitch, type HvacKind, type HvacSpec, type DuctShape } from '../core/hvac';
 import { EN_RECT, EN_ROUND, SM_RECT, SM_ROUND, INCH, sheetThickness, ductFriction, FITTING_LOSSES } from '../core/hvacdata';
@@ -2685,10 +2686,14 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
   const [L, setL] = useState(3000), [Lx, setLx] = useState(0);
   const [gasket, setGasket] = useState(true), [tOv, setTOv] = useState(0), [mat, setMat] = useState(HVAC_DUCT_MATS[0]);
   const need2 = SPIRO_D2.includes(kind);
+  const insK = kind === 'tubeIns' || kind === 'tubeAcu' || kind === 'capIns';
+  const dList = insK ? INS_SPIRO.filter((r) => kind !== 'tubeAcu' || r.Ma != null).map((r) => r.d) : SPIRO_D;
+  const Dv = dList.includes(D) ? D : dList.reduce((a, b) => (Math.abs(b - D) < Math.abs(a - D) ? b : a), dList[0]);
   const list2 = SPIRO_D.filter((d) => (kind === 'saddle' ? d <= D * 0.8 : kind.startsWith('reducer') ? d < D : d <= D));
   const d2 = list2.includes(D2) ? D2 : list2[list2.length - 1] ?? D;
-  const spec: SpiroSpec = { kind, D, D2: need2 ? d2 : undefined, angle, rd, build, gasket, t: tOv || undefined, L: kind === 'tube' ? L : Lx || undefined, material: mat };
-  const tAuto = kind === 'tube' ? tubeT(D) : fitT(D);
+  const spec: SpiroSpec = { kind, D: Dv, D2: need2 ? d2 : undefined, angle, rd, build, gasket, t: tOv || undefined, L: kind === 'tube' ? L : insK ? Math.min(L, INS_SPIRO_LMAX) : Lx || undefined, material: mat };
+  const irow = INS_SPIRO.find((r) => r.d === Dv);
+  const tAuto = kind === 'tube' || insK ? tubeT(Dv) : fitT(Dv);
   let err = '', info = '';
   try { info = makeSpiroPart(spec).iProperties.description; } catch (e) { err = (e as Error).message; }
   const create = (place: boolean) => {
@@ -2700,7 +2705,7 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
       else { s.addDocument('part', doc, fn); s.notify(`${doc.iProperties.description} creado`); }
     } catch (e) { s.notify((e as Error).message, 'error'); }
   };
-  const fitting = kind !== 'tube' && kind !== 'clamp' && kind !== 'sleeve' && kind !== 'capF';
+  const fitting = kind !== 'tube' && kind !== 'clamp' && kind !== 'sleeve' && kind !== 'capF' && !insK;
   return (
     <Modal title="Espirotubo · tubo y accesorios comerciales" onClose={onClose} wide>
       <div className="cc">
@@ -2710,7 +2715,9 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
         <div className="cc-form">
           <div className="psec-title">{SPIRO_KINDS[kind]} · EN 1506 / EN 12237</div>
           {SPIRO_TO_HVAC[kind] && <Row label="Sección"><Seg value="spiro" onChange={(v) => { if (v !== 'spiro') s.open({ kind: 'hvac', hk: SPIRO_TO_HVAC[kind]!, shape: v as DuctShape }); }} options={[['rect', 'Rectangular'], ['round', 'Circular'], ['oval', 'Oval plano'], ['spiro', 'Espirotubo']]} /></Row>}
-          <Row label={need2 ? (kind === 'saddle' ? 'Ø tubo' : 'Ø principal') : 'Diámetro'}><select value={D} onChange={(e) => setD(Number(e.target.value))}>{SPIRO_D.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>
+          <Row label={need2 ? (kind === 'saddle' ? 'Ø tubo' : 'Ø principal') : 'Diámetro'}><select value={Dv} onChange={(e) => setD(Number(e.target.value))}>{dList.map((d) => <option key={d} value={d}>Ø {d}{insK ? ` / ØD ${INS_SPIRO.find((r) => r.d === d)!.D}` : ''}</option>)}</select></Row>
+          {insK && irow && <Row label="Tabla"><span className="ro">Ød {irow.d} · ØD {irow.D} · {kind === 'capIns' ? 'tapa hembra, collar 30 mm' : `M ${String(kind === 'tubeAcu' ? irow.Ma : irow.M).replace('.', ',')} kg (3 m) · COPIC ${kind === 'tubeAcu' ? irow.copicA : irow.copic}`}</span></Row>}
+          {(kind === 'tubeIns' || kind === 'tubeAcu') && <Row label="Longitud"><input type="number" min={200} max={INS_SPIRO_LMAX} step={50} value={Math.min(L, INS_SPIRO_LMAX)} onChange={(e) => setL(Math.min(INS_SPIRO_LMAX, Math.max(200, Number(e.target.value) || INS_SPIRO_LMAX)))} /><span className="ro" style={{ marginLeft: 6 }}>mm (L = {INS_SPIRO_LMAX} máx.)</span></Row>}
           {need2 && <Row label={kind.startsWith('reducer') ? 'Ø menor' : kind === 'saddle' ? 'Ø toma' : 'Ø derivación'}><select value={d2} onChange={(e) => setD2(Number(e.target.value))}>{list2.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>}
           {kind === 'tube' && <Row label="Longitud"><select value={L} onChange={(e) => setL(Number(e.target.value))}>{SPIRO_L.map((l) => <option key={l} value={l}>{l} mm{l === 3000 ? ' (estándar)' : ''}</option>)}</select></Row>}
           {kind === 'elbow' && (<>

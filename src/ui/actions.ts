@@ -404,7 +404,7 @@ export const asmActions = {
     if (S().settings.clearCheck ?? true) setTimeout(() => void import('./asmcalc').then((m) => { const c = m.clearanceCheck(occ, S().settings.clearMin ?? 25); if (c.length) S().notify(`Holgura: ${c.slice(0, 4).map((x) => `${x.name} (${x.gap < 0.5 ? 'colisión' : `${x.gap.toFixed(0)} mm`})`).join(', ')}${c.length > 4 ? '…' : ''} · mínimo ${S().settings.clearMin ?? 25} mm`, 'error'); }), 300);
     // tramos rectos largos o pesados: se dividen solos (bridas + junta) según Opciones › Tramos
     let occ2 = occ;
-    if (segCfg().auto && isStraightDuct(occ)) { const ids = segmentDuct(occ, true); if (ids) occ2 = ids[ids.length - 1]; }
+    if (segCfg().auto && isStraightDuct(occ) && (S().docData(S().asm.occurrences.find((x) => x.id === occ)?.part ?? '') as { hvacSpec?: { seam?: string } } | null)?.hvacSpec?.seam !== 'spiral') { const ids = segmentDuct(occ, true); if (ids) occ2 = ids[ids.length - 1]; }
     if (occ2 !== occ) {
       const nx2 = S().createRecursive && !opts.noRecurse ? 'ep2' : null;
       const F2 = nx2 ? R.epFrame(occ2, nx2) : null;

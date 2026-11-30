@@ -330,7 +330,8 @@ useStore.subscribe((st) => {
   autoTm = setTimeout(() => {
     const s = S(); if (s.kind !== 'assembly' || s.future.length) return;
     const inUnit = new Set((s.asm.segUnits ?? []).flatMap((u) => u.occs));
-    const bad = s.asm.occurrences.filter((o) => !o.suppressed && !inUnit.has(o.id) && isStraightDuct(o.id) && ductCheck(o.id)?.ok === false).map((o) => o.id);
+    // los espirotubos se unen con manguitos (longitudes de catálogo): no se dividen con bridas
+    const bad = s.asm.occurrences.filter((o) => !o.suppressed && !inUnit.has(o.id) && isStraightDuct(o.id) && specOf(o.part)?.seam !== 'spiral' && ductCheck(o.id)?.ok === false).map((o) => o.id);
     let changed = false;
     busy = true;
     try {

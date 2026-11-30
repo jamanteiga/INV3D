@@ -79,8 +79,12 @@ export async function kvDel(key: string) {
 // ---------- Bibliotecas ----------
 const BUILTIN_MATERIALS = MATERIALS.length;
 /** Añade los materiales del usuario a la lista global (sin duplicar nombres). */
+const userMats = new Set<string>();
 export function applyLibs(l: UserLibs) {
-  MATERIALS.splice(BUILTIN_MATERIALS);
+  // quita solo los materiales del usuario añadidos antes (no los registrados por catálogos, p. ej. espirotubo aislado)
+  for (let i = MATERIALS.length - 1; i >= BUILTIN_MATERIALS; i--) if (userMats.has(MATERIALS[i].name)) MATERIALS.splice(i, 1);
+  userMats.clear();
+  for (const m of l.materials ?? []) if (m.name) userMats.add(m.name);
   for (const m of l.materials ?? []) if (m.name && !MATERIALS.some((x) => x.name === m.name)) MATERIALS.push({ name: m.name, density: Number(m.density) || 1000, color: m.color || '#c3c8cf' });
 }
 

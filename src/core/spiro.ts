@@ -1,7 +1,7 @@
 // Espirotubo: tubo helicoidal comercial y accesorios con extremos macho (EN 1506 / EN 12237).
 // Convención comercial: el tubo se designa por su diámetro interior nominal y los accesorios por el
 // exterior de su extremo macho (Ø − 1 mm), que entra en el tubo. El eje es Z y la boca 1 está en z = 0.
-import { newDoc, type PartDoc, type SkEntity, type V3 } from './doc';
+import { newDoc, MATERIALS, type PartDoc, type SkEntity, type V3 } from './doc';
 import type { EPoint } from './epoints';
 import { B, XY, XZ, YZ, custom, circ, poly, rect, f1, id, resetIds, makeHvacPart, spiralPitch } from './hvac';
 
@@ -22,19 +22,20 @@ export function spigotL(D: number) { return D <= 250 ? 40 : D <= 630 ? 60 : 80; 
 
 export type SpiroKind =
   | 'tube' | 'elbow' | 'tee' | 'tee45' | 'cross' | 'saddle' | 'reducer' | 'reducerEcc'
-  | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap';
+  | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap'
+  | 'tubeIns' | 'tubeAcu' | 'capIns';
 
 export const SPIRO_KINDS: Record<SpiroKind, string> = {
-  tube: 'Tubo espiral', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
+  tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa extremo aislado hembra', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
   reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
   capM: 'Tapón macho (para tubo)', capF: 'Tapón hembra (para accesorio)', clamp: 'Abrazadera de suspensión', damper: 'Compuerta de regulación', roofcap: 'Sombrerete (terminal de cubierta)',
 };
 export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
-  ['Tubo', ['tube']],
+  ['Tubo', ['tube', 'tubeIns', 'tubeAcu']],
   ['Codos', ['elbow']],
   ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle']],
   ['Reducciones', ['reducer', 'reducerEcc']],
-  ['Uniones y cierres', ['nipple', 'sleeve', 'capM', 'capF']],
+  ['Uniones y cierres', ['nipple', 'sleeve', 'capM', 'capF', 'capIns']],
   ['Soportes y terminales', ['clamp', 'damper', 'roofcap']],
 ];
 /** Accesorios con segundo diámetro */
@@ -317,6 +318,66 @@ function spiroEnds(s: SpiroSpec, t: number): EPoint[] {
   }
   return [];
 }
+// ---------- Tubo espiral aislado (doble pared: tubo interior d + lana + camisa espiral exterior D) ----------
+/** Tablas 4S-1 (aislado) y 4T-1 (acústico): d nominal → D exterior, M (kg por tubo de 3 m) y código de material COPIC */
+export const INS_SPIRO: { d: number; D: number; M: number; copic: string; Ma?: number; copicA?: string }[] = [
+  { d: 80, D: 112, M: 9, copic: '14274000', Ma: 8.7, copicA: '14274011' },
+  { d: 100, D: 132, M: 11.2, copic: '14274001', Ma: 10.8, copicA: '14274012' },
+  { d: 125, D: 157, M: 13.2, copic: '14274002', Ma: 12.7, copicA: '14274013' },
+  { d: 160, D: 192, M: 16.4, copic: '14274003', Ma: 15.7, copicA: '14274014' },
+  { d: 180, D: 200, M: 18, copic: '14274004', Ma: 17.3, copicA: '14274015' },
+  { d: 200, D: 232, M: 20.6, copic: '14274005', Ma: 19.8, copicA: '14274016' },
+  { d: 224, D: 260, M: 22.7, copic: '14274006', Ma: 21.6, copicA: '14274017' },
+  { d: 250, D: 280, M: 25.2, copic: '14274007', Ma: 24.2, copicA: '14274018' },
+  { d: 280, D: 315, M: 28.1, copic: '14274008', Ma: 26.8, copicA: '14274019' },
+  { d: 300, D: 355, M: 30.1, copic: '14274009', Ma: 28.7, copicA: '14274020' },
+  { d: 315, D: 355, M: 30.1, copic: '14274010' },
+];
+export const INS_SPIRO_LMAX = 3000;
+const INS_C = 50; // el tubo interior sobresale 50 mm por cada extremo para la unión
+const insVol = (d: number, D: number, L: number, t: number, to: number) => {
+  const A = (a: number, b: number) => (Math.PI / 4) * (a * a - b * b);
+  return (A(d + 2 * t, d) * L + A(D, d + 2 * t) * (L - 2 * INS_C)) * 1e-9; // m³ (chapa interior + camisa + lana)
+};
+/** Material equivalente de cada tamaño: su densidad hace que la masa del modelo sea la M de la tabla (por 3 m) */
+export const insSpiroMat = (d: number, D: number, acu: boolean) => `Espirotubo aislado${acu ? ' acústico' : ''} Ø${d}/${D} (equivalente)`;
+for (const r of INS_SPIRO) for (const acu of [false, true]) {
+  const M = acu ? r.Ma : r.M; if (M == null) continue;
+  const name = insSpiroMat(r.d, r.D, acu), rho = M / insVol(r.d, r.D, INS_SPIRO_LMAX, tubeT(r.d), 0.5);
+  if (!MATERIALS.some((m) => m.name === name)) MATERIALS.push({ name, density: Math.round(rho), color: acu ? '#b8bdc4' : '#c9cdd2' });
+}
+function makeInsTube(s: SpiroSpec): PartDoc {
+  const acu = s.kind === 'tubeAcu', row = INS_SPIRO.find((r) => r.d === s.D && (!acu || r.Ma != null));
+  if (!row) throw new Error(`Tubo aislado${acu ? ' acústico' : ''}: Ø${s.D} no está en la tabla (${INS_SPIRO.filter((r) => !acu || r.Ma != null).map((r) => r.d).join(', ')})`);
+  const L = Math.min(INS_SPIRO_LMAX, s.L && s.L > 0 ? s.L : INS_SPIRO_LMAX), t = s.t && s.t > 0 ? s.t : tubeT(row.d), to = 0.5, b = new B();
+  b.ext('Tubo interior', XY(), [circ(row.d + 2 * t), circ(row.d)], L);
+  b.ext(acu ? 'Lana mineral con velo acústico' : 'Lana mineral', XY(INS_C), [circ(row.D - 2 * to), circ(row.d + 2 * t)], L - 2 * INS_C, 'join');
+  b.ext('Camisa exterior espiral', XY(INS_C), [circ(row.D), circ(row.D - 2 * to)], L - 2 * INS_C, 'join');
+  const M = (acu ? row.Ma! : row.M) * (L / INS_SPIRO_LMAX), code = acu ? row.copicA! : row.copic;
+  const d = doc(s, `ESP-${acu ? 'ACU' : 'AIS'}-Ø${row.d}/${row.D}-${L}`,
+    `Tubo espiral ${acu ? 'aislado acústico' : 'aislado'} Ød ${row.d} / ØD ${row.D} · L ${L} mm (máx. ${INS_SPIRO_LMAX}) · M ${String(Math.round(M * 10) / 10).replace('.', ',')} kg · COPIC ${code}`,
+    [['d', row.d, 'Diámetro nominal (interior)'], ['D', row.D, 'Diámetro exterior'], ['L', L, 'Longitud']]);
+  d.iProperties.stockNumber = code; d.iProperties.material = insSpiroMat(row.d, row.D, acu);
+  d.features = b.f;
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  d.epoints = [1, 2].map((n) => ({ id: `ep${n}`, name: `Espirotubo Ø${row.d}`, kind: 'insert' as const, point: [0, 0, n === 1 ? 0 : r3(L)] as V3, dir: [0, 0, n === 1 ? -1 : 1] as V3, radius: row.d / 2,
+    mouth: { shape: 'round' as const, W: row.d, H: row.d, D: row.d, xdir: [1, 0, 0] as V3, male: false, spiral: true } }));
+  (d as PartDoc & { spiral?: { D: number; L: number; z0: number; pitch: number } }).spiral = { D: row.D, L: L - 2 * INS_C, z0: INS_C, pitch: spiralPitch(row.D) };
+  return d;
+}
+/** Tapa de extremo para tubo aislado, hembra (detalle 4R-1): cierra la lana entre el tubo interior y la camisa, con collar de 30 mm */
+function makeInsCap(s: SpiroSpec): PartDoc {
+  const row = INS_SPIRO.find((r) => r.d === s.D); if (!row) throw new Error(`Tapa de tubo aislado: Ø${s.D} no está en la tabla`);
+  const t = 0.5, b = new B();
+  b.ext('Fondo anular', XY(), [circ(row.D + 2 * t), circ(row.d)], 1);
+  b.ext('Collar exterior', XY(), [circ(row.D + 2 * t), circ(row.D)], 30, 'join');
+  b.ext('Collar interior', XY(), [circ(row.d + 2 * t + 2), circ(row.d)], 30, 'join');
+  const d = doc(s, `ESP-TAPAIS-Ø${row.d}/${row.D}`, `Tapa extremo aislado hembra Ød ${row.d} / ØD ${row.D} · collar 30 mm · chapa ${dec(t)} mm`, [['d', row.d, 'Diámetro interior'], ['D', row.D, 'Diámetro exterior']]);
+  d.features = b.f;
+  d.epoints = [{ id: 'ep1', name: `Espirotubo Ø${row.d}`, kind: 'insert', point: [0, 0, 0], dir: [0, 0, -1], radius: row.d / 2, mouth: { shape: 'round', W: row.d, H: row.d, D: row.d, xdir: [1, 0, 0], male: false, spiral: true } }];
+  return d;
+}
+
 function makeSpiroPart0(s: SpiroSpec): PartDoc {
   resetIds();
   if (!(s.D >= 50)) throw new Error('Diámetro no válido');
@@ -330,6 +391,8 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
       d.iProperties.designer = 'Centro de contenido · Espirotubo';
       return d;
     }
+    case 'tubeIns': case 'tubeAcu': return makeInsTube(s);
+    case 'capIns': return makeInsCap(s);
     case 'elbow': return makeElbow(s, t);
     case 'tee': case 'tee45': case 'cross': return makeTee(s, t);
     case 'saddle': return makeSaddle(s, t);

@@ -10,12 +10,14 @@ import { v3, MATERIALS, type PartDoc, type V3 } from '../core/doc';
 import type { AsmDoc } from '../core/asm';
 import { buildPart, faceSig, flatPattern, ensureFont, type FeatStatus } from './part';
 import { buildAsmGeometry, xfShape, cutHolesLocal } from './asm';
+import { spiralOf, spiralPts, type SpiralDef } from '../core/spiralviz';
+import { xfPoint } from '../core/asm';
 
 let ready: Promise<void> | null = null;
 let ocBase = '';
 let lastPart: Shape3D | null = null;
 let lastSurf: Shape3D | null = null;
-let lastAsm: { shape: Shape3D; name: string; id?: string }[] = [];
+let lastAsm: { shape: Shape3D; name: string; id?: string; xf?: import('../core/asm').Xform; spiral?: SpiralDef | null }[] = [];
 
 async function loadWasm(): Promise<ArrayBuffer> {
   const base = new URL(ocBase || './oc/', self.location.href);
@@ -131,7 +133,7 @@ async function regenAsm(asm: AsmDoc, parts: Record<string, PartDoc>, have: strin
         if (cut) { local = cut; const m = meshShape(cut); occCut[o.id] = { mesh: m.mesh, props: props(cut) }; transfer.push(...m.transfer); }
       } catch { /* sin taladros */ }
     }
-    lastAsm.push({ shape: xfShape(local, xf), name: o.name, id: o.id });
+    lastAsm.push({ shape: xfShape(local, xf), name: o.name, id: o.id, xf, spiral: spiralOf(parts[o.part]) });
   }
   const members = g.members.map((m) => {
     const mm = meshShape(m.shape);
@@ -192,6 +194,23 @@ function closestInTri(p: number[], a: number[], b: number[], c: number[]): numbe
     if (d < bd) { bd = d; best = q; }
   }
   return best;
+}
+/** Encadena tramos 2D contiguos en polilíneas SVG (Y hacia abajo, como replicad) */
+function chainSegs(L: number[][][]): string[] {
+  const key = (p: number[]) => `${Math.round(p[0] * 20)},${Math.round(p[1] * 20)}`;
+  const used = new Uint8Array(L.length), byKey = new Map<string, number[]>();
+  L.forEach((s2, i) => { for (const p of s2) { const kk = key(p); (byKey.get(kk) ?? byKey.set(kk, []).get(kk)!).push(i); } });
+  const res: string[] = [];
+  for (let i = 0; i < L.length; i++) {
+    if (used[i]) continue; used[i] = 1; const pl = [L[i][0], L[i][1]];
+    for (const end of [1, 0]) for (;;) {
+      const tip = end ? pl[pl.length - 1] : pl[0]; const nx = (byKey.get(key(tip)) ?? []).find((j) => !used[j]); if (nx === undefined) break;
+      used[nx] = 1; const s2 = L[nx]; const other = key(s2[0]) === key(tip) ? s2[1] : s2[0];
+      if (end) pl.push(other); else pl.unshift(other);
+    }
+    if (pl.length >= 2) res.push('M ' + pl.map((p) => `${p[0].toFixed(3)} ${(-p[1]).toFixed(3)}`).join(' L '));
+  }
+  return res;
 }
 function occluder(shape: Shape3D, dir: V3, x: V3, up: V3, c: V3) {
   let m: { vertices: number[]; triangles: number[] };
@@ -512,6 +531,20 @@ self.onmessage = async (ev: MessageEvent) => {
       void secC;
       const cogUV = cog ? [v3.dot(v3.sub(cog, c), x), v3.dot(v3.sub(cog, c), up)] as [number, number] : undefined;
       const extra = freeformLines(shape, dir, x, up, c);
+      // grapas helicoidales de los espirotubos (líneas), con ocultación
+      const spirals = ev.data.source.kind === 'asm' ? lastAsm.filter((it) => it.spiral && it.xf).map((it) => ({ h: it.spiral!, xf: it.xf! }))
+        : (() => { const h = spiralOf(ev.data.source.doc); return h ? [{ h, xf: { pos: [0, 0, 0] as V3, quat: [0, 0, 0, 1] as [number, number, number, number] } }] : []; })();
+      if (spirals.length && !ev.data.section) {
+        const oc = occluder(shape, dir, x, up, c);
+        if (oc) {
+          const sv: number[][][] = [], sh: number[][][] = [];
+          for (const { h, xf } of spirals) for (const pl of spiralPts(h, 15)) {
+            let prev: number[] | null = null;
+            for (const q0 of pl) { const q = oc.P(xfPoint(xf, q0 as V3)); if (prev) { const M = [(prev[0] + q[0]) / 2, (prev[1] + q[1]) / 2, (prev[2] + q[2]) / 2]; (oc.hidden(M) ? sh : sv).push([prev, q]); } prev = q; }
+          }
+          extra.vis.push(...chainSegs(sv)); extra.hid.push(...chainSegs(sh));
+        }
+      }
       const result = { visible: [...flat(visible.toSVGPaths()), ...extra.vis], hidden: [...flat(hidden.toSVGPaths()), ...extra.hid], center: c, cut, anchors, cog: cog ?? undefined, cogUV };
       projCache.set(key, result);
       if (projCache.size > 60) projCache.delete(projCache.keys().next().value!);

@@ -16,6 +16,7 @@ import { xfPoint, xfInvPoint, xfInvDir, solveAssembly, ORIGIN_REFS, workPlaneRef
 import { asmActions, foranJoint, epOfOcc, epGroup } from './actions';
 import { isStraightDuct, distAlong, cutDuct, segmentDuct, setDuctLength, segCfg, unitOf, unitInfo, setUnit, fitUnit, deleteUnit } from './hvacops';
 import UnitBar from './UnitBar';
+import { spiralOf, spiralPts } from '../core/spiralviz';
 import { STATUS_NAMES, STATUS_COLORS, setStatus } from './asmcalc';
 import { calcColor, useAsmCalc, setSystem, addSupports, addInsulation, riteMin } from './asmcalc';
 import { normalizeAsm, compose, type FlatOcc } from '../core/subasm';
@@ -380,7 +381,14 @@ export default function AsmViewport() {
           const tr = tempRot.get(topOf(s, o.id));
           const iv = o.tag === 'insulation' ? (s.settings.insView ?? 'transp') : null; if (iv === 'hidden') continue;
           const n0 = modelGroup.children.length;
-          add('occ', o.id, meshOf('occ', o.id), color, tr ? tr.clone().multiply(xfMatrix(xf, explodeOf(s, o.id))) : xfMatrix(xf, explodeOf(s, o.id)));
+          const mx = tr ? tr.clone().multiply(xfMatrix(xf, explodeOf(s, o.id))) : xfMatrix(xf, explodeOf(s, o.id));
+          add('occ', o.id, meshOf('occ', o.id), color, mx);
+          // espirotubo: grapa helicoidal dibujada como líneas
+          const hsp = spiralOf(s.docData(o.part) as PartDoc | null);
+          if (hsp && iv == null) for (const pts of spiralPts(hsp)) {
+            const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(...q))), new THREE.LineBasicMaterial({ color: 0x5a6270 }));
+            ln.matrixAutoUpdate = false; ln.matrix.copy(mx); ln.raycast = () => {}; modelGroup.add(ln); ln.updateMatrixWorld(true);
+          }
           if (iv === 'transp') {
             // aislamiento translúcido (75 % de transparencia por defecto) con su color: lana amarillenta, espuma elastomérica gris oscuro
             const tr = Math.min(95, Math.max(0, s.settings.insTransp ?? 75)) / 100, op = 1 - tr;

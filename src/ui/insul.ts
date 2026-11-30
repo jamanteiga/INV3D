@@ -18,20 +18,20 @@ export const INS_TYPES: Record<InsType, { name: string; mat: string; clad?: stri
 };
 const NOINS = new Set(['gasket', 'support', 'insulation', 'penetration', 'flange', 'grille', 'diffuser']);
 const specOf = (pid: string) => (S().docData(pid) as (PartDoc & { hvacSpec?: HvacSpec }) | null)?.hvacSpec;
-export const insulable = (o: Occurrence) => !o.tag && !!specOf(o.part) && !NOINS.has(specOf(o.part)!.kind);
+export const insulable = (o: Occurrence) => { if (o.tag) return false; const sp = specOf(o.part); if (sp) return !NOINS.has(sp.kind); return (S().docData(o.part) as PartDoc | null)?.format === 'inv3d.part'; };
 
 /** Pieza de aislamiento para la pieza `pid` (null si aún no se puede: sin malla) y su desfase local */
 function insPart(pid: string, ins: NonNullable<Occurrence['ins']>): { pid: string; off: V3; area: number; out: number } | null {
-  const sp = specOf(pid); if (!sp) return null;
-  const T = INS_TYPES[ins.type], e = ins.e, inner = ins.type === 'inner', t = autoT(sp);
+  const sp = specOf(pid);
+  const T = INS_TYPES[ins.type], e = ins.e, inner = ins.type === 'inner', t = sp ? autoT(sp) : 1;
   const fin = (d: PartDoc, pn: string, desc: string) => { d.iProperties.partNumber = pn; d.iProperties.description = desc; d.iProperties.material = T.mat; return d; };
-  const per = (g: number) => (sp.shape === 'round' ? Math.PI * (sp.D + g) : sp.shape === 'oval' ? Math.PI * (sp.H + g) + 2 * (sp.W - sp.H) : 2 * (sp.W + sp.H + 2 * g));
-  const sz = sp.shape === 'round' ? `Ø${sp.D}` : `${sp.W}×${sp.H}`;
-  if (sp.kind === 'duct') {
+  const per = (g: number) => (!sp ? 0 : sp.shape === 'round' ? Math.PI * (sp.D + g) : sp.shape === 'oval' ? Math.PI * (sp.H + g) + 2 * (sp.W - sp.H) : 2 * (sp.W + sp.H + 2 * g));
+  const sz = !sp ? '' : sp.shape === 'round' ? `Ø${sp.D}` : `${sp.W}×${sp.H}`;
+  if (sp?.kind === 'duct') {
     const d = makeHvacPart({ ...sp, kind: 'insulation', ins: e, insIn: inner, ends: 'none', endsAt: undefined, material: T.mat });
     return { pid: partFor(fin(d, `Aislamiento ${T.name} ${sz} e=${e} L=${sp.L}`, `${T.name}${T.clad ? ' · ' + T.clad : ''} de ${e} mm, conducto ${sz} L ${sp.L}`)), off: [0, 0, 0], area: (per(inner ? 0 : 2 * t) * sp.L) / 1e6, out: (per(inner ? 0 : 2 * t + 2 * e) * sp.L) / 1e6 };
   }
-  if (sp.kind === 'elbow' && !(sp.shape === 'rect' && sp.elbowType === 'square')) {
+  if (sp?.kind === 'elbow' && !(sp.shape === 'rect' && sp.elbowType === 'square')) {
     const base = sp.shape === 'round' ? sp.D : sp.W, rw = sp.rw ?? (sp.shape === 'round' ? 1.5 : 1), Rc = rw * base, g = inner ? -2 * e : 2 * t;
     const isp: HvacSpec = { ...sp, W: sp.W + g, H: sp.H + g, D: sp.D + g, t: e, rw: Rc / (base + g), ends: 'none', endsAt: undefined, material: T.mat };
     try {
@@ -45,7 +45,7 @@ function insPart(pid: string, ins: NonNullable<Occurrence['ins']>): { pid: strin
   for (let i = 0; i < m.vertices.length; i += 3) for (let k = 0; k < 3; k++) { const v = m.vertices[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
   const W = Math.round(mx[0] - mn[0]), H = Math.round(mx[1] - mn[1]), L = Math.round(mx[2] - mn[2]); if (!(W > 0 && H > 0 && L > 0)) return null;
   const d = makeHvacPart({ kind: 'insulation', shape: 'rect', W, H, D: 0, L, t: 0.001, ins: e, ends: 'none', material: T.mat } as HvacSpec);
-  return { pid: partFor(fin(d, `Aislamiento ${T.name} funda ${W}×${H} L=${L} e=${e}`, `${T.name}${T.clad ? ' · ' + T.clad : ''} de ${e} mm, funda sobre ${sp.kind} ${sz} (envolvente)`)), off: [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2]], area: (2 * (W + H) * L) / 1e6, out: (2 * (W + H + 4 * e) * L) / 1e6 };
+  return { pid: partFor(fin(d, `Aislamiento ${T.name} funda ${W}×${H} L=${L} e=${e}`, `${T.name}${T.clad ? ' · ' + T.clad : ''} de ${e} mm, funda sobre ${sp ? sp.kind + ' ' + sz : (S().docData(pid) as PartDoc | null)?.iProperties.partNumber ?? 'pieza'} (envolvente)`)), off: [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2]], area: (2 * (W + H) * L) / 1e6, out: (2 * (W + H + 4 * e) * L) / 1e6 };
 }
 
 /** Sincroniza las piezas de aislamiento con sus piezas (añade, rehace, recoloca y borra) sobre el ensamblaje `a` */
@@ -84,7 +84,7 @@ export function insulate(e: number, type: InsType, scope?: string[], kinds: { du
     a.occurrences = a.occurrences.filter((o) => !(o.tag === 'insulation' && !o.host && !scope));
     for (const o of a.occurrences) {
       if (scope && !scope.includes(o.id)) continue; if (!insulable(o)) continue;
-      const k = specOf(o.part)!.kind; const ok = k === 'duct' ? kinds.duct : k === 'elbow' ? kinds.elbow : kinds.other; if (!ok) continue;
+      const k = specOf(o.part)?.kind ?? 'other'; const ok = k === 'duct' ? kinds.duct : k === 'elbow' ? kinds.elbow : kinds.other; if (!ok) continue;
       if (e > 0) o.ins = { e, type }; else delete o.ins; n++;
     }
   });
