@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.61.0
+## Versión 0.62.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.62**
+- **Pestaña Ayuda** en la cinta (pieza, ensamblaje y dibujo), como Presentación o Herramientas: *Ayuda de INV3D*, *Ayuda contextual* (Mayús+F1), *Ayuda dinámica* (panel), temas directos (primeros pasos, pieza, chapa, ensamblaje, HVAC, aislamiento, tubería, fabricación, plano de fabricación, dibujo), atajos, solución de problemas, novedades y Acerca de. En la barra superior queda solo el botón **?**.
+- Plano de fabricación, **hoja 3 Nesting**: chapas **ordenadas por espesor**; en el **centro real de cada pieza** (el punto más interior: en las tapas de codo el centro del rectángulo cae fuera de la chapa) su **globo** con la marca de la hoja 1 y debajo el texto **item, cantidad y espesor**, con un tamaño que cabe dentro de la pieza.
+- **Codos rectangulares en el desarrollo**: las piezas de codo guardadas sin especificación HVAC (creadas en versiones anteriores) ahora se reconocen por su nombre (*Codo 90 600×400 e=0.8*, *… AL* con álabes, *Codo 90 Ø250*) y salen en los desarrollos, el anidado y el nesting. Las piezas que no tienen desarrollo se listan en la hoja 2 bajo **SIN DESARROLLO** con el motivo.
 
 **Novedades 0.61** — ayuda dinámica
 - **Mayús+F1**: abre la ayuda de lo que estás haciendo: el cuadro abierto (Aislamiento, Fabricación y cada una de sus pestañas, Extrusión…), la orden activa (línea, cota, recortar, Tender hasta, unidad de montaje…), el modo (boceto, patrón plano, presentación) o la pestaña de la cinta. Con el ratón sobre un botón de la cinta, el tema de ese botón. También en Ayuda ▾ › *Ayuda de lo que estoy haciendo*.

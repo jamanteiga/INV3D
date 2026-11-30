@@ -22,17 +22,17 @@ INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de
 - La sesión se guarda sola en el navegador; si se cierra de golpe, al volver se reabre. Con carpeta de trabajo hay copia en **_Recuperacion/**.
 ` },
   { id: 'helpuse', group: 'Empezar', title: 'Cómo usar esta ayuda', body: `
-Se abre desde **Ayuda ▾** (barra superior, a la derecha de IA) o **Archivo › Ayuda de INV3D**. Es una ventana independiente: se mueve por la barra de título, se cambia de tamaño por la esquina inferior derecha y se puede seguir trabajando con ella abierta.
+Se abre desde la pestaña **Ayuda** de la cinta (*Ayuda de INV3D*), el botón **?** de la barra superior o **Archivo › Ayuda de INV3D**. Es una ventana independiente: se mueve por la barra de título, se cambia de tamaño por la esquina inferior derecha y se puede seguir trabajando con ella abierta.
 - **Contenido**: temas agrupados en libros; clic para abrir.
 - **Índice**: escribe una palabra clave; doble clic o **Mostrar**. Si aparece en varios temas, elige en *Temas encontrados*.
 - **Buscar**: escribe una o varias palabras y **Enumerar temas** (o Intro). Los temas se ordenan por número de apariciones y las coincidencias se **resaltan** en el texto. No distingue mayúsculas ni tildes.
 - **Atrás / Adelante** (Alt+← / Alt+→), **Inicio**, **Ocultar** el panel izquierdo, **Imprimir** el tema y **Ventana aparte**: toda la ayuda en una ventana del navegador.
 - **Imágenes**: clic para verlas ampliadas.
 ## Ayuda dinámica
-- **Mayús+F1** (o Ayuda ▾ › *Ayuda de lo que estoy haciendo*) abre el tema del cuadro abierto, la orden activa o la pestaña de la cinta. Con el ratón sobre un botón de la cinta, abre el tema de ese botón.
+- **Mayús+F1** (o **Ayuda › Ayuda contextual**) abre el tema del cuadro abierto, la orden activa o la pestaña de la cinta. Con el ratón sobre un botón de la cinta, abre el tema de ese botón.
 - **?** en la barra de título de cada cuadro de diálogo y de cada operación: su tema.
 - **Fichas de la cinta**: deja el ratón sobre un botón para ver qué hace, su atajo y *Más información*.
-- **Panel Ayuda dinámica** (Ayuda ▾ › *Ayuda dinámica (panel)*): bajo Propiedades, cambia solo con lo que haces y muestra un consejo, los puntos clave y temas relacionados.
+- **Panel Ayuda dinámica** (**Ayuda › Ayuda dinámica**): bajo Propiedades, cambia solo con lo que haces y muestra un consejo, los puntos clave y temas relacionados.
 - **Minimizar**, **maximizar** (o doble clic en el título) y **cerrar** (Esc).
 ` },
   { id: 'view', group: 'Empezar', title: 'Ratón, vista y selección', body: `
@@ -144,7 +144,8 @@ Pestaña **Mecánica**.
 **HVAC › Ingeniería › Plano de fabricación** (con el ensamblaje abierto):
 - **Hoja 1**: isométrica a la izquierda con globos de todas las piezas (flecha al centro visible de cada una), lista de piezas, símbolo del CdG y, junto al cajetín, **peso total** y **CdG**.
 - **Hoja 2 «Desarrollos 1:1»** (sin formato): desarrollo de cada pieza de chapa con su globo (marca de la hoja 1) y texto multilínea con nombre, cantidad y espesor.
-- **Hoja 3 «Nesting 1:1»**: anidado de todas las chapas en formato 2500×1250 con marcas, espesor, material y aprovechamiento.
+- **Hoja 3 «Nesting 1:1»**: anidado de todas las chapas en formato 2500×1250, **ordenado por espesor**; en el centro de cada pieza su **globo** (marca de la hoja 1) y el texto **item, cantidad y espesor**; encima de cada chapa, espesor, material y aprovechamiento.
+- Las piezas que no tienen desarrollo (codos prensados, piezas que no son de chapa) se listan en la hoja 2 bajo **SIN DESARROLLO**.
 - Al terminar se pide guardar el dibujo. Exporta a **DXF** a escala real.
 ![Hoja 1: isométrica con globos, lista de piezas, peso y CdG](fab1.webp)
 ![Hoja 2: desarrollos 1:1 con globo, nombre, cantidad y espesor](fab2.webp)

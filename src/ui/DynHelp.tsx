@@ -26,7 +26,7 @@ export default function DynHelp() {
   return (
     <div className={`dynh ${open ? '' : 'closed'}`}>
       <div className="dynh-head" onClick={() => setOpen(!open)}><span>{open ? '▾' : '▸'} Ayuda dinámica</span><span className="dynh-where">{ctx.where}</span>
-        <button title="Ocultar el panel (Ayuda ▾ › Ayuda dinámica)" onClick={(e) => { e.stopPropagation(); s.set({ settings: { ...s.settings, dynHelp: false } }); }}>✕</button></div>
+        <button title="Ocultar el panel (Ayuda › Ayuda dinámica)" onClick={(e) => { e.stopPropagation(); s.set({ settings: { ...s.settings, dynHelp: false } }); }}>✕</button></div>
       {open && <div className="dynh-body">
         <a href="#" className="dynh-title" onClick={(e) => { e.preventDefault(); openHelp(t.id); }}>{t.title}</a>
         {TIPS[t.id] && <p className="dynh-tip">💡 {TIPS[t.id]}</p>}

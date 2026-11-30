@@ -82,10 +82,10 @@ export default function Ribbon() {
     if (k === 'part') return [
       ...(inSketch ? [['sketch', 'Boceto'] as [Tab, string]] : []),
       ...(isSheet ? [['sheet', 'Chapa'] as [Tab, string]] : []),
-      ['model', 'Modelo 3D'], ['annotate', 'Anotar'], ['pipe', 'Mecánica'], ['hvac', 'HVAC'], ['measure', 'Medir'], ['inspect', 'Inspeccionar'], ['tools', 'Herramientas'], ['manage', 'Administrar'], ['view', 'Vista'], ['env', 'Entornos'],
+      ['model', 'Modelo 3D'], ['annotate', 'Anotar'], ['pipe', 'Mecánica'], ['hvac', 'HVAC'], ['measure', 'Medir'], ['inspect', 'Inspeccionar'], ['tools', 'Herramientas'], ['manage', 'Administrar'], ['view', 'Vista'], ['env', 'Entornos'], ['help', 'Ayuda'],
     ].filter(([t]) => !((s.settings as unknown as { hiddenTabs?: string[] }).hiddenTabs ?? []).includes(t as string)) as [Tab, string][];
-    if (k === 'assembly') return [['asm', 'Ensamblar'], ['design', 'Diseño'], ['pipe', 'Mecánica'], ['hvac', 'HVAC'], ['measure', 'Medir'], ['weld', 'Soldadura'], ['present', 'Presentación'], ['inspect', 'Inspeccionar'], ['tools', 'Herramientas'], ['view', 'Vista']];
-    return [['place', 'Colocar vistas'], ['annotate', 'Anotar'], ['export', 'Exportar'], ['tools', 'Herramientas']];
+    if (k === 'assembly') return [['asm', 'Ensamblar'], ['design', 'Diseño'], ['pipe', 'Mecánica'], ['hvac', 'HVAC'], ['measure', 'Medir'], ['weld', 'Soldadura'], ['present', 'Presentación'], ['inspect', 'Inspeccionar'], ['tools', 'Herramientas'], ['view', 'Vista'], ['help', 'Ayuda']];
+    return [['place', 'Colocar vistas'], ['annotate', 'Anotar'], ['export', 'Exportar'], ['tools', 'Herramientas'], ['help', 'Ayuda']];
   };
   const tabs = tabsFor();
   const [tab, setTab] = useState<Tab>(tabs[0][0]);
@@ -124,7 +124,7 @@ export default function Ribbon() {
         )}
         <div className="title">INV3D <span className="title-sep">·</span> {s.fileName}{s.dirty ? ' *' : ''}</div>
         <button className={`qat-b qat-ai ${s.aiOpen ? 'on' : ''}`} title="Asistente IA · Gemini (F1)" onClick={() => s.set({ aiOpen: !s.aiOpen })}>IA</button>
-        <HelpMenu />
+        <button className="qat-b" title="Ayuda de INV3D (Mayús+F1: ayuda de lo que estás haciendo)" onClick={() => openHelp()}><Icon name="help" size={16} /></button>
       </div>
       <nav className="tabs">
         <button className={`tab file ${s.menuOpen ? 'on' : ''}`} onClick={() => s.set({ menuOpen: !s.menuOpen })}>Archivo</button>
@@ -879,6 +879,49 @@ export default function Ribbon() {
             <Big icon="pipe" label="Mecánica" active={env.mech} onClick={() => setEnv({ mech: !env.mech })} title="Activa o desactiva la pestaña Mecánica en este ensamblaje" />
           </Group>
         )}
+        {cur === 'help' && (<>
+          <Group label="Ayuda">
+            <Big icon="help" label="Ayuda de INV3D" onClick={() => openHelp()} title="Ventana de ayuda con Contenido, Índice y Buscar" />
+            <Big icon="target" label="Ayuda contextual" kbd="Mayús+F1" onClick={() => openHelp(helpContext(false).topic)} title="Abre la ayuda de lo que estás haciendo: cuadro abierto, orden activa o pestaña de la cinta (Mayús+F1)" />
+            <Big icon="eye" label="Ayuda dinámica" active={!!s.settings.dynHelp} onClick={() => s.set({ settings: { ...s.settings, dynHelp: !s.settings.dynHelp } })} title="Panel bajo Propiedades que cambia solo con lo que haces" />
+          </Group>
+          <Group label="Temas">
+            <Col>
+              <Small icon="home" label="Primeros pasos" onClick={() => openHelp('start')} />
+              <Small icon="fit" label="Ratón, vista y selección" onClick={() => openHelp('view')} />
+              <Small icon="help" label="Cómo usar la ayuda" onClick={() => openHelp('helpuse')} />
+            </Col>
+            <Col>
+              <Small icon="part" label="Pieza y boceto" onClick={() => openHelp('part')} />
+              <Small icon="sheetmetal" label="Chapa" onClick={() => openHelp('sheet')} />
+              <Small icon="assembly" label="Ensamblaje" onClick={() => openHelp('asm')} />
+            </Col>
+            <Col>
+              <Small icon="hduct" label="HVAC" onClick={() => openHelp('hvac')} />
+              <Small icon="hins" label="Aislamiento" onClick={() => openHelp('insulate')} />
+              <Small icon="pipe" label="Tubería" onClick={() => openHelp('mech')} />
+            </Col>
+            <Col>
+              <Small icon="flat" label="Fabricación" onClick={() => openHelp('fab')} />
+              <Small icon="drawing" label="Plano de fabricación" onClick={() => openHelp('fabdrw')} />
+              <Small icon="baseview" label="Dibujo" onClick={() => openHelp('drw')} />
+            </Col>
+          </Group>
+          <Group label="Recursos">
+            <Col>
+              <Small icon="keyboard" label="Atajos de teclado" onClick={() => s.open({ kind: 'shortcuts' })} />
+              <Small icon="error" label="Solución de problemas" onClick={() => openHelp('trouble')} />
+              <Small icon="star" label="Novedades" onClick={() => s.open({ kind: 'news' })} />
+            </Col>
+            <Col>
+              <Small icon="web" label="Documentación (GitHub)" onClick={() => window.open('https://github.com/jamanteiga/INV3D#readme', '_blank')} />
+              <Small icon="pdf" label="Ayuda completa (ventana aparte)" onClick={() => openHelp('helpuse')} title="Abre la ayuda; en su barra, Ventana aparte la muestra entera para leer o imprimir" />
+            </Col>
+          </Group>
+          <Group label="INV3D">
+            <Big icon="help" label="Acerca de INV3D" onClick={() => s.open({ kind: 'about' })} />
+          </Group>
+        </>)}
         {cur === 'tools' && (<>
           <Group label="Opciones">
             {k === 'part' && <Big icon="params" label="Parámetros" onClick={() => s.open({ kind: 'params' })} />}
@@ -1006,37 +1049,5 @@ function FileMenu() {
         <div className="fm-foot">Abre .i3p, .i3a, .i3d, .fdp, .step/.stp, .ipj, .dwg, .dxf · lee metadatos y miniatura de .ipt, .iam, .idw, .ipn</div>
       </div>
     </>
-  );
-}
-
-
-// Menú Ayuda (barra superior)
-function HelpMenu() {
-  const s = useStore();
-  const [open, setOpen] = useState(false);
-  useEffect(() => { if (!open) return; const c = () => setOpen(false); const t = setTimeout(() => window.addEventListener('pointerdown', c), 0); return () => { clearTimeout(t); window.removeEventListener('pointerdown', c); }; }, [open]);
-  const go = (f: () => void) => () => { setOpen(false); f(); };
-  return (
-    <div className="qat-help">
-      <button className={`qat-b ${open ? 'on' : ''}`} style={{ width: 'auto', padding: '0 8px', gap: 4, display: 'flex' }} title="Ayuda" onClick={() => setOpen(!open)}><Icon name="help" size={16} />Ayuda ▾</button>
-      {open && (
-        <div className="qat-hm" onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={go(() => openHelp())}>Ayuda de INV3D</button>
-          <button onClick={go(() => openHelp(helpContext(false).topic))}>Ayuda de lo que estoy haciendo <kbd>Mayús+F1</kbd></button>
-          <button onClick={go(() => s.set({ settings: { ...s.settings, dynHelp: !s.settings.dynHelp } }))}>{s.settings.dynHelp ? '☑' : '☐'} Ayuda dinámica (panel)</button>
-          <hr />
-          <button onClick={go(() => openHelp('start'))}>Primeros pasos</button>
-          <button onClick={go(() => openHelp('hvac'))}>HVAC: conductos y tendido</button>
-          <button onClick={go(() => openHelp('fabdrw'))}>Plano de fabricación</button>
-          <button onClick={go(() => openHelp('drw'))}>Dibujo (planos)</button>
-          <button onClick={go(() => openHelp('trouble'))}>Solución de problemas</button>
-          <hr />
-          <button onClick={go(() => s.open({ kind: 'shortcuts' }))}>Atajos de teclado…</button>
-          <button onClick={go(() => window.open('https://github.com/jamanteiga/INV3D#readme', '_blank'))}>Novedades (GitHub)</button>
-          <hr />
-          <button onClick={go(() => s.open({ kind: 'about' }))}>Acerca de INV3D</button>
-        </div>
-      )}
-    </div>
   );
 }

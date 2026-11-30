@@ -5,7 +5,7 @@ import { useStore } from '../core/store';
 import type { PartDoc } from '../core/doc';
 import type { HvacSpec } from '../core/hvac';
 import type { PipeSpec } from '../core/piping';
-import { hvacFlatPieces, hvacThick, type P2 } from '../core/hvacflat';
+import { hvacFlatPieces, hvacThick, hvacSpecOf, type P2 } from '../core/hvacflat';
 import { cad } from '../core/cadClient';
 import { flattenPath, bboxOf } from '../core/svgpath';
 import { writeDxf } from '../core/dxf';
@@ -35,11 +35,12 @@ export async function collectFlats(): Promise<{ pieces: NestPiece[]; skipped: st
     const pd = partOf(pid); if (!pd || !('features' in pd)) continue;
     const name = pd.iProperties?.partNumber ?? pid, mat = pd.iProperties?.material ?? '';
     const push = (nm: string, polys: P2[][], t: number, q: number) => { const z = norm(polys); const area = netArea(z.polys); for (let i = 0; i < q * n; i++) pieces.push({ name: nm, part: pid, t, material: mat, ...z, area }); };
-    if (pd.hvacSpec) {
-      const r = hvacFlatPieces(pd.hvacSpec);
-      if (r) { if (!r.pieces.length) skipped.push(`${name} (no desarrollable)`); for (const p of r.pieces) push(`${name} · ${p.name}`, p.polys, hvacThick(pd.hvacSpec), p.qty); continue; }
+    const hs = hvacSpecOf(pd);
+    if (hs) {
+      const r = hvacFlatPieces(hs);
+      if (r) { if (!r.pieces.length) skipped.push(`${name} (${r.notes[0] ?? 'no desarrollable'})`); for (const p of r.pieces) push(`${name} · ${p.name}`, p.polys, hvacThick(hs), p.qty); continue; }
     }
-    if (pd.features.some((f) => String(f.type).startsWith('sm_'))) {
+    if (pd.features.some((f) => String(f.type).startsWith('sm_')) || (pd as { sheet?: unknown }).sheet) {
       try { const fr = await cad.flat(pd); push(name, fr.paths.flatMap((d) => flattenPath(d)).map((pl) => pl.map(([x, y]) => [x, -y] as P2)), fr.t, 1); }
       catch (e) { skipped.push(`${name} (${(e as Error).message})`); }
     }
@@ -84,6 +85,21 @@ export function nest(pieces: NestPiece[], W: number, H: number, gap = 10, margin
 }
 
 /** Polilíneas de una pieza colocada, en coordenadas de la chapa */
+/** Punto interior más alejado del contorno (rejilla) y su distancia: centro para rótulos dentro de la pieza */
+export function poleOf(polys: P2[][]): [number, number, number] {
+  const pts = polys.flat(); if (!pts.length) return [0, 0, 0];
+  const x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0])), y0 = Math.min(...pts.map((q) => q[1])), y1 = Math.max(...pts.map((q) => q[1]));
+  const inside = (x: number, y: number) => { let c = false; for (const pl of polys) for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, yi] = pl[i], [xj, yj] = pl[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const dist = (x: number, y: number) => { let d = Infinity; for (const pl of polys) for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [ax, ay] = pl[j], [bx, by] = pl[i]; const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)); d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy)); } return d; };
+  let best: [number, number, number] = [(x0 + x1) / 2, (y0 + y1) / 2, 0];
+  const N = 24;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = x0 + ((x1 - x0) * i) / N, y = y0 + ((y1 - y0) * j) / N; if (!inside(x, y)) continue; const d = dist(x, y); if (d > best[2]) best = [x, y, d]; }
+  // afinado alrededor del mejor
+  const sx = (x1 - x0) / N, sy = (y1 - y0) / N;
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = best[0] + (sx * i) / 4, y = best[1] + (sy * j) / 4; if (!inside(x, y)) continue; const d = dist(x, y); if (d > best[2]) best = [x, y, d]; }
+  return best;
+}
+
 export function placedPolys(it: NestPlaced): P2[][] {
   const { p } = it;
   return p.polys.map((pl) => pl.map(([x, y]) => (it.rot ? [it.x + (p.h - y), it.y + x] : [it.x + x, it.y + y]) as P2));
@@ -276,16 +292,18 @@ export async function fabDrawing() {
   // ---- Hoja 2: desarrollos a 1:1 en hoja libre ----
   drwActions.addSheet();
   S().commitDrw((d) => { d.free = [1000, 1000]; const pg = d.pages?.[d.page ?? 0]; if (pg) pg.name = 'Desarrollos 1:1'; });
-  type Item = { pid: string; piece?: number; title: string; qty: number; t: number };
-  const items: Item[] = [];
+  type Item = { pid: string; piece?: number; title: string; qty: number; t: number; spec?: HvacSpec };
+  const items: Item[] = [], noFlat: string[] = [];
   for (const [pid, n] of count) {
     const pd2 = partOf(pid); if (!pd2 || !('features' in pd2)) continue;
     const pn = pd2.iProperties?.partNumber ?? pid;
-    if (pd2.hvacSpec) {
-      const r = hvacFlatPieces(pd2.hvacSpec);
-      if (r) { const t = hvacThick(pd2.hvacSpec); r.pieces.forEach((p, i) => items.push({ pid, piece: i, title: `${pn} · ${p.name}`, qty: p.qty * n, t })); continue; }
+    const hs = hvacSpecOf(pd2);
+    if (hs) {
+      const r = hvacFlatPieces(hs);
+      if (r) { if (!r.pieces.length) noFlat.push(`${pn}: ${r.notes[0] ?? 'no desarrollable'}`); const t = hvacThick(hs); r.pieces.forEach((p, i) => items.push({ pid, piece: i, title: `${pn} · ${p.name}`, qty: p.qty * n, t, spec: pd2.hvacSpec ? undefined : hs })); continue; }
     }
-    if (pd2.features.some((f) => String(f.type).startsWith('sm_'))) items.push({ pid, title: pn, qty: n, t: NaN });
+    if (pd2.features.some((f) => String(f.type).startsWith('sm_')) || (pd2 as { sheet?: unknown }).sheet) items.push({ pid, title: pn, qty: n, t: NaN });
+    else if (!/junta|gasket|aislamiento|soporte|varilla/i.test(pn)) noFlat.push(`${pn}: no es una pieza de chapa`);
   }
   if (!items.length) S().notify('El ensamblaje no tiene piezas de chapa desarrollables: la hoja de desarrollos queda vacía', 'error');
   const placed: { id: string; it: Item; w: number; h: number; t: number }[] = [];
@@ -316,10 +334,18 @@ export async function fabDrawing() {
       x += tw + gapOf(tw);
     }
     d.free = [Math.max(400, x - gapOf(0) + M), maxH + below + 2 * M];
+    if (noFlat.length) {
+      const th = 14;
+      d.notes.push({ id: `n${Date.now().toString(36)}nf`, x: M, y: d.free[1] + th * 1.4 * (noFlat.length + 1), size: th, text: ['SIN DESARROLLO:', ...noFlat].join('\n') });
+      d.free = [d.free[0], d.free[1] + th * 1.4 * (noFlat.length + 2) + M];
+    }
   });
+  if (noFlat.length) S().notify(`Sin desarrollo: ${noFlat.join(' · ')}`, 'error');
   // ---- Hoja 3: nesting 1:1 de todas las chapas ----
   const [NW, NH] = [2500, 1250];
   const nres = nest(nestIn.pieces, NW, NH, 10);
+  nres.sheets.sort((a, b) => a.t - b.t || a.material.localeCompare(b.material));
+  const qtyOf = new Map<string, number>(); for (const pc of nestIn.pieces) qtyOf.set(pc.name, (qtyOf.get(pc.name) ?? 0) + 1);
   if (nres.sheets.length) {
     drwActions.addSheet();
     S().commitDrw((d) => {
@@ -331,8 +357,17 @@ export async function fabDrawing() {
         for (const [j, it] of sh.items.entries()) {
           const pp = placedPolys(it);
           pp.forEach((pl, k) => anns!.push({ id: `nz${i}_${j}_${k}`, kind: 'poly', pts: pl.map(([x, y]) => [ox + x, oy + y]) }));
-          const w = it.rot ? it.p.h : it.p.w, h = it.rot ? it.p.w : it.p.h, kk = Math.max(3, Math.min(20, Math.min(w, h) / 12));
-          anns!.push({ id: `nb${i}_${j}`, kind: 'balloon', noLeader: true, size: kk, text: String(mark.get(it.p.part) ?? '?'), pts: [[ox + it.x + w / 2, oy + it.y + h / 2], [ox + it.x + w / 2, oy + it.y + h / 2]] });
+          // en el punto más interior de la pieza (en tapas de codo el centro del rectángulo cae fuera de la chapa):
+          // globo con la marca de la hoja 1 y debajo item, cantidad y espesor, a un tamaño que quepa en la pieza
+          const [cx, cy, rIn] = poleOf(pp);
+          const txt = [it.p.name, `CANTIDAD: ${qtyOf.get(it.p.name) ?? 1}`, `ESPESOR: ${String(Math.round(it.p.t * 100) / 100).replace('.', ',')} mm`];
+          const maxLen = Math.max(...txt.map((l) => l.length));
+          // bloque: globo (2R = 9k) + 3 renglones de th·1.4, con th = 3.5k
+          const kW = (1.8 * rIn) / (maxLen * 0.55 * 3.5), kH = (1.8 * rIn) / (9 + 3 * 1.4 * 3.5 + 2), kk = Math.max(1.2, Math.min(20, kW, kH));
+          const th = 3.5 * kk, R = 4.5 * kk, blockH = 2 * R + 3 * th * 1.4 + th * 0.4, top = cy + blockH / 2;
+          const bc: [number, number] = [ox + cx, oy + top - R];
+          anns!.push({ id: `nb${i}_${j}`, kind: 'balloon', noLeader: true, size: kk, text: String(mark.get(it.p.part) ?? '?'), pts: [bc, bc] });
+          d.notes.push({ id: `nt${i}_${j}`, x: bc[0], y: bc[1] - R - th * 1.2, size: th, anchor: 'middle', text: txt.join('\n') });
         }
         const kgB = sh.W * sh.H * sh.t * 7.85e-6, kgN = sh.usage * kgB;
         d.notes.push({ id: `nn${i}`, x: ox, y: oy + sh.H + TH * 0.6 + TH * 1.6 * 2, size: TH, text: `CHAPA ${i + 1} de ${nres.sheets.length} · ${sh.W} × ${sh.H} · ESPESOR ${String(sh.t).replace('.', ',')} mm\n${sh.material || 'Material sin definir'} · ${sh.items.length} pieza(s)\nAPROVECHAMIENTO ${(sh.usage * 100).toFixed(1).replace('.', ',')} % · ${kgB.toFixed(1).replace('.', ',')} kg bruto / ${kgN.toFixed(1).replace('.', ',')} kg neto` });

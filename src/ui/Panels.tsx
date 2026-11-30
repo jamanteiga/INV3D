@@ -1,6 +1,6 @@
 import { removeViews } from '../core/drawing';
 import { restoreDlg } from './dragdlg';
-import { hvacFlatResult } from '../core/hvacflat';
+import { hvacFlatResult, hvacSpecOf } from '../core/hvacflat';
 import { epFrame as epFrameOf } from './hvacroute';
 import FemPanel from './FemPanel';
 import * as PX from './Panels2';
@@ -3232,7 +3232,7 @@ function FlatDialog({ pid, onClose }: { pid?: string; onClose: () => void }) {
   useEffect(() => {
     setRes(null); setErr('');
     // codos y virolas HVAC: desarrollo propio (tapas, chapas, gajos); el resto, chapa del modelo
-    const hs = (src as PartDoc & { hvacSpec?: import('../core/hvac').HvacSpec }).hvacSpec;
+    const hs = hvacSpecOf(src as Parameters<typeof hvacSpecOf>[0]);
     const hf = hs ? hvacFlatResult(hs) : null;
     if (hf) { if (hf.paths.length) setRes(hf); else setErr(hf.notes?.join(' · ') ?? 'No desarrollable'); return; }
     cad.flat(src).then(setRes).catch((e) => setErr((e as Error).message));

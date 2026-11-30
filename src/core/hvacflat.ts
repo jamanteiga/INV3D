@@ -79,3 +79,15 @@ export function hvacFlatResult(s: HvacSpec, piece?: number): FlatResult | null {
   }
   return { paths, bends: [], t: thick(s), r: 0, k: 0, notes };
 }
+
+/** Especificación HVAC de la pieza; en piezas antiguas sin especificación se deduce del nombre (Codo 90 600×400 e=0.8 [AL], Codo 90 Ø250…) */
+export function hvacSpecOf(pd: { hvacSpec?: HvacSpec; iProperties?: { partNumber?: string; description?: string; material?: string } } | null | undefined): HvacSpec | null {
+  if (!pd) return null;
+  if (pd.hvacSpec) return pd.hvacSpec;
+  const nm = `${pd.iProperties?.partNumber ?? ''} ${pd.iProperties?.description ?? ''}`;
+  let m = /Codo\s+(\d+(?:[.,]\d+)?)°?\s+(\d+)\s*[×x]\s*(\d+)(?:\s+e=([\d.,]+))?(\s+AL)?/i.exec(nm);
+  if (m) return { kind: 'elbow', shape: 'rect', angle: +m[1].replace(',', '.'), W: +m[2], H: +m[3], D: 0, L: 0, std: 'EN', ends: 'none', material: pd.iProperties?.material ?? '', ...(m[4] ? { t: +m[4].replace(',', '.') } : {}), elbowType: m[5] ? 'square' : 'radius' } as unknown as HvacSpec;
+  m = /Codo\s+(\d+(?:[.,]\d+)?)°?\s+Ø(\d+)(?:\s+e=([\d.,]+))?.*?(gajos)?/i.exec(nm);
+  if (m) return { kind: 'elbow', shape: 'round', angle: +m[1].replace(',', '.'), W: 0, H: 0, D: +m[2], L: 0, std: 'EN', ends: 'none', material: pd.iProperties?.material ?? '', ...(m[3] ? { t: +m[3].replace(',', '.') } : {}), elbowType: m[4] ? 'segmented' : 'smooth' } as unknown as HvacSpec;
+  return null;
+}

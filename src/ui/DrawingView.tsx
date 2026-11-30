@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, type State } from '../core/store';
 import { cad, type ProjSource } from '../core/cadClient';
 import { flattenPath, bboxOf, type P2 } from '../core/svgpath';
-import { hvacFlatResult } from '../core/hvacflat';
+import { hvacFlatResult, hvacSpecOf } from '../core/hvacflat';
 import { SHEETS, sheetWH, VIEW_CAMERAS, VIEW_NAMES, nextLabel, drawStyle, type DrawingDoc, type DView, type DAnn, type DDim } from '../core/drawing';
 import { v3, uid, type PartDoc, type V3 } from '../core/doc';
 import type { AsmDoc } from '../core/asm';
@@ -62,7 +62,7 @@ export function getProjection(s: State, v: DView): Promise<ProjData> | null {
   const k = v.breakout ? `${v.dir}|bo|${JSON.stringify(v.breakout)}` : v.kind === 'section' ? JSON.stringify(v.section && [v.section.origin, v.section.normal, v.section.x, v.section.path ?? null]) : v.kind === 'aux' ? JSON.stringify(v.aux && [v.aux.toward, v.aux.x]) : v.kind === 'flat' ? `flat${v.piece ?? ''}` : v.dir;
   if (!m.has(k) && v.kind === 'flat') {
     if (src.kind !== 'part') return null;
-    const hs = (src.doc as { hvacSpec?: import('../core/hvac').HvacSpec }).hvacSpec;
+    const hs = hvacSpecOf(src.doc as Parameters<typeof hvacSpecOf>[0]);
     const hf = hs ? hvacFlatResult(hs, v.piece) : null;
     const pr = (hf && hf.paths.length ? Promise.resolve(hf) : cad.flat(src.doc)).then((r) => {
       const vis = r.paths.flatMap((d) => flattenPath(d)).map((pl) => pl.map(([x, y]) => [x, -y] as P2));
