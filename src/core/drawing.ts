@@ -92,6 +92,8 @@ export interface DAnn {
   sym?: GdtSym; dia?: boolean; datums?: string;
   /** Globo automático de esta vista (se sustituye al regenerar) */
   view?: string;
+  /** Escala del símbolo (globos en hojas a 1:1) */
+  size?: number;
 }
 export type TableKind = 'hole' | 'rev' | 'bend';
 /** Tablas colocadas en la hoja (x, y = esquina superior izquierda). */

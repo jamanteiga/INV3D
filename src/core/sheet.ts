@@ -407,11 +407,11 @@ export function annGeometry(a: DAnn): { lines: P2[][]; thin: P2[][]; fills: P2[]
   const [p0, p1] = a.pts;
   switch (a.kind) {
     case 'balloon': {
-      const R = 4.5, u = unit(sub(p0, p1));
+      const k = a.size ?? 1, R = 4.5 * k, u = unit(sub(p0, p1));
       out.circles.push({ c: p1, r: R });
       out.thin.push([p0, add(p1, mul(u, R))]);
-      out.fills.push(arrowTri(p0, sub(p0, p1)));
-      out.texts.push({ x: p1[0], y: p1[1] - 1.3, h: 3.5, text: a.text ?? '1', anchor: 'middle' });
+      out.fills.push(arrowTri(p0, sub(p0, p1), 3 * k, 0.9 * k));
+      out.texts.push({ x: p1[0], y: p1[1] - 1.3 * k, h: 3.5 * k, text: a.text ?? '1', anchor: 'middle' });
       break;
     }
     case 'leader': case 'hole': {

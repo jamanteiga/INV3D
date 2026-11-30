@@ -249,6 +249,8 @@ export async function fabDrawing() {
   const occs = live(); const { cogOf } = await import('./fab2');
   const all = S().asm.occurrences.filter((o) => !o.suppressed).map((o) => o.id); const g = cogOf(all);
   const count = new Map<string, number>(); for (const o of occs) count.set(o.part, (count.get(o.part) ?? 0) + 1);
+  // marca de cada pieza = número de la lista de piezas y de los globos de la hoja 1 (orden de aparición)
+  const mark = new Map<string, number>(); for (const o of S().asm.occurrences) if (!o.suppressed && !mark.has(o.part)) mark.set(o.part, mark.size + 1);
   const { getProjection } = await import('./DrawingView');
   const { sheetWH } = await import('../core/drawing');
   S().newDocument('drawing');
@@ -295,16 +297,23 @@ export async function fabDrawing() {
     } catch (e) { S().commitDrw((d) => { d.views = d.views.filter((x) => x.id !== id); }); S().notify(`${it.title}: ${(e as Error).message}`, 'error'); }
   }
   const maxH = Math.max(200, ...placed.map((p) => p.h)), M = 60, gapOf = (w: number) => Math.max(80, 0.08 * w);
-  let x = M; const yc = M + 40 + maxH / 2;
+  // tamaño de rótulo de cada pieza (cabe en su ancho) y alto del bloque de rótulos bajo las piezas
+  const thOf = (p: typeof placed[number]) => Math.max(8, Math.min(30, Math.max(p.w, p.h) / 15, (0.95 * Math.max(p.w, 300)) / (Math.max(10, p.it.title.length) * 0.55)));
+  const below = Math.max(...placed.map((p) => { const th = thOf(p); return th * 1.4 * 2 + th * 1.6 * 3 + th; }), 100);
+  let x = M; const yc = M + below + maxH / 2;
   S().commitDrw((d) => {
     for (const p of placed) {
-      const v = d.views.find((q) => q.id === p.id)!; v.x = x + p.w / 2; v.y = yc;
-      const th = Math.max(5, Math.min(30, Math.min(p.w, p.h) / 12, (0.92 * p.w) / (Math.max(10, p.it.title.length) * 0.55)));
+      const tw = Math.max(p.w, Math.max(p.it.title.length, 16) * 0.6 * thOf(p)); const v = d.views.find((q) => q.id === p.id)!; v.x = x + tw / 2; v.y = yc;
+      // debajo de la pieza: globo con su marca (la de la hoja 1) apuntando a la pieza y, debajo, nombre, cantidad y espesor
+      const th = thOf(p), k = th / 3.5, R = 4.5 * k, ybot = yc - p.h / 2;
+      const bc: [number, number] = [v.x, ybot - th * 0.8 - R];
+      const tip: [number, number] = [v.x, ybot + Math.min(p.h * 0.25, 3 * R)];
+      d.anns = [...(d.anns ?? []), { id: `a${Date.now().toString(36)}${p.id}`, kind: 'balloon', pts: [tip, bc], text: String(mark.get(p.it.pid) ?? '?'), view: p.id, size: k }];
       const tl = [p.it.title, `CANTIDAD: ${p.it.qty}`, `ESPESOR: ${Number.isFinite(p.t) ? String(Math.round(p.t * 100) / 100).replace('.', ',') : '—'} mm`];
-      tl.forEach((t, i) => d.notes.push({ id: `n${Date.now().toString(36)}${p.id}${i}`, x: v.x, y: yc + th * 1.6 * (1 - i) - th / 2, size: i === 0 ? th : th * 0.85, anchor: 'middle', text: t }));
-      x += p.w + gapOf(p.w);
+      tl.forEach((t, i) => d.notes.push({ id: `n${Date.now().toString(36)}${p.id}${i}`, x: v.x, y: bc[1] - R - th * 1.4 - th * 1.6 * i, size: i === 0 ? th : th * 0.85, anchor: 'middle', text: t }));
+      x += tw + gapOf(tw);
     }
-    d.free = [Math.max(400, x - gapOf(0) + M), maxH + 2 * M + 80];
+    d.free = [Math.max(400, x - gapOf(0) + M), maxH + below + 2 * M];
   });
   drwActions.gotoSheet(0);
   S().notify(`Plano de fabricación de ${nm}: isométrica con globos, peso ${g.kg.toFixed(1)} kg y CdG; ${placed.length} desarrollo(s) a 1:1 en la hoja 2`);
