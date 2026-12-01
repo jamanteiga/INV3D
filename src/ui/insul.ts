@@ -6,6 +6,7 @@ import { compose } from '../core/subasm';
 import { MATERIALS, type PartDoc, type V3 } from '../core/doc';
 import { makeHvacPart, autoT, type HvacSpec } from '../core/hvac';
 import { partFor } from './hvacops';
+import { isPreInsulated } from '../core/spiro';
 
 const S = () => useStore.getState();
 export type InsType = NonNullable<Occurrence['ins']>['type'];
@@ -18,7 +19,8 @@ export const INS_TYPES: Record<InsType, { name: string; mat: string; clad?: stri
 };
 const NOINS = new Set(['gasket', 'support', 'insulation', 'penetration', 'flange', 'grille', 'diffuser']);
 const specOf = (pid: string) => (S().docData(pid) as (PartDoc & { hvacSpec?: HvacSpec }) | null)?.hvacSpec;
-export const insulable = (o: Occurrence) => { if (o.tag) return false; const sp = specOf(o.part); if (sp) return !NOINS.has(sp.kind); return (S().docData(o.part) as PartDoc | null)?.format === 'inv3d.part'; };
+export const preInsulated = (o: Occurrence) => isPreInsulated(S().docData(o.part) as PartDoc | null);
+export const insulable = (o: Occurrence) => { if (o.tag || preInsulated(o)) return false; const sp = specOf(o.part); if (sp) return !NOINS.has(sp.kind); return (S().docData(o.part) as PartDoc | null)?.format === 'inv3d.part'; };
 
 /** Pieza de aislamiento para la pieza `pid` (null si aún no se puede: sin malla) y su desfase local */
 function insPart(pid: string, ins: NonNullable<Occurrence['ins']>): { pid: string; off: V3; area: number; out: number } | null {
@@ -51,7 +53,7 @@ function insPart(pid: string, ins: NonNullable<Occurrence['ins']>): { pid: strin
 /** Sincroniza las piezas de aislamiento con sus piezas (añade, rehace, recoloca y borra) sobre el ensamblaje `a` */
 export function syncInsulation(a: AsmDoc): boolean {
   let changed = false;
-  const hosts = new Map(a.occurrences.filter((o) => o.ins && !o.suppressed && !o.tag).map((o) => [o.id, o]));
+  const hosts = new Map(a.occurrences.filter((o) => o.ins && !o.suppressed && !o.tag && !preInsulated(o)).map((o) => [o.id, o]));
   // fuera las de piezas que ya no existen o ya no se aíslan
   const before = a.occurrences.length;
   a.occurrences = a.occurrences.filter((o) => !(o.tag === 'insulation' && o.host && !hosts.has(o.host)));
@@ -72,7 +74,7 @@ asmPostHooks.push((a) => { syncInsulation(a); });
 let lastRes: unknown = null;
 useStore.subscribe((st) => {
   if (st.kind !== 'assembly' || st.asmResult === lastRes) return; lastRes = st.asmResult;
-  if (!st.asm.occurrences.some((o) => o.ins && !st.asm.occurrences.some((x) => x.host === o.id && x.tag === 'insulation'))) return;
+  if (!st.asm.occurrences.some((o) => o.ins && !preInsulated(o) && !st.asm.occurrences.some((x) => x.host === o.id && x.tag === 'insulation'))) return;
   setTimeout(() => { const a = structuredClone(S().asm); if (syncInsulation(a)) useStore.setState({ asm: a }); }, 0);
 });
 
@@ -83,7 +85,7 @@ export function insulate(e: number, type: InsType, scope?: string[], kinds: { du
     // aislamiento antiguo (sin pieza asociada) en el ámbito: fuera
     a.occurrences = a.occurrences.filter((o) => !(o.tag === 'insulation' && !o.host && !scope));
     for (const o of a.occurrences) {
-      if (scope && !scope.includes(o.id)) continue; if (!insulable(o)) continue;
+      if (scope && !scope.includes(o.id)) continue; if (!insulable(o)) { if (o.ins && preInsulated(o)) delete o.ins; continue; }
       const k = specOf(o.part)?.kind ?? 'other'; const ok = k === 'duct' ? kinds.duct : k === 'elbow' ? kinds.elbow : kinds.other; if (!ok) continue;
       if (e > 0) o.ins = { e, type }; else delete o.ins; n++;
     }
@@ -95,7 +97,7 @@ export function insulate(e: number, type: InsType, scope?: string[], kinds: { du
 export function insTakeoff() {
   const s = S(); const rows = new Map<string, { type: InsType; e: number; m2: number; m3: number; kg: number; clad: number; n: number }>();
   for (const o of s.asm.occurrences) {
-    if (!o.ins || o.suppressed || o.tag) continue; const r = insPart(o.part, o.ins); if (!r) continue;
+    if (!o.ins || o.suppressed || o.tag || preInsulated(o)) continue; const r = insPart(o.part, o.ins); if (!r) continue;
     const k = `${o.ins.type}|${o.ins.e}`; const T = INS_TYPES[o.ins.type];
     const row = rows.get(k) ?? rows.set(k, { type: o.ins.type, e: o.ins.e, m2: 0, m3: 0, kg: 0, clad: 0, n: 0 }).get(k)!;
     const v = r.area * o.ins.e / 1000; row.n++; row.m2 += r.area; row.m3 += v; row.kg += v * (MATERIALS.find((m) => m.name === T.mat)?.density ?? 40);

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../core/store';
 import { saveText } from '../core/files';
 import { Modal } from './Panels';
-import { insulate, insTakeoff, INS_TYPES, type InsType } from './insul';
+import { insulate, insTakeoff, preInsulated, INS_TYPES, type InsType } from './insul';
 import { riteMin } from './asmcalc';
 
 const f = (x: number, d = 2) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -14,7 +14,8 @@ export default function InsulateDialog({ onClose, scope }: { onClose: () => void
   const [k, setK] = useState({ duct: true, elbow: true, other: true });
   const rows = useMemo(() => insTakeoff(), [s.asm, s.asmResult]);
   const view = s.settings.insView ?? 'transp';
-  const n = scope ? scope.length : s.asm.occurrences.filter((o) => !o.tag && !o.suppressed).length;
+  const cand = s.asm.occurrences.filter((o) => !o.tag && !o.suppressed && (!scope || scope.includes(o.id)));
+  const nPre = cand.filter(preInsulated).length, n = cand.length - nPre;
   const base = s.fileName.replace(/\.[^.]+$/, '');
   return (
     <Modal title={`Aislamiento${scope ? ` · ${scope.length} pieza(s)` : ' · todo el ensamblaje'}`} onClose={onClose} wide>
@@ -29,6 +30,7 @@ export default function InsulateDialog({ onClose, scope }: { onClose: () => void
         <label className="check"><input type="checkbox" checked={k.elbow} onChange={(ev) => setK({ ...k, elbow: ev.target.checked })} />Codos</label>
         <label className="check"><input type="checkbox" checked={k.other} onChange={(ev) => setK({ ...k, other: ev.target.checked })} />Transiciones, tes y accesorios</label>
       </div>
+      {nPre > 0 && <p className="phelp">ℹ {nPre} pieza(s) <b>preaislada(s)</b> (espirotubo aislado de doble pared) se omiten: ya llevan su aislamiento.</p>}
       {type === 'inner' && <p className="phelp">Interior: reduce la sección libre en 2 × {e} mm; el cálculo (Calcular) usa la sección libre.</p>}
       <div className="ai-row" style={{ gap: 8 }}>
         <button className="btn primary" disabled={!(e > 0)} onClick={() => insulate(e, type, scope, k)}>Aislar {scope ? 'la selección' : 'todo'} ({n})</button>

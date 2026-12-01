@@ -579,8 +579,14 @@ function makeRoofcap(s: SpiroSpec, t: number): PartDoc {
 export function spiroThickness(s: SpiroSpec) { return s.t && s.t > 0 ? s.t : s.kind === 'tube' ? tubeT(s.D) : isNwt(s.kind) ? (NWT_EA[s.D]?.e ?? fitT(s.D)) : fitT(s.D); }
 export const isNwt = (k: SpiroKind) => k === 'reducerNwt' || k === 'reducerNwtEcc' || k === 'nippleNwt' || k === 'elbowNwt' || k === 'branchNwt' || k === 'branchNwtCone' || k === 'tee90Nwt' || k === 'tee90NwtIns';
 
+/** Piezas preaisladas de fábrica (doble pared con lana): no admiten aislamiento adicional */
+export const PREINS_KINDS = new Set<SpiroKind>(['tubeIns', 'tubeAcu', 'capIns', 'tee90NwtIns', 'elbowIns', 'reducerIns', 'couplingInsM', 'couplingInsF', 'capInsM']);
+/** ¿Pieza preaislada? (marca de la pieza o, en piezas antiguas, su descripción/diseñador) */
+export const isPreInsulated = (d: PartDoc | null | undefined) => !!d && (!!(d as { preInsulated?: boolean }).preInsulated
+  || /Espirotubo aislado/.test(d.iProperties?.designer ?? '') || /^(Tubo espiral aislado|Te 90° NWT aislada|Tapa extremo aislad)/i.test(d.iProperties?.description ?? ''));
 export function makeSpiroPart(s: SpiroSpec): PartDoc {
   const d = makeSpiroPart0(s);
+  if (PREINS_KINDS.has(s.kind)) (d as { preInsulated?: boolean }).preInsulated = true;
   if (!d.epoints?.length) d.epoints = spiroEnds(s, spiroThickness(s));
   return d;
 }

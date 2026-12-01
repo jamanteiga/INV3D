@@ -2685,6 +2685,15 @@ function HvacDialog({ hk, shape0, init, edit, onClose }: { hk: string; shape0?: 
 /** Equivalencias entre el centro de contenido HVAC y el catálogo de espirotubo */
 const HVAC_TO_SPIRO: Partial<Record<HvacKind, SpiroKind>> = { duct: 'tube', elbow: 'elbow', transition: 'reducer', branch: 'tee', coupling: 'nipple', cap: 'capM', damper: 'damper', support: 'clamp' };
 const SPIRO_TO_HVAC: Partial<Record<SpiroKind, HvacKind>> = { tube: 'duct', elbow: 'elbow', tee: 'branch', tee45: 'branch', cross: 'branch', saddle: 'branch', reducer: 'transition', reducerEcc: 'transition', reducerNwt: 'transition', reducerNwtEcc: 'transition', nippleNwt: 'coupling', elbowNwt: 'elbow', branchNwt: 'branch', branchNwtCone: 'branch', tee90Nwt: 'branch', tee90NwtIns: 'branch', elbowIns: 'elbow', reducerIns: 'transition', couplingInsM: 'coupling', couplingInsF: 'coupling', capInsM: 'cap', capIns: 'cap', tubeTight: 'duct', elbowBW90: 'elbow', elbowBW45: 'elbow', nipple: 'coupling', capM: 'cap', capF: 'cap', damper: 'damper', clamp: 'support' };
+/** Campo numérico que deja escribir libremente y limita al salir (Intro o perder el foco) */
+function LenField({ value, min, max, step = 50, onChange }: { value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
+  const [t, setT] = useState(String(value));
+  useEffect(() => { setT(String(value)); }, [value]);
+  const commit = () => { const v = Math.min(max, Math.max(min, Math.round(Number(t.replace(',', '.')) || value))); setT(String(v)); if (v !== value) onChange(v); };
+  return <input type="number" min={min} max={max} step={step} value={t}
+    onChange={(e) => { setT(e.target.value); const v = Number(e.target.value); if (v >= min && v <= max) onChange(v); }}
+    onBlur={commit} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') commit(); }} />;
+}
 function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: () => void }) {
   const s = useStore();
   const [kind, setKind] = useState<SpiroKind>((sk in SPIRO_KINDS ? sk : 'tube') as SpiroKind);
@@ -2735,7 +2744,7 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
           {SPIRO_TO_HVAC[kind] && <Row label="Sección"><Seg value="spiro" onChange={(v) => { if (v !== 'spiro') s.open({ kind: 'hvac', hk: SPIRO_TO_HVAC[kind]!, shape: v as DuctShape }); }} options={[['rect', 'Rectangular'], ['round', 'Circular'], ['oval', 'Oval plano'], ['spiro', 'Espirotubo']]} /></Row>}
           <Row label={need2 ? (kind === 'saddle' ? 'Ø tubo' : nwt ? 'Ø DN1' : 'Ø principal') : nwt ? 'Ø DN1' : 'Diámetro'}><select value={Dv} onChange={(e) => setD(Number(e.target.value))}>{dList.map((d) => <option key={d} value={d}>Ø {d}{insK ? ` / ØD ${INS_SPIRO.find((r) => r.d === d)!.D}` : ''}</option>)}</select></Row>
           {insK && irow && <Row label="Tabla"><span className="ro">Ød {irow.d} · ØD {irow.D} · {kind === 'capIns' ? 'tapa hembra, collar 30 mm' : `M ${String(kind === 'tubeAcu' ? irow.Ma : irow.M).replace('.', ',')} kg (3 m) · COPIC ${kind === 'tubeAcu' ? irow.copicA : irow.copic}`}</span></Row>}
-          {(kind === 'tubeIns' || kind === 'tubeAcu') && <Row label="Longitud"><input type="number" min={200} max={INS_SPIRO_LMAX} step={50} value={Math.min(L, INS_SPIRO_LMAX)} onChange={(e) => setL(Math.min(INS_SPIRO_LMAX, Math.max(200, Number(e.target.value) || INS_SPIRO_LMAX)))} /><span className="ro" style={{ marginLeft: 6 }}>mm (L = {INS_SPIRO_LMAX} máx.)</span></Row>}
+          {(kind === 'tubeIns' || kind === 'tubeAcu') && <Row label="Longitud"><LenField min={200} max={INS_SPIRO_LMAX} value={Math.min(L, INS_SPIRO_LMAX)} onChange={setL} /><span className="ro" style={{ marginLeft: 6 }}>mm (L = {INS_SPIRO_LMAX} máx.)</span></Row>}
           {need2 && <Row label={kind.startsWith('reducer') ? (nwt ? 'Ø DN2' : 'Ø menor') : kind === 'saddle' ? 'Ø toma' : 'Ø derivación'}><select value={d2} onChange={(e) => setD2(Number(e.target.value))}>{list2.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>}
           {t90 && (<>
             <Row label="Ød3 (derivación)"><select value={t90d3} onChange={(e) => setD3(Number(e.target.value))}>{t90rows.map((r) => <option key={r[1]} value={r[1]}>Ø {r[1]}{kind === 'tee90NwtIns' ? ` / ØD3 ${r[3]}` : ''}</option>)}</select></Row>
@@ -2758,7 +2767,7 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
               }}>Usar derivación igual Ø{Dv} + reducción NWT Ø{Dv} → Ø{bD3}</button></div></div>}
           </>)}
           {kind === 'tubeTight' && (() => { const r = TIGHT_TUBE.find((x) => x[0] === Dv); return (<>
-            <Row label="Longitud"><input type="number" min={100} max={6000} step={50} value={L} onChange={(e) => setL(Math.max(100, Number(e.target.value) || 3000))} /><span className="ro" style={{ marginLeft: 6 }}>mm</span></Row>
+            <Row label="Longitud"><LenField min={100} max={6000} value={L} onChange={setL} /><span className="ro" style={{ marginLeft: 6 }}>mm</span></Row>
             {r && <Row label="TABLE 4U-2"><span className="ro">ØD <b>{r[1]}</b> × e <b>{String(r[3]).replace('.', ',')}</b> mm · M {String(r[2]).replace('.', ',')} kg/m · COPIC {r[4]} · tubo de acero (no espirotubo), extremos para soldadura a tope</span></Row>}
           </>); })()}
           {(kind === 'elbowBW90' || kind === 'elbowBW45') && (() => { const r = BW_ELBOW[kind === 'elbowBW45' ? 45 : 90].find((x) => x[0] === Dv); return r && <Row label="TABLE 4V-2"><span className="ro">ØD <b>{r[1]}</b> × e <b>{String(r[3]).replace('.', ',')}</b> mm · a (radio) <b>{r[4]} mm</b> · M {String(r[2]).replace('.', ',')} kg · COPIC {r[5]}</span></Row>; })()}

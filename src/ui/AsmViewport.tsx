@@ -1,4 +1,5 @@
 import HeadsUp from './HeadsUp';
+import { isPreInsulated } from '../core/spiro';
 import { updateCog } from './cog';
 import ClipBar from './ClipBar';
 import MeasurePanel from './MeasurePanel';
@@ -1291,7 +1292,7 @@ function AsmCtxMenu({ ctx, close }: { ctx: { x: number; y: number; ref: FaceRef;
           </>}
         </div>)}</>); })()}
       {occ && (() => { const tgt = s.selGroup?.includes(occ.id) ? s.selGroup : [occ.id]; return (<>
-        {(!occ.tag) && <button title="Aislamiento asociado a esta pieza (o a las piezas resaltadas)" onClick={() => { close(); s.open({ kind: 'insulate', scope: tgt } as never); }}>Aislamiento{occ.ins ? ` (${occ.ins.e} mm)` : ''}…</button>}
+        {(!occ.tag && !isPreInsulated(s.docData(occ.part) as PartDoc | null)) && <button title="Aislamiento asociado a esta pieza (o a las piezas resaltadas)" onClick={() => { close(); s.open({ kind: 'insulate', scope: tgt } as never); }}>Aislamiento{occ.ins ? ` (${occ.ins.e} mm)` : ''}…</button>}
         <button className={stOpen ? 'on' : ''} title="Estado de fabricación y montaje (colores por estado)" onClick={() => setStOpen(!stOpen)}>Estado: {STATUS_NAMES[occ.status ?? 'design']}{tgt.length > 1 ? ` · ${tgt.length} piezas` : ''} {stOpen ? '▾' : '▸'}</button>
         {stOpen && (<div className="ctx-indent">{(Object.keys(STATUS_NAMES) as (keyof typeof STATUS_NAMES)[]).map((k) => <button key={k} onClick={() => { close(); setStatus(tgt, k); }}><span style={{ display: 'inline-block', width: 10, height: 10, background: STATUS_COLORS[k], borderRadius: 2, marginRight: 6 }} />{STATUS_NAMES[k]}</button>)}</div>)}</>); })()}
       {occ && (<><hr />

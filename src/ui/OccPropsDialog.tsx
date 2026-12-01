@@ -5,7 +5,7 @@ import { makeEval, fmt } from '../core/expr';
 import { partDims, setPartDim, type PartDim } from '../core/partdims';
 import { asmActions } from './actions';
 import { Modal } from './Panels';
-import { INS_TYPES, insulate, insulable, type InsType } from './insul';
+import { INS_TYPES, insulate, insulable, preInsulated, type InsType } from './insul';
 import { riteMin } from './asmcalc';
 
 /** Aislamiento de este componente (asociado: se rehace solo con la pieza) */
@@ -13,6 +13,7 @@ function InsBox({ occ }: { occ: string }) {
   const s = useStore(); const o = s.asm.occurrences.find((x) => x.id === occ);
   const [type, setType] = useState<InsType>(o?.ins?.type ?? 'mw'), [e, setE] = useState(o?.ins?.e ?? riteMin('int', 'cold'));
   if (!o) return null;
+  if (preInsulated(o)) return <p className="phelp" style={{ marginTop: 10 }}>Aislamiento: pieza <b>preaislada</b> (espirotubo aislado de doble pared con lana); no necesita aislamiento adicional.</p>;
   if (!insulable(o)) return <p className="phelp" style={{ marginTop: 10 }}>Aislamiento: este componente no admite aislamiento asociado.</p>;
   return (
     <div style={{ marginTop: 12 }}>
