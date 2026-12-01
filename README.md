@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.64.0
+## Versión 0.64.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.64.1**
+- **Manguito NWT para espirotubo (DET. 4C-1)** (HVAC › Espirotubo › Uniones y cierres): macho **a** · cordón central de 10 mm · macho **a** (longitud total 2a + 10), con **Ø DN1, e y a** según TABLE 4C-1 → **TABLE 4G-2** (Ø80–125: e 0,5 / a 30 → 70 mm; Ø160–300: e 0,8 / a 40 → 90 mm) y junta EPDM opcional en los dos extremos. Designación TABLE 4G-1 ID 4 *COUPLING FOR VENTILATION DUCT, GALVANISED STEEL* (COPIC CATALOGUE). ePoints en las dos caras del cordón: une dos tubos espirales.
 
 **Novedades 0.64**
 - **Reducciones NWT para espirotubo** (HVAC › Espirotubo › Reducciones): **Reducción concéntrica NWT (DET. 4B-1)** y **Reducción excéntrica NWT (DET. 4B-2)**, con generatriz plana en la excéntrica. Geometría: macho Ø DN1 de longitud **a** · cordón de 10 mm · cono **L = (Ø DN1 − Ø DN2) × 2** (TABLE 4B-1) · cordón de 10 mm · macho Ø DN2 de longitud **a**; espesor **e** y **a** por diámetro según **TABLE 4G-2** (Ø80–125: e 0,5 / a 30; Ø160–300: e 0,8 / a 40); junta EPDM opcional. Designación según **TABLE 4G-1** (ID 2 *REDUCER FOR VENT. DUCT, GALVANISED STEEL* e ID 3 *ECCENTRIC REDUCER…*, COPIC CATALOGUE en eProperties › Nº de existencias). Parámetros DN1, DN2, L, a1, a2 y e en la pieza; ePoints en los cordones (encajan con el tubo espiral).
