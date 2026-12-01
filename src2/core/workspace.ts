@@ -1,5 +1,5 @@
 // Project workspace persisted in IndexedDB (falls back to memory when storage is unavailable).
-// A project is the equivalent of an Inventor .ipj workspace: a set of files referenced by name.
+// A project is a workspace: a set of files referenced by name.
 
 export interface ProjectInfo { id: string; name: string; created: string; ipj?: string; libraryPaths?: string[] }
 export interface StoredFile { project: string; name: string; data: string; modified: string; size: number; thumb?: string }

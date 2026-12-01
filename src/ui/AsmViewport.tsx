@@ -569,7 +569,7 @@ export default function AsmViewport() {
       rot = { top, c: bb.getCenter(new THREE.Vector3()), grps: meshes.map((m) => ({ g: m.parent!, m: m.parent!.matrix.clone() })), R0: tempRot.get(top)?.clone() ?? new THREE.Matrix4(), x: ev.clientX, y: ev.clientY, R: new THREE.Matrix4(), moved: false };
       cvs.style.cursor = 'grabbing';
     }, { capture: true });
-    // Giro libre con G (como Inventor): círculo de giro alrededor del componente. Arrastrar dentro del círculo gira
+    // Giro libre con G: círculo de giro alrededor del componente. Arrastrar dentro del círculo gira
     // libremente; arrastrar fuera gira alrededor del eje de la vista. Se puede arrastrar varias veces; Esc o clic
     // derecho termina. Mientras no se arrastra se puede orbitar la vista con el botón central.
     let free: { top: string; c: THREE.Vector3; r: number; ring: HTMLDivElement; raf: number } | null = null;
@@ -961,7 +961,7 @@ export default function AsmViewport() {
         }
         return;
       }
-      // ePoints visibles: clic en uno y clic en otro de otro componente → se conectan (como Inventor)
+      // ePoints visibles: clic en uno y clic en otro de otro componente → se conectan
       if (!s.tool && !s.dialog) {
         const r = refAt(ev);
         const ep = r?.object.userData.ep as { occ: string; id: string; name: string } | undefined;

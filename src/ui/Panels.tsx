@@ -41,7 +41,7 @@ import { CONSTRAINT_NAMES, CONSTRAINT_GLYPH, transformEntities, offsetEntity, re
 import { weldFromFaces, q, solveAssembly, ORIGIN_REFS, workPlaneRef, auxName, ASM_REF, type AsmDoc, type Joint, type FaceRef } from '../core/asm';
 import { SCALES, scaleLabel, VIEW_NAMES, type ViewDir } from '../core/drawing';
 import { Icon, IconThemePicker } from './icons';
-import { openFile, newIpj, saveText, pickFile, loadPartForPlace } from '../core/files';
+import { openFile, saveText, pickFile, loadPartForPlace } from '../core/files';
 import { cad, type FlatResult } from '../core/cadClient';
 import { flattenPath, bboxOf, type P2 } from '../core/svgpath';
 import { bendTextPos } from '../core/sheet';
@@ -2144,9 +2144,9 @@ function OptionsDialog({ onClose }: { onClose: () => void }) {
       </>)}
       {tab === 'folder' && (<>
         <label className="check"><input type="checkbox" checked={st.restoreSession} onChange={(e) => setS({ restoreSession: e.target.checked })} />Reabrir los documentos de la última sesión al entrar</label>
-        <label className="row-l">Inserción de piezas en ensamblajes <select value={st.insertMode ?? 'foran'} onChange={(e) => setS({ insertMode: e.target.value as 'foran' | 'inventor' })}>
+        <label className="row-l">Inserción de piezas en ensamblajes <select value={st.insertMode ?? 'foran'} onChange={(e) => setS({ insertMode: e.target.value as 'foran' | 'param' })}>
           <option value="foran">Espacial: unida por ePoints a la boca libre de la pieza seleccionada o de la última</option>
-          <option value="inventor">Paramétrica: sigue al cursor y se restringe después</option></select></label>
+          <option value="param">Paramétrica: sigue al cursor y se restringe después</option></select></label>
         <div className="plabel">Tramos rectos de conducto</div>
         <label className="row-l">Longitud máxima (mm) <input type="number" min={200} step={50} value={st.segMaxL ?? 1500} onChange={(e) => setS({ segMaxL: Number(e.target.value) || 1500 })} style={{ width: 90 }} />
           Peso máximo (kg) <input type="number" min={5} step={5} value={st.segMaxKg ?? 80} onChange={(e) => setS({ segMaxKg: Number(e.target.value) || 80 })} style={{ width: 70 }} /></label>

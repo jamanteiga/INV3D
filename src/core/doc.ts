@@ -684,7 +684,7 @@ export function eopTrim(doc: PartDoc): PartDoc {
   const n = eopIndex(doc);
   return n >= doc.features.length ? doc : { ...doc, features: doc.features.slice(0, n) };
 }
-/** Tras un cambio: las operaciones nuevas se insertan encima de Fin de pieza (como en Inventor) */
+/** Tras un cambio: las operaciones nuevas se insertan encima de Fin de pieza */
 export function eopNormalize(prev: PartDoc, next: PartDoc) {
   if (next.eop === undefined) return;
   if (next.eop !== '' && !next.features.some((f) => f.id === next.eop)) { delete next.eop; return; }

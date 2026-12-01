@@ -1,4 +1,4 @@
-// Proyectos (.fdp): lista de proyectos y editor de opciones como el de Inventor 2027
+// Proyectos (.fdp): lista de proyectos y editor de opciones
 import { useState } from 'react';
 import { useStore } from '../core/store';
 import { Modal, Row } from './Panels';
@@ -178,7 +178,7 @@ function NewProject({ onClose, onDone, onBack }: { onClose: () => void; onDone: 
       <div className="plabel">Subcarpetas del espacio de trabajo</div>
       <SubdirEditor subs={subs} onChange={setSubs} />
       <label className="check"><input type="checkbox" checked={lib} onChange={(e) => setLib(e.target.checked)} />Crear biblioteca (solo lectura) «Bibliotecas», plantillas, datos de diseño y centro de contenido</label>
-      <p className="phelp">Después, en Proyectos se editan las rutas de grupo de trabajo, bibliotecas, subcarpetas de uso frecuente, carpetas y opciones, como en Inventor.</p>
+      <p className="phelp">Después, en Proyectos se editan las rutas de grupo de trabajo, bibliotecas, subcarpetas de uso frecuente, carpetas y opciones.</p>
       <div className="modal-btns">
         {onBack && <button className="btn" onClick={onBack}>Volver</button>}
         <span className="grow" />

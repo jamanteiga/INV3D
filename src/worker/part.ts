@@ -672,7 +672,7 @@ function bodyTool(f: Feature, ctx: Ctx, shape: Shape3D | null): { solid: Shape3D
       if (!centers.length) throw new Error('El boceto no tiene puntos para los agujeros');
       let through = 1000;
       if (shape) { const b = shape.boundingBox.bounds; through = v3.len(v3.sub(b[1] as V3, b[0] as V3)) * 2 + 10; }
-      // dirección: hacia el lado con material (como Inventor/SolidWorks); «flip» la invierte
+      // dirección: hacia el lado con material; «flip» la invierte
       let n = fr.normal;
       if (shape && f.dirMode !== 'normal') {
         const vol = (dir: V3) => { try { return measureShapeVolumeProperties(shape!.clone().intersect(holeTool(f, toWorld(fr, centers[0][0], centers[0][1]), dir, ev, through, fr.xDir))).volume; } catch { return 0; } };

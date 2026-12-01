@@ -1,4 +1,4 @@
-// Material library (Inventor Material Library naming). Units: density kg/m³, E/Sy/Su MPa.
+// Material library. Units: density kg/m³, E/Sy/Su MPa.
 export interface Material { name: string; density: number; E: number; nu: number; Sy: number; Su: number; color: string; category: string }
 
 export const MATERIALS: Material[] = [

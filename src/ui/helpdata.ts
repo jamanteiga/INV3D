@@ -5,7 +5,7 @@ import { MORE } from './helpmore';
 
 const BASE: HelpTopic[] = [
   { id: 'start', group: 'Empezar', title: 'Primeros pasos', body: `
-INV3D es un CAD paramétrico 3D libre que funciona en el navegador, al estilo de Autodesk Inventor, con entornos propios de **HVAC**, **Mecánica (tubería)**, **Chapa**, **Estructura** y **Dibujo**.
+INV3D es un CAD paramétrico 3D libre que funciona en el navegador, con entornos propios de **HVAC**, **Mecánica (tubería)**, **Chapa**, **Estructura** y **Dibujo**.
 ![Pantalla de INV3D con una pieza (transición rectangular-circular) abierta](start.webp)
 ## Tipos de documento
 - **Pieza (.i3p)**: bocetos y operaciones 3D (también chapa).

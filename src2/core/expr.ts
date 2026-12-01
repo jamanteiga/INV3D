@@ -1,4 +1,4 @@
-// Evaluador de expresiones con unidades, al estilo del cuadro de Parámetros (fx) de Inventor.
+// Evaluador de expresiones con unidades, como el cuadro de Parámetros (fx).
 // Longitudes se normalizan a mm y ángulos a grados.
 
 const UNITS: Record<string, number> = {
@@ -166,7 +166,7 @@ export function makeSafeEval(params: Param[]) {
   };
 }
 
-/** Format a value with Inventor-style units (mm / deg / ul). */
+/** Format a value with CAD-style units (mm / deg / ul). */
 export function fmtU(v: number, unit: 'mm' | 'deg' | 'ul' = 'mm', d = 3): string {
   if (!isFinite(v)) return '—';
   return `${fmt(v, d)} ${unit}`;

@@ -315,7 +315,7 @@ export async function openFile(file?: File | null, handle?: any) {
         if (s.docs.some((d) => d.id === id)) continue;
         if (e.kind === 'part' && useStore.getState().folder.state === 'granted') {
           try {
-            // búsqueda como Inventor: ruta guardada, espacio de trabajo, grupos de trabajo, bibliotecas y centro de contenido
+            // búsqueda: ruta guardada, espacio de trabajo, grupos de trabajo, bibliotecas y centro de contenido
             const hit = await (await import('./fdp')).resolveFile(e.fileName, (e as any).path);
             const f = hit?.file ?? await readFromFolder((e as any).path ?? e.fileName);
             const pd = validateDoc(JSON.parse(await f.text())); s.addDocument('part', { ...pd } as never, e.fileName, false, id);
@@ -471,22 +471,6 @@ export async function openIpj(file: File) {
   useStore.getState().open({ kind: 'project' });
 }
 
-export function newIpj(name: string) {
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<InventorProject schemarevid="4" xmlns="http://schemas.autodesk.com/inventor/projects/2006">
-  <ProjectType>Single User</ProjectType>
-  <Workspace>
-    <Path>.\\</Path>
-  </Workspace>
-  <IncludeLibraryPaths />
-  <ContentCenterPath>.\\Content Center Files\\</ContentCenterPath>
-  <OldVersionsToKeep>1</OldVersionsToKeep>
-  <UsingStyleLibrary>Read Only</UsingStyleLibrary>
-  <!-- Creado con INV3D -->
-</InventorProject>
-`;
-  return saveAs(xml, `${name}.ipj`, 'Proyecto .ipj', '.ipj', 'application/xml');
-}
 
 // ---------- Metadatos de ficheros OLE (.ipt/.iam/.idw/.ipn) ----------
 const SUMMARY: Record<number, string> = { 2: 'Título', 3: 'Asunto', 4: 'Autor', 5: 'Palabras clave', 6: 'Comentarios', 8: 'Último autor', 9: 'Revisión', 12: 'Creado', 13: 'Guardado', 18: 'Aplicación' };

@@ -6,7 +6,7 @@ import type { SheetSize } from './drawing';
 export type IconTheme = 'e1' | 'e2' | 'e3' | 'e4';
 export const ICON_THEMES: [IconTheme, string][] = [['e1', 'Estilo 1'], ['e2', 'Estilo 2'], ['e3', 'Estilo 3'], ['e4', 'Estilo 4']];
 /** Estilo de iconos vigente (convierte los nombres antiguos) */
-export function iconThemeOf(v: string | undefined): IconTheme { return v === 'e2' || v === 'inventor' ? 'e2' : v === 'e3' || v === 'solidworks' ? 'e3' : v === 'e4' || v === 'catia' ? 'e4' : 'e1'; }
+export function iconThemeOf(v: string | undefined): IconTheme { return v === 'e2' ? 'e2' : v === 'e3' ? 'e3' : v === 'e4' ? 'e4' : 'e1'; }
 export type DrawStd = 'ISO' | 'DIN' | 'ANSI';
 export interface AppSettings {
   userName: string; company: string;
@@ -28,8 +28,8 @@ export interface AppSettings {
   osnap?: { on: boolean; modes: string[] };
   /** Velocidad del zoom con la rueda (1 = la de serie de three.js; por defecto 2) */
   zoomSpeed?: number;
-  /** Inserción de piezas en ensamblajes: «foran» (unida a la boca libre de la anterior) o «inventor» (sigue al cursor) */
-  insertMode?: 'foran' | 'inventor';
+  /** Inserción de piezas en ensamblajes: «foran» (unida a la boca libre de la anterior) o «param» (sigue al cursor) */
+  insertMode?: 'foran' | 'param';
   /** Tramos rectos de conducto: longitud (mm) y peso (kg) máximos; unión al dividir/cortar; espesor de junta; dividir al insertar */
   /** Holguras al insertar */
   clearCheck?: boolean; clearMin?: number;

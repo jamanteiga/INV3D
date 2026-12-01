@@ -1,4 +1,4 @@
-// Proyectos .fdp de INV3D, con las opciones de un proyecto de Inventor 2027:
+// Proyectos .fdp de INV3D, con sus opciones:
 // tipo, fichero incluido, espacio de trabajo, rutas de búsqueda de grupo de trabajo, bibliotecas (solo lectura),
 // subcarpetas de uso frecuente, opciones de carpeta (estilos, plantillas, centro de contenido) y opciones
 // (versiones antiguas al guardar, nombres de fichero únicos, nombre, acceso directo, propietario, ID de versión).
@@ -40,7 +40,7 @@ export function newFdp(name: string, workspace: string, subdirs: FdpSub[] = DEFA
     subdirs: subdirs.map((x) => ({ ...x })), created: new Date().toISOString(), author: useStore.getState().settings?.userName || undefined,
   };
 }
-/** Lee un .fdp (también los de la versión 1, sin las opciones de Inventor) */
+/** Lee un .fdp (también los de la versión 1, sin opciones) */
 export function parseFdp(txt: string): FdpProject {
   const p = JSON.parse(txt) as Partial<FdpProject> & { format?: string };
   if (p?.format !== 'inv3d.project') throw new Error('No es un proyecto .fdp de INV3D');
@@ -62,7 +62,7 @@ export function subdirFor(kind: string): string {
   const sub = p.subdirs.find((x) => x.role === role)?.path;
   return sub ? wsJoin(p, sub) : norm(p.wsPath);
 }
-/** Orden de búsqueda de ficheros (como Inventor): espacio de trabajo y sus subcarpetas, grupos de trabajo, bibliotecas, centro de contenido */
+/** Orden de búsqueda de ficheros: espacio de trabajo y sus subcarpetas, grupos de trabajo, bibliotecas, centro de contenido */
 export function searchPaths(): string[] {
   const p = active(); if (!p) return [''];
   const out = [norm(p.wsPath), ...p.subdirs.map((x) => wsJoin(p, x.path)), ...p.workgroups.map((x) => norm(x.path)), ...p.libraries.map((x) => norm(x.path)), norm(p.folders.content)];

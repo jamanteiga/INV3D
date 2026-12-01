@@ -63,7 +63,7 @@ function epFromEdges(mode: string, edges: number[][], body: THREE.Vector3): { po
   return { point: r4(c), dir: vArr(out(c, n.normalize()), 6), axis: false };
 }
 
-/** Textura de rosca cosmética (como Inventor): hélice oscura con cresta clara, una vuelta por paso */
+/** Textura de rosca cosmética: hélice oscura con cresta clara, una vuelta por paso */
 const threadTex: Record<string, THREE.CanvasTexture> = {};
 function threadTexture(left = false): THREE.CanvasTexture {
   const key = left ? 'L' : 'R';
@@ -449,7 +449,7 @@ export default function PartViewport() {
       }
       V.applyVisual(s.mode === 'sketch' ? '' : s.clip, s.wire && s.mode !== 'sketch', [grp]);
       studio(V.renderer, V.scene, partGroup, V.bbox.clone(), !!s.studio && s.mode !== 'sketch');
-      // Roscas cosméticas (como Inventor): funda con textura helicoidal sobre la cara roscada
+      // Roscas cosméticas: funda con textura helicoidal sobre la cara roscada
       const sleeve = (center: THREE.Vector3, axis: THREE.Vector3, r: number, tTop: number, len: number, pitch: number, inner: boolean, left = false) => {
         if (!(len > 0) || !(r > 0)) return;
         const tex = threadTexture(left).clone(); tex.needsUpdate = true;
@@ -2274,7 +2274,7 @@ function DimTip() {
 // ---------- Menú contextual de cara (modelo) ----------
 type FaceCtx = { x: number; y: number; point: V3; normal: V3; plane: PlaneRef | null; cyl: { o: V3; d: V3; r: number } | null; look: () => void };
 const faceMenuApi: { set?: (c: FaceCtx | null) => void } = {};
-/** Clic derecho sobre una cara: nuevo boceto, operaciones típicas y geometría de trabajo (como Inventor y SolidWorks) */
+/** Clic derecho sobre una cara: nuevo boceto, operaciones típicas y geometría de trabajo */
 function FaceMenu() {
   const [c, setC] = useState<FaceCtx | null>(null);
   useEffect(() => {
@@ -2326,7 +2326,7 @@ function FaceMenu() {
   );
 }
 
-/** Barra del patrón plano (como Inventor): volver al modelo plegado, ver en 2D/DXF */
+/** Barra del patrón plano: volver al modelo plegado, ver en 2D/DXF */
 function FlatBar() {
   const on = useStore((s) => s.flatView && !!s.doc.sheet);
   if (!on) return null;
