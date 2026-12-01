@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.66.0
+## Versión 0.67.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,12 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.67**
+- **Tes 90° NWT para espirotubo** (HVAC › Espirotubo › Derivaciones):
+  - **Te 90° NWT (DET. 4H-1)**: tronco Ød1 con machos **a** y cordones, **L** entre cordones y derivación Ød3 hasta **H** (eje del tronco → cordón) con su macho; TABLE 4G-1 ID 14 *90° T BRANCH NWT, GALVANISED STEEL*.
+  - **Te 90° NWT aislada (DET. 4I-1)**: además, camisa y aislamiento **ØD1** sobre L y **ØD3** en la derivación hasta H.
+  - Medidas de **TABLE 4H-1 / 4I-1** (55 combinaciones Ød1 80–300 × Ød3 80–Ød1: L, H, ØD1, ØD3) y **masa del modelo = m de la tabla** (material equivalente por tamaño; ±5 %). **e** y **a** según TABLE 4G-2. Junta EPDM opcional, ePoints en los cordones.
 
 **Novedades 0.66**
 - **Derivaciones 45° NWT para espirotubo** (HVAC › Espirotubo › Derivaciones):

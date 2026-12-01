@@ -60,7 +60,7 @@ import { HOLE_TYPES, THREAD_STDS, threadsOf, threadByName, clearance, cboreFor, 
 import { osCfg, setOsCfg, OS_MODES, OS_NAMES, OS_GLYPH, type OsMode } from './osnap';
 import { viewModelDims, viewGeom } from './DrawingView';
 import { INS_SPIRO, INS_SPIRO_LMAX } from '../core/spiro';
-import { isNwt, NWT_D, NWT_EA, NWT_MAT, nwtRedL, NWT_ELBOW_ANGLES, nwtElbowInfo, nwtBranchL2, nwtBranchL3, NWT_BRANCH_NOTE, makeSpiroPart, SPIRO_KINDS, SPIRO_GROUPS, SPIRO_D, SPIRO_D2, SPIRO_T, SPIRO_ANGLES, SPIRO_L, tubeT, fitT, spigotL, goresFor, type SpiroKind, type SpiroSpec } from '../core/spiro';
+import { isNwt, NWT_D, NWT_EA, NWT_MAT, nwtRedL, NWT_ELBOW_ANGLES, nwtElbowInfo, nwtBranchL2, nwtBranchL3, NWT_BRANCH_NOTE, NWT_TEE90, nwtTeeRow, makeSpiroPart, SPIRO_KINDS, SPIRO_GROUPS, SPIRO_D, SPIRO_D2, SPIRO_T, SPIRO_ANGLES, SPIRO_L, tubeT, fitT, spigotL, goresFor, type SpiroKind, type SpiroSpec } from '../core/spiro';
 import { makeHvacPart, HVAC_KINDS, HVAC_GROUPS, OVAL_KINDS, spiralPitch, type HvacKind, type HvacSpec, type DuctShape } from '../core/hvac';
 import { EN_RECT, EN_ROUND, SM_RECT, SM_ROUND, INCH, sheetThickness, ductFriction, FITTING_LOSSES } from '../core/hvacdata';
 import { makePipePart, flangeDims, od, wallOf, PIPE_KINDS, ASME_SIZES, type PipeKind, type PipeSpec, type FlangeStd } from '../core/piping';
@@ -2684,7 +2684,7 @@ function HvacDialog({ hk, shape0, init, edit, onClose }: { hk: string; shape0?: 
 /** Espirotubo comercial: tubo y accesorios con extremos macho, diámetros y espesores de catálogo. */
 /** Equivalencias entre el centro de contenido HVAC y el catálogo de espirotubo */
 const HVAC_TO_SPIRO: Partial<Record<HvacKind, SpiroKind>> = { duct: 'tube', elbow: 'elbow', transition: 'reducer', branch: 'tee', coupling: 'nipple', cap: 'capM', damper: 'damper', support: 'clamp' };
-const SPIRO_TO_HVAC: Partial<Record<SpiroKind, HvacKind>> = { tube: 'duct', elbow: 'elbow', tee: 'branch', tee45: 'branch', cross: 'branch', saddle: 'branch', reducer: 'transition', reducerEcc: 'transition', reducerNwt: 'transition', reducerNwtEcc: 'transition', nippleNwt: 'coupling', elbowNwt: 'elbow', branchNwt: 'branch', branchNwtCone: 'branch', nipple: 'coupling', capM: 'cap', capF: 'cap', damper: 'damper', clamp: 'support' };
+const SPIRO_TO_HVAC: Partial<Record<SpiroKind, HvacKind>> = { tube: 'duct', elbow: 'elbow', tee: 'branch', tee45: 'branch', cross: 'branch', saddle: 'branch', reducer: 'transition', reducerEcc: 'transition', reducerNwt: 'transition', reducerNwtEcc: 'transition', nippleNwt: 'coupling', elbowNwt: 'elbow', branchNwt: 'branch', branchNwtCone: 'branch', tee90Nwt: 'branch', tee90NwtIns: 'branch', nipple: 'coupling', capM: 'cap', capF: 'cap', damper: 'damper', clamp: 'support' };
 function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: () => void }) {
   const s = useStore();
   const [kind, setKind] = useState<SpiroKind>((sk in SPIRO_KINDS ? sk : 'tube') as SpiroKind);
@@ -2696,14 +2696,16 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
   const need2 = SPIRO_D2.includes(kind);
   const insK = kind === 'tubeIns' || kind === 'tubeAcu' || kind === 'capIns';
   const nwt = isNwt(kind);
-  const dList = insK ? INS_SPIRO.filter((r) => kind !== 'tubeAcu' || r.Ma != null).map((r) => r.d) : nwt ? (kind === 'nippleNwt' || kind === 'elbowNwt' || kind.startsWith('branchNwt') ? NWT_D : NWT_D.slice(1)) : SPIRO_D;
+  const dList = insK ? INS_SPIRO.filter((r) => kind !== 'tubeAcu' || r.Ma != null).map((r) => r.d) : nwt ? (kind === 'nippleNwt' || kind === 'elbowNwt' || kind.startsWith('branchNwt') || kind.startsWith('tee90Nwt') ? NWT_D : NWT_D.slice(1)) : SPIRO_D;
   const Dv = dList.includes(D) ? D : dList.reduce((a, b) => (Math.abs(b - D) < Math.abs(a - D) ? b : a), dList[0]);
   const list2 = (nwt ? NWT_D : SPIRO_D).filter((d) => (kind === 'saddle' ? d <= D * 0.8 : kind.startsWith('reducer') ? d < D : d <= D));
   const d2 = list2.includes(D2) ? D2 : list2[list2.length - 1] ?? D;
   const brN = kind === 'branchNwt' || kind === 'branchNwtCone', brCone = kind === 'branchNwtCone';
+  const t90 = kind === 'tee90Nwt' || kind === 'tee90NwtIns', t90rows = NWT_TEE90.filter((r) => r[0] === Dv);
+  const t90d3 = t90rows.some((r) => r[1] === D3) ? D3 : t90rows[t90rows.length - 1]?.[1] ?? Dv, t90row = nwtTeeRow(Dv, t90d3);
   const listLe = NWT_D.filter((d) => d <= Dv);
   const bD2 = listLe.includes(D2) ? D2 : listLe[listLe.length - 1], bD3 = listLe.includes(D3) ? D3 : listLe[listLe.length - 1];
-  const spec: SpiroSpec = { kind, D: Dv, D2: brN ? (brCone ? bD2 : undefined) : need2 ? d2 : undefined, D3: brN ? bD3 : undefined, angle, rd, build, gasket, t: tOv || undefined, L: kind === 'tube' ? L : insK ? Math.min(L, INS_SPIRO_LMAX) : Lx || undefined, material: mat };
+  const spec: SpiroSpec = { kind, D: Dv, D2: brN ? (brCone ? bD2 : undefined) : need2 ? d2 : undefined, D3: brN ? bD3 : t90 ? t90d3 : undefined, angle, rd, build, gasket, t: tOv || undefined, L: kind === 'tube' ? L : insK ? Math.min(L, INS_SPIRO_LMAX) : Lx || undefined, material: mat };
   const irow = INS_SPIRO.find((r) => r.d === Dv);
   const tAuto = kind === 'tube' || insK ? tubeT(Dv) : nwt ? NWT_EA[Dv]?.e ?? fitT(Dv) : fitT(Dv);
   let err = '', info = '';
@@ -2731,6 +2733,10 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
           {insK && irow && <Row label="Tabla"><span className="ro">Ød {irow.d} · ØD {irow.D} · {kind === 'capIns' ? 'tapa hembra, collar 30 mm' : `M ${String(kind === 'tubeAcu' ? irow.Ma : irow.M).replace('.', ',')} kg (3 m) · COPIC ${kind === 'tubeAcu' ? irow.copicA : irow.copic}`}</span></Row>}
           {(kind === 'tubeIns' || kind === 'tubeAcu') && <Row label="Longitud"><input type="number" min={200} max={INS_SPIRO_LMAX} step={50} value={Math.min(L, INS_SPIRO_LMAX)} onChange={(e) => setL(Math.min(INS_SPIRO_LMAX, Math.max(200, Number(e.target.value) || INS_SPIRO_LMAX)))} /><span className="ro" style={{ marginLeft: 6 }}>mm (L = {INS_SPIRO_LMAX} máx.)</span></Row>}
           {need2 && <Row label={kind.startsWith('reducer') ? (nwt ? 'Ø DN2' : 'Ø menor') : kind === 'saddle' ? 'Ø toma' : 'Ø derivación'}><select value={d2} onChange={(e) => setD2(Number(e.target.value))}>{list2.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>}
+          {t90 && (<>
+            <Row label="Ød3 (derivación)"><select value={t90d3} onChange={(e) => setD3(Number(e.target.value))}>{t90rows.map((r) => <option key={r[1]} value={r[1]}>Ø {r[1]}{kind === 'tee90NwtIns' ? ` / ØD3 ${r[3]}` : ''}</option>)}</select></Row>
+            {t90row && <Row label={kind === 'tee90NwtIns' ? 'TABLE 4I-1' : 'TABLE 4H-1'}><span className="ro">{kind === 'tee90NwtIns' ? `ØD1 ${t90row[2]} · ØD3 ${t90row[3]} · ` : ''}L <b>{t90row[4]}</b> mm · H <b>{t90row[5]}</b> mm · m <b>{String(t90row[6]).replace('.', ',')} kg</b> · a {NWT_EA[Dv]?.a}/{NWT_EA[t90d3]?.a} · e {String(NWT_EA[Dv]?.e ?? '').replace('.', ',')} mm · {NWT_MAT[kind]!.desc}</span></Row>}
+          </>)}
           {brN && (<>
             {brCone && <Row label="Ø DN2 (salida)"><select value={bD2} onChange={(e) => setD2(Number(e.target.value))}>{listLe.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>}
             <Row label="Ø DN3 (derivación)"><select value={bD3} onChange={(e) => setD3(Number(e.target.value))}>{listLe.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>
