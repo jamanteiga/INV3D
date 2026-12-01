@@ -701,8 +701,8 @@ export const asmActions = {
     const d = s.docs.find((x) => x.id === o.part);
     if (d?.kind !== 'part') { s.activate(o.part); return; }
     const pd = s.docData(o.part) as PartDoc & { hvacSpec?: { kind: string; shape?: string }; pipeSpec?: { kind: string; norm: 'ASME' | 'EN'; size: string; sch?: string; wall?: number; material: string; flStd?: string; rating?: number; flType?: string } };
-    if (pd?.hvacSpec) { s.open({ kind: 'hvac', hk: pd.hvacSpec.kind, edit: { pid: o.part, spec: pd.hvacSpec } } as never); return; }
-    if (pd?.pipeSpec) { const p = pd.pipeSpec; s.open({ kind: 'piping', pk: p.kind, norm: p.norm, init: { size: p.size, sch: p.sch, wall: p.wall, material: p.material, flStd: p.flStd, rating: p.rating, flType: p.flType }, edit: { pid: o.part, spec: p } } as never); return; }
+    if (pd?.hvacSpec) { s.open({ kind: 'hvac', hk: pd.hvacSpec.kind, edit: { pid: o.part, spec: pd.hvacSpec, occ } } as never); return; }
+    if (pd?.pipeSpec) { const p = pd.pipeSpec; s.open({ kind: 'piping', pk: p.kind, norm: p.norm, init: { size: p.size, sch: p.sch, wall: p.wall, material: p.material, flStd: p.flStd, rating: p.rating, flType: p.flType }, edit: { pid: o.part, spec: p, occ } } as never); return; }
     s.open({ kind: 'occprops', occ });
   },
   /** Tras editar una pieza generada: nombre de fichero y de los componentes según la nueva designación (si no está guardada en disco) */
@@ -757,6 +757,23 @@ export const asmActions = {
     });
     const ax = Math.abs(u[0]) > 0.999 ? 'X' : Math.abs(u[1]) > 0.999 ? 'Y' : Math.abs(u[2]) > 0.999 ? 'Z' : 'eje';
     s.notify(`Girado ${deg > 0 ? '+' : ''}${deg}° sobre ${ax} por «${F.name}»${sub.length > 1 ? ` con ${sub.length - 1} componente(s) detrás` : ''}${j ? '. Se ha soltado de la pieza anterior y queda fijo (para volver a unirlo: clic derecho › Cambiar boca de destino)' : ''}`);
+  },
+  /** Giro general (ventana de propiedades): eje y punto de giro en coordenadas mundiales. Si el eje es el de su unión
+   *  (o el de su ePoint de conexión) gira la unión y sigue unido; en otro caso se suelta de la pieza anterior y queda fijo. */
+  rotateOcc: (occ: string, axisW: V3, P: V3, deg: number, what = 'el eje') => {
+    const s = S(); if (!deg) return;
+    const u = v3.norm(axisW) as V3; const j = foranJoint(occ); const F = epOfOcc(occ);
+    if (F) {
+      const D: V3 = [F.D.x, F.D.y, F.D.z], FP: V3 = [F.P.x, F.P.y, F.P.z], dj = v3.dot(u, D);
+      if (Math.abs(Math.abs(dj) - 1) < 1e-6 && v3.len(v3.cross(v3.sub(P, FP), u)) < 1e-4) { if (j) asmActions.foranSpin(occ, dj > 0 ? deg : -deg); else asmActions.epRotate(occ, dj > 0 ? deg : -deg); return; }
+    }
+    const sub = j ? subtree(occ, j) : linked(occ);
+    const rq = axisQuat(u, (deg * Math.PI) / 180);
+    s.commitAsm((a) => {
+      if (j) a.joints = a.joints.filter((x) => x.id !== j.id);
+      for (const id of sub) { const o = a.occurrences.find((x) => x.id === id); if (!o) continue; const X0 = xfOf(id); o.xf = { pos: v3.add(P, qq.rotate(rq, v3.sub(X0.pos, P))) as V3, quat: qq.mul(rq, X0.quat) as Xform['quat'] }; if (j && id === occ) o.grounded = true; }
+    });
+    s.notify(`Girado ${deg > 0 ? '+' : ''}${deg}° sobre ${what}${sub.length > 1 ? ` con ${sub.length - 1} componente(s) detrás` : ''}${j ? '. Se ha soltado de la pieza anterior y queda fijo (para volver a unirlo: clic derecho › Cambiar boca de destino)' : ''}`);
   },
   /** Mueve el componente (y lo que arrastra detrás) un vector desde su ePoint. Unido: a lo largo de la unión es un desfase;
    *  en otra dirección se suelta de la pieza anterior y queda fijo en la nueva posición. */

@@ -27,6 +27,7 @@ const InsulateDialog = lazy(() => import('./InsulateDialog'));
 const DynHelp = lazy(() => import('./DynHelp'));
 import { HelpBtn } from './HelpBtn';
 import { useStore, activeSketch } from '../core/store';
+import RotateBox from './RotateBox';
 import { evaluate, resolveParams, makeEval, fmt, isValidName } from '../core/expr';
 import {
   docParams, featureParams, setFeatureField, FIELD_NAMES, ENTITY_NAMES, OP_NAMES, MATERIALS, planeLabel, FEATURE_NAMES, BODY_FEATURES, SURFACE_FEATURES, v3, uid, type S3Entity, type E3, type Sketch3dF,
@@ -2527,7 +2528,7 @@ function DimIn({ label, mm, std, list, onChange }: { label: string; mm: number; 
   );
 }
 
-function HvacDialog({ hk, shape0, init, edit, onClose }: { hk: string; shape0?: DuctShape; init?: { W: number; H: number; D: number; spiral?: boolean }; edit?: { pid: string; spec: HvacSpec }; onClose: () => void }) {
+function HvacDialog({ hk, shape0, init, edit, onClose }: { hk: string; shape0?: DuctShape; init?: { W: number; H: number; D: number; spiral?: boolean }; edit?: { pid: string; spec: HvacSpec; occ?: string }; onClose: () => void }) {
   const s = useStore();
   // edición de una pieza ya generada (doble clic en el ensamblaje): se parte de su especificación
   const E = edit?.spec;
@@ -2670,6 +2671,7 @@ function HvacDialog({ hk, shape0, init, edit, onClose }: { hk: string; shape0?: 
           {!['insulation', 'ahu', 'flex'].includes(kind) && <Row label="Material"><select value={mat} onChange={(e) => setMat(e.target.value)}>{HVAC_DUCT_MATS.map((m) => <option key={m}>{m}</option>)}</select></Row>}
           {err ? <Err text={err} /> : <div className="pick-info">{info}</div>}
           <p className="phelp">Medidas interiores. Pieza paramétrica con descripción y material para la lista de materiales; en un ensamblaje se restringe con Insertar en las bocas.</p>
+          {edit?.occ && <RotateBox occ={edit.occ} />}
           <div className="modal-btns"><span className="grow" /><button className="btn" onClick={onClose}>{edit ? 'Cancelar' : 'Cerrar'}</button>
             {edit ? <button className="btn primary" disabled={!!err} onClick={() => { try { const nd = makeHvacPart(spec); s.editPartDoc(edit.pid, nd); asmActions.renameGenerated(edit.pid, nd); onClose(); s.notify(`Actualizada: ${nd.iProperties.description}`); } catch (e) { s.notify((e as Error).message, 'error'); } }}>Actualizar pieza</button>
               : <><button className="btn" disabled={!!err} onClick={() => create(false)}>Abrir como pieza</button>
@@ -2925,7 +2927,7 @@ function DuctCalcDialog({ onClose }: { onClose: () => void }) {
 }
 
 type PipeInit = { size?: string; sch?: string; wall?: number; material?: string; flStd?: string; rating?: number; flType?: string };
-function PipingDialog({ pk: pk0, norm: norm0, init, edit, onClose }: { pk: string; norm: 'ASME' | 'EN'; init?: PipeInit; edit?: { pid: string; spec: PipeSpec }; onClose: () => void }) {
+function PipingDialog({ pk: pk0, norm: norm0, init, edit, onClose }: { pk: string; norm: 'ASME' | 'EN'; init?: PipeInit; edit?: { pid: string; spec: PipeSpec; occ?: string }; onClose: () => void }) {
   const E = edit?.spec;
   const s = useStore();
   const [kind, setKind] = useState<PipeKind>(pk0 as PipeKind);
@@ -3032,6 +3034,7 @@ function PipingDialog({ pk: pk0, norm: norm0, init, edit, onClose }: { pk: strin
           <Row label="Material"><select value={matV} onChange={(e) => setMat(e.target.value)}>{mats.map((m) => <option key={m.name}>{m.name}</option>)}</select></Row>
           {err ? <Err text={err} /> : <div className="pick-info">{info}</div>}
           <p className="phelp">Se crea una pieza paramétrica con sus eProperties (designación, norma y material) para la lista de materiales. En un ensamblaje se coloca y se restringe con Insertar en las caras de los extremos.</p>
+          {edit?.occ && <RotateBox occ={edit.occ} />}
           <div className="modal-btns"><span className="grow" /><button className="btn" onClick={onClose}>Cerrar</button>
             {edit ? <button className="btn primary" disabled={!!err} onClick={() => { try { const nd = makePipePart(spec); s.editPartDoc(edit.pid, nd); asmActions.renameGenerated(edit.pid, nd); onClose(); s.notify(`Actualizada: ${nd.iProperties.description}`); } catch (e) { s.notify((e as Error).message, 'error'); } }}>Actualizar pieza</button> : <>
             <button className="btn" disabled={!!err} onClick={() => create(false)}>Abrir como pieza</button>
@@ -3467,10 +3470,10 @@ export function Modals() {
     case 'cpattern': return <CompPatternDialog onClose={close} />;
     case 'drive': return <DriveDialog onClose={close} />;
     case 'motion': return <MotionDialog onClose={close} />;
-    case 'hvac': return <HvacDialog key={`${(d as { hk: string }).hk}${(d as { shape?: string }).shape ?? ''}${(d as { edit?: { pid: string } }).edit?.pid ?? ''}`} hk={(d as { hk: string }).hk} shape0={(d as { shape?: DuctShape }).shape} init={(d as { init?: { W: number; H: number; D: number; spiral?: boolean } }).init} edit={(d as { edit?: { pid: string; spec: HvacSpec } }).edit} onClose={close} />;
+    case 'hvac': return <HvacDialog key={`${(d as { hk: string }).hk}${(d as { shape?: string }).shape ?? ''}${(d as { edit?: { pid: string } }).edit?.pid ?? ''}`} hk={(d as { hk: string }).hk} shape0={(d as { shape?: DuctShape }).shape} init={(d as { init?: { W: number; H: number; D: number; spiral?: boolean } }).init} edit={(d as { edit?: { pid: string; spec: HvacSpec; occ?: string } }).edit} onClose={close} />;
     case 'spiro': return <SpiroDialog key={(d as { sk: string }).sk} sk={(d as { sk: string }).sk} D0={(d as { D?: number }).D} onClose={close} />;
     case 'ductcalc': return <DuctCalcDialog onClose={close} />;
-    case 'piping': return <PipingDialog key={JSON.stringify(d)} pk={(d as { pk: string }).pk} norm={(d as { norm: 'ASME' | 'EN' }).norm} init={(d as { init?: PipeInit }).init} edit={(d as { edit?: { pid: string; spec: PipeSpec } }).edit} onClose={close} />;
+    case 'piping': return <PipingDialog key={JSON.stringify(d)} pk={(d as { pk: string }).pk} norm={(d as { norm: 'ASME' | 'EN' }).norm} init={(d as { init?: PipeInit }).init} edit={(d as { edit?: { pid: string; spec: PipeSpec; occ?: string } }).edit} onClose={close} />;
     case 'ipart': return <IPartDialog onClose={close} />;
     case 'ifeature': return <IFeatureDialog onClose={close} />;
     case 'sketch3d': return <Sketch3dDialog id={(d as { id?: string }).id} onClose={close} />;

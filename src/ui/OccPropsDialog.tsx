@@ -7,6 +7,7 @@ import { asmActions } from './actions';
 import { Modal } from './Panels';
 import { INS_TYPES, insulate, insulable, preInsulated, type InsType } from './insul';
 import { riteMin } from './asmcalc';
+import RotateBox from './RotateBox';
 
 /** Aislamiento de este componente (asociado: se rehace solo con la pieza) */
 function InsBox({ occ }: { occ: string }) {
@@ -102,6 +103,7 @@ export default function OccPropsDialog({ occ, onClose }: { occ: string; onClose:
             <button className="btn" title="Acepta los cambios y abre la pieza" onClick={() => { accept(); s.activate(o.part); }}>Abrir pieza</button>
           </div>
           {!o.tag && <InsBox occ={o.id} />}
+          <RotateBox occ={o.id} />
         </div>
         <div className="occp-col">
           <div className="psec-title">Geométricas {copies > 1 && <span className="muted" style={{ fontWeight: 400 }}>· afecta a las {copies} apariciones</span>}</div>
