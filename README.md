@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.70.0
+## Versión 0.70.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.70.1**
+- **Lista de materiales con el COPIC en «Material»** (ensamblaje, lista de piezas del plano, Excel y CSV): si la pieza tiene código COPIC en eProperties › Nº de existencias sale *COPIC 11281108*; las NWT de catálogo salen *COPIC CAT. ID n* (TABLE 4G-1); el resto, su material. Los COPIC ocultos (codos aislados) no se muestran.
 
 **Novedades 0.70**
 - **TABLE 4A-2 (SPYRODUCT SELECTION TABLE)** aplicada al **tubo espiral** (espesor e: Ø80–200 → 0,5; Ø224–315 → 0,8 mm; COPIC en eProperties › Nº de existencias; designación *SPYRODUCT HELICOIDAL NWT, GALVANISED STEEL*) y al **tubo interior de los tubos aislados y aislados acústicos** (DET. 4S-1 / 4T-1: Ød, ØD, M por 3 m y COPIC, ya según tablas; ahora con el e y el COPIC del tubo interior de 4A-2).

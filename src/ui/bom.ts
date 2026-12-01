@@ -9,6 +9,18 @@ export interface BomRow { kind: 'part' | 'asm' | 'member' | 'bolt' | 'nut' | 'wa
 
 const dens = (mat: string) => MATERIALS.find((m) => m.name === mat)?.density ?? 7850;
 
+/**
+ * Campo «Material» de la lista de materiales: el código COPIC de la pieza si lo tiene (eProperties › Nº de existencias:
+ * código de 8 caracteres o «COPIC CATALOGUE · TABLE 4G-1 ID n»); si no, el material. Los COPIC ocultos (vacíos) no salen.
+ */
+export function bomMaterial(d: PartDoc): string {
+  const st = (d.iProperties.stockNumber ?? '').trim();
+  if (/^[0-9]{5}[0-9A-Z]{3}$/.test(st)) return `COPIC ${st}`;
+  const cat = /^COPIC CATALOGUE(?:.*ID (\d+))?/.exec(st);
+  if (cat) return cat[1] ? `COPIC CAT. ID ${cat[1]}` : 'COPIC CATALOGUE';
+  return d.iProperties.material;
+}
+
 export function bomRows(s: State, asm: AsmDoc): BomRow[] {
   const r = s.kind === 'assembly' && s.asm === asm ? s.asmResult : null;
   const ev = makeEval([]);
@@ -29,7 +41,7 @@ export function bomRows(s: State, asm: AsmDoc): BomRow[] {
         mass += inner.mass * qty;
       } else {
         const d = data as PartDoc, m = partMass(id);
-        out.push({ kind: 'part', qty, pn: d.iProperties.partNumber || e.fileName || 'Pieza', desc: d.iProperties.description, material: d.iProperties.material, mass: m, level, pos });
+        out.push({ kind: 'part', qty, pn: d.iProperties.partNumber || e.fileName || 'Pieza', desc: d.iProperties.description, material: bomMaterial(d), mass: m, level, pos });
         mass += m * qty;
       }
     }
