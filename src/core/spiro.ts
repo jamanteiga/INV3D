@@ -23,16 +23,16 @@ export function spigotL(D: number) { return D <= 250 ? 40 : D <= 630 ? 60 : 80; 
 export type SpiroKind =
   | 'tube' | 'elbow' | 'tee' | 'tee45' | 'cross' | 'saddle' | 'reducer' | 'reducerEcc'
   | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap'
-  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone' | 'tee90Nwt' | 'tee90NwtIns';
+  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone' | 'tee90Nwt' | 'tee90NwtIns' | 'elbowIns';
 
 export const SPIRO_KINDS: Record<SpiroKind, string> = {
   tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa extremo aislado hembra', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
-  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', tee90Nwt: 'Te 90° NWT (DET. 4H-1)', tee90NwtIns: 'Te 90° NWT aislada (DET. 4I-1)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
+  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', tee90Nwt: 'Te 90° NWT (DET. 4H-1)', tee90NwtIns: 'Te 90° NWT aislada (DET. 4I-1)', elbowIns: 'Codo aislado 15–90° (DET. 4J…4N)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
   capM: 'Tapón macho (para tubo)', capF: 'Tapón hembra (para accesorio)', clamp: 'Abrazadera de suspensión', damper: 'Compuerta de regulación', roofcap: 'Sombrerete (terminal de cubierta)',
 };
 export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
   ['Tubo', ['tube', 'tubeIns', 'tubeAcu']],
-  ['Codos', ['elbow', 'elbowNwt']],
+  ['Codos', ['elbow', 'elbowNwt', 'elbowIns']],
   ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle', 'branchNwt', 'branchNwtCone', 'tee90Nwt', 'tee90NwtIns']],
   ['Reducciones', ['reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc']],
   ['Uniones y cierres', ['nipple', 'nippleNwt', 'sleeve', 'capM', 'capF', 'capIns']],
@@ -641,6 +641,35 @@ export const INS_SPIRO: { d: number; D: number; M: number; copic: string; Ma?: n
   { d: 315, D: 355, M: 30.1, copic: '14274010' },
 ];
 export const INS_SPIRO_LMAX = 3000;
+/**
+ * Codos aislados (DET. 4J-1 90°, 4K-1 60°, 4L-1 45°, 4M-1 30°, 4N-1 15°): por ángulo, [Ød, ØD, L, m kg, COPIC].
+ * L = del vértice (cruce de ejes) al collar de cada boca → R = L / tan(θ/2). Collar recto de 50 mm en cada boca
+ * (recibe el tubo interior del tubo aislado, que sobresale 50 mm). COPIC guardado pero oculto hasta nuevo aviso.
+ */
+export const INS_ELBOW: Record<number, { det: string; rows: [number, number, number, number, string][] }> = {
+  90: { det: '4J-1', rows: [[80, 112, 100, 0.65, '22758060'], [100, 132, 100, 0.72, '22758061'], [125, 157, 125, 1.08, '22758062'], [160, 192, 160, 1.62, '22758063'], [180, 200, 180, 1.96, '22758064'], [200, 232, 200, 2.22, '22758065'], [224, 260, 225, 3.02, '22758066'], [250, 280, 242, 3.6, '22758067'], [280, 315, 280, 5.18, '22758068'], [300, 355, 300, 5.82, '22758069']] },
+  60: { det: '4K-1', rows: [[80, 112, 58, 0.5, '22758045'], [100, 132, 58, 0.68, '22758046'], [125, 157, 72, 0.86, '22758047'], [160, 192, 92, 1.24, '22758048'], [180, 200, 104, 1.67, '22758049'], [200, 232, 115, 1.78, '22758054'], [224, 260, 130, 2.22, '22758055'], [250, 280, 144, 2.79, '22758056'], [280, 315, 162, 3.91, '22758057'], [300, 355, 173, 4.31, '22758058']] },
+  45: { det: '4L-1', rows: [[80, 112, 41, 0.43, '22758034'], [100, 132, 41, 0.5, '22758035'], [125, 157, 52, 0.68, '22758036'], [160, 192, 66, 1.04, '22758037'], [180, 200, 76, 1.22, '22758038'], [200, 232, 83, 1.46, '22758039'], [224, 260, 93, 1.79, '22758040'], [250, 280, 104, 2.26, '22758041'], [280, 315, 116, 3.24, '22758042'], [300, 355, 124, 3.61, '22758043']] },
+  30: { det: '4M-1', rows: [[80, 112, 27, 0.35, '22758A68'], [100, 132, 27, 0.41, '22758018'], [125, 157, 33, 0.55, '22758019'], [160, 192, 43, 0.77, '22758020'], [180, 200, 48, 0.89, '22758021'], [200, 232, 54, 1.11, '22758022'], [224, 260, 60, 1.37, '22758023'], [250, 280, 67, 1.86, '22758024'], [280, 315, 75, 2.59, '22758031'], [300, 355, 95, 2.85, '22758032']] },
+  // TABLE 4N-1: en la captura faltan las primeras cifras de ØD y L; ØD como en las demás tablas y L = R·tan(7,5°) completando la última cifra visible
+  15: { det: '4N-1', rows: [[80, 112, 13, 0.3, '22758007'], [100, 132, 13, 0.33, '22758008'], [125, 157, 16, 0.42, '22758009'], [160, 192, 21, 0.58, '22758010'], [180, 200, 24, 0.73, '22758011'], [200, 232, 26, 0.79, '22758012'], [224, 260, 30, 1.02, '22758013'], [250, 280, 30, 1.46, '22758014'], [280, 315, 37, 1.94, '22758015'], [300, 355, 39, 2.12, '22758016']] },
+};
+/** Mostrar el código COPIC de los codos aislados (oculto hasta nuevo aviso) */
+export const SHOW_INS_ELBOW_COPIC = false;
+export const INS_ELBOW_COLLAR = 50;
+/** Nº de piezas (gajos) según los detalles: 15° y 30° → 2, 45° y 60° → 3, 90° → 4 */
+export const insElbowGores = (ang: number) => (ang <= 30 ? 2 : ang <= 60 ? 3 : 4);
+export const insElbowRow = (ang: number, d: number) => INS_ELBOW[ang]?.rows.find((r) => r[0] === d);
+const insElbowVol = (ang: number, r: [number, number, number, number, string]) => {
+  const A = (Math.PI / 4) * (r[1] * r[1] - r[0] * r[0]);
+  const th = (ang * Math.PI) / 180, Rc = r[2] / Math.tan(th / 2);
+  return A * (Rc * th + 2 * INS_ELBOW_COLLAR) * 1e-9; // curva (R·θ) + collares
+};
+export const insElbowMat = (ang: number, d: number, D: number) => `Codo aislado ${ang}° Ø${d}/${D} (equivalente)`;
+for (const ang of Object.keys(INS_ELBOW).map(Number)) for (const r of INS_ELBOW[ang].rows) {
+  const name = insElbowMat(ang, r[0], r[1]);
+  if (!MATERIALS.some((m) => m.name === name)) MATERIALS.push({ name, density: Math.round(r[3] / insElbowVol(ang, r)), color: '#c9cdd2' });
+}
 const INS_C = 50; // el tubo interior sobresale 50 mm por cada extremo para la unión
 const insVol = (d: number, D: number, L: number, t: number, to: number) => {
   const A = (a: number, b: number) => (Math.PI / 4) * (a * a - b * b);
@@ -672,6 +701,51 @@ function makeInsTube(s: SpiroSpec): PartDoc {
   (d as PartDoc & { spiral?: { D: number; L: number; z0: number; pitch: number } }).spiral = { D: row.D, L: L - 2 * INS_C, z0: INS_C, pitch: spiralPitch(row.D) };
   return d;
 }
+function insElbowGeom(s: SpiroSpec) {
+  const ang = INS_ELBOW[s.angle ?? 90] ? (s.angle ?? 90) : 90, r = insElbowRow(ang, s.D);
+  if (!r) throw new Error(`Codo aislado ${ang}°: Ød ${s.D} fuera de la TABLE ${INS_ELBOW[ang].det} (${INS_ELBOW[ang].rows.map((x) => x[0]).join(', ')})`);
+  const [d, D, L, m] = r, th = (ang * Math.PI) / 180, Rc = L / Math.tan(th / 2), Lc = INS_ELBOW_COLLAR;
+  const C: V3 = [Rc * (1 - Math.cos(th)), 0, Lc + Rc * Math.sin(th)], n: V3 = [Math.sin(th), 0, Math.cos(th)];
+  return { ang, r, d, D, L, m, th, Rc, Lc, C, n };
+}
+function makeInsElbow(s: SpiroSpec): PartDoc {
+  const { ang, d, D, L, m, th, Rc, Lc, C, n } = insElbowGeom(s), b = new B();
+  const N = insElbowGores(ang), dl = th / (N - 1);
+  // un solo barrido (collar recto · curva R · collar recto): sin uniones entre sólidos con caras cilíndricas comunes
+  // valores con 4 decimales y el arranque del 2.º tramo calculado con los mismos números del arco: trayectoria cerrada sin holguras
+  const q = (x: number) => String(Math.round(x * 1e4) / 1e4), a0 = Math.round((180 - ang) * 1e4) / 1e4, Rq = Math.round(Rc * 1e4) / 1e4;
+  const Ex = Rq + Rq * Math.cos((a0 * Math.PI) / 180), Ez = Lc + Rq * Math.sin((a0 * Math.PI) / 180);
+  const pathE = (ext: number): SkEntity[] => [
+    { id: id('l'), type: 'line', a: ['0', q(-ext)], b: ['0', q(Lc)] },
+    { id: id('a'), type: 'arc', cx: q(Rq), cy: q(Lc), r: q(Rq), a0: q(a0), a1: '180' },
+    { id: id('l'), type: 'line', a: [q(Ex), q(Ez)], b: [q(Ex + n[0] * (Lc + ext)), q(Ez + n[2] * (Lc + ext))] },
+  ];
+  const po = b.sketch('Trayectoria', XZ(), pathE(0)), pi = b.sketch('Trayectoria interior', XZ(), pathE(0.5));
+  const so = b.sketch('Sección camisa', XY(), [circ(D)]), si = b.sketch('Sección interior', XY(-0.5), [circ(d)]);
+  b.f.push({ id: 'sw1', name: `Camisa y aislamiento (${N} gajos)`, type: 'sweep', profile: so, path: po, op: 'join' });
+  b.f.push({ id: 'sw2', name: 'Interior', type: 'sweep', profile: si, path: pi, op: 'cut' });
+  // cordones en las juntas de los gajos (a dl/2, dl/2 + dl…)
+  for (let k = 0; k < N - 1; k++) {
+    const phi = dl / 2 + k * dl, P: V3 = [Rc * (1 - Math.cos(phi)), 0, Lc + Rc * Math.sin(phi)], T: V3 = [Math.sin(phi), 0, Math.cos(phi)];
+    b.ext(`Cordón gajo ${k + 1}`, custom([P[0] - T[0] * 2, 0, P[2] - T[2] * 2], T, [0, 1, 0], `Junta ${k + 1}`), [circ(D + 6), circ(D - 2)], 4);
+  }
+  const ri = insElbowRow(ang, d)!, hideCopic = !SHOW_INS_ELBOW_COPIC;
+  const dd = doc(s, `ESP-CODOAIS${ang}-Ø${d}/${D}`,
+    `Codo aislado ${ang}° Ød ${d} / ØD ${D} · L ${L} mm (vértice → collar) · R ${Math.round(Rc)} mm · ${N} gajos · collares ${Lc} mm · m ${String(m).replace('.', ',')} kg (DET. ${INS_ELBOW[ang].det})${hideCopic ? '' : ` · COPIC ${ri[4]}`}`,
+    [['d', d, 'Ø interior (TABLE ' + INS_ELBOW[ang].det + ')'], ['D', D, 'Ø exterior aislado'], ['L', L, 'Vértice → collar'], ['R', Rc, 'R = L / tan(θ/2)']]);
+  dd.iProperties.stockNumber = hideCopic ? '' : ri[4];
+  dd.iProperties.material = insElbowMat(ang, d, D);
+  dd.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
+  dd.features = b.f;
+  // bocas en el arranque de cada collar: el tubo interior del tubo aislado (que sobresale 50 mm) entra hasta ahí y las camisas quedan a tope
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const mouth = (dir: V3) => ({ shape: 'round' as const, W: d, H: d, D: d, xdir: (Math.abs(dir[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]) as V3, male: false, spiral: true });
+  dd.epoints = [
+    { id: 'ep1', name: `Espirotubo Ø${d}`, kind: 'insert', point: [0, 0, Lc], dir: [0, 0, -1], radius: d / 2, mouth: mouth([0, 0, -1]) },
+    { id: 'ep2', name: `Espirotubo Ø${d}`, kind: 'insert', point: C.map(r3) as V3, dir: n.map((x) => r3(x)) as V3, radius: d / 2, mouth: mouth(n) },
+  ];
+  return dd;
+}
 /** Tapa de extremo para tubo aislado, hembra (detalle 4R-1): cierra la lana entre el tubo interior y la camisa, con collar de 30 mm */
 function makeInsCap(s: SpiroSpec): PartDoc {
   const row = INS_SPIRO.find((r) => r.d === s.D); if (!row) throw new Error(`Tapa de tubo aislado: Ø${s.D} no está en la tabla`);
@@ -700,6 +774,7 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
     }
     case 'tubeIns': case 'tubeAcu': return makeInsTube(s);
     case 'capIns': return makeInsCap(s);
+    case 'elbowIns': return makeInsElbow(s);
     case 'elbow': return makeElbow(s, t);
     case 'tee': case 'tee45': case 'cross': return makeTee(s, t);
     case 'saddle': return makeSaddle(s, t);

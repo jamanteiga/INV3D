@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.67.0
+## Versión 0.68.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.68**
+- **Codos aislados para espirotubo** (HVAC › Espirotubo › Codos › *Codo aislado 15–90° (DET. 4J…4N)*): **90° (DET. 4J-1), 60° (4K-1), 45° (4L-1), 30° (4M-1) y 15° (4N-1)**, Ød 80–300 con su ØD exterior, **L** (del vértice al collar) y **m** de las tablas **4J-1…4N-1**. Radio R = L / tan(θ/2), gajos con cordón en cada junta (2, 3 o 4 según el ángulo) y collar de 50 mm en cada boca (recibe el tubo interior del tubo aislado, que sobresale 50 mm: las camisas quedan a tope). **Masa del modelo = m de la tabla** (material equivalente). Código **COPIC** guardado pero **oculto** hasta nuevo aviso.
 
 **Novedades 0.67**
 - **Tes 90° NWT para espirotubo** (HVAC › Espirotubo › Derivaciones):
