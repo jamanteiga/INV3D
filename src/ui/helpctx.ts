@@ -44,7 +44,7 @@ put('skmod', 'projsk', 'projto', 'skop');
 put('fem', 'fem');
 put('segunits', 'segunits');
 put('insulate', 'insulate');
-put('spiro', 'spirotake');
+put('spirotake', 'spirotake');
 put('pipegen', 'piping');
 put('hvacgen', 'hvac');
 put('spiro', 'spiro');

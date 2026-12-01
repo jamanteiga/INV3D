@@ -84,7 +84,8 @@ Pieza de chapa (Archivo › Nuevo › Chapa) o **Entornos › Convertir a chapa*
 - **Restringir (R)**: coincidir, al ras, ángulo, perpendicular, tangente, insertar, simetría, rígida, uniones y restricciones de movimiento.
 - **Grados de libertad**: un componente a 0 GDL o fijo no se arrastra; se mueve con clic derecho.
 - **Crear** (Ensamblar › Crear): pieza nueva en contexto o desde el centro de contenido unida a un ePoint o a una cara.
-- **Doble clic** en un componente: editar (las piezas HVAC y de tubería abren su generador); **Ctrl + doble clic**: editar en contexto.
+- **Doble clic** en un componente: editar (las piezas HVAC, de tubería y de **espirotubo** abren su generador con sus valores; *Actualizar pieza* la regenera en su sitio con sus uniones); **Ctrl + doble clic**: editar en contexto.
+- **Espirotubo**: entre dos bocas **hembra** (tubo con tubo) se pone solo el manguito macho y entre dos **macho** el manguito hembra (en el sistema aislado, el acoplamiento aislado); si los Ø no casan, aviso «pon una reducción». Ver [[spiro|Espirotubo]].
 ` },
   { id: 'asmmove', group: 'Ensamblaje', title: 'Mover, girar y ramales', body: `
 Clic derecho sobre un componente unido:
@@ -93,6 +94,12 @@ Clic derecho sobre un componente unido:
 - **Desplazar a lo largo de la unión**, **Cambiar boca**, **Cambiar boca de destino**, **Soltar (mover / girar libre)**.
 - **Ramal ▸**: seleccionar, cambiar sección (con reducción automática), copiar, asignar sistema, soportes, aislar, guardar como plantilla y borrar.
 - **Propiedades**: masa, medidas, CdG, cotas editables y **aislamiento** de la pieza.
+## Girar desde Propiedades
+En el panel **Propiedades** (derecha, al seleccionar un componente) y en la ventana del **doble clic** (Propiedades del componente y generadores HVAC, de tubería y de espirotubo) está la sección **Girar**:
+- **Eje / plano**: eje del ePoint de conexión, **ejes X, Y, Z de la pieza** (normales a sus planos YZ, XZ y XY), **ejes X, Y, Z globales** o el eje de **cualquier otro ePoint** de la pieza.
+- **Por**: el ePoint de conexión o el **origen de la pieza** (con el eje de otro ePoint, gira por ese ePoint).
+- **Ángulo**: botones **15°, 30°, 45°, 90°, 180°, 270°**, sentido **+ antihorario / − horario** y ángulo libre con **Girar** (o Intro).
+- Gira el componente y lo que arrastra detrás. Sobre el eje de su unión sigue unido; sobre otro eje se suelta de la pieza anterior y queda **fijo**. El giro se aplica al momento: **Ctrl+Z** lo deshace (Cancelar no).
 ` },
   { id: 'hvac', group: 'HVAC', title: 'HVAC: conductos y tendido', body: `
 Pestaña **HVAC** (norma EN/UNE o SMACNA).
@@ -101,18 +108,27 @@ Pestaña **HVAC** (norma EN/UNE o SMACNA).
 - **Tendido › Añadir**: clic en una boca libre y elige la pieza; toma la sección de la boca y queda unida (Recursivo para seguir).
 - Clic derecho sobre un tramo recto: **Cortar aquí** (bridas + junta), *Cortar a…*, **Insertar en línea aquí…**, *Dividir en tramos*, **Longitud del tramo…**, **Paso por mamparo** (estanco o A-60).
 ![Clic derecho sobre un tramo recto](ctx.webp)
-- Clic derecho sobre una boca libre: **Tender hasta…** un punto o otra boca (rectos y codos de 90°), **Insertar plantilla**.
+- Clic derecho sobre una boca libre: **Tender hasta…** un punto o otra boca (rectos y codos de 90°; desde un espirotubo, con piezas de su sistema), **Insertar plantilla**.
 - **Tramos máximos** (por defecto 1500 mm / 80 kg con bridas y juntas): división automática por la longitud que cumple; **HVAC › Tendido › Máximos y unidades** (por ensamblaje), por proyecto en Proyectos (.fdp) › Opciones o en Archivo › Opciones.
 - Aislamiento, cálculo y soportes: [[eng|Ingeniería]]. Espiral: [[spiro|Espirotubo]].
 - **Unidades de montaje**: clic derecho › *Unidad de montaje ▸* para elegir piezas con el ratón; se ajustan solas a los máximos.
 ` },
   { id: 'spiro', group: 'HVAC', title: 'Espirotubo', body: `
-**HVAC › Espirotubo**: tubo helicoidal Ø80–1250 y accesorios con extremo macho (EN 1506 / EN 12237).
+**HVAC › Espirotubo** (o el grupo *Espirotubo comercial* de la cinta y del centro de contenido de **Añadir / Crear**): tubo helicoidal y accesorios por familias.
 ![Tubo espiral aislado Ø250 con la grapa helicoidal](spiro.webp)
-- Tubo en longitudes de catálogo; la **grapa helicoidal** se dibuja en el 3D y en los planos (paso 100 mm hasta Ø200, 137 mm por encima).
-- **Tubo espiral aislado** y **aislado acústico**: Ød interior, ØD exterior, M (kg por 3 m) y **código COPIC** según tablas; L máx. 3000 mm. **Tapa extremo aislado hembra**.
-- Codos prensados o por gajos, tes, cruces, tomas de silla, reducciones, manguitos, tapones, abrazaderas, compuertas y sombreretes.
-- Los espirotubos no se dividen con bridas: se unen con manguitos.
+## Familias
+- **EN 1506 / EN 12237**: tubo Ø80–1250 (grapa helicoidal en el 3D y en los planos), codos prensados o por gajos, tes, cruces, tomas de silla, reducciones, manguitos macho y hembra, tapones, abrazaderas, compuertas y sombreretes. Accesorios con **extremo macho** (Ø − 1 mm) y junta EPDM opcional.
+- **NWT** (hojas 4B–4H): reducciones concéntrica y excéntrica, manguito, codos 15–90° (90° radio largo R1 = 1,5·DN1 por defecto; radio corto solo si no cabe), derivaciones 45° (también cónicas) y te 90°. **e** y **a** según TABLE 4G-2; designación e ID de la TABLE 4G-1. Ver [[spironwt|Espirotubo NWT]].
+- **Aislado** (hojas 4I–4T): tubo aislado y aislado acústico, codos 15–90°, te 90°, reducción, acoplamientos y tapas. Ver [[spiroins|Espirotubo aislado]].
+- **Conducto estanco** (soldadura a tope, no es espirotubo): tubo TABLE 4U-2 y codos 90° / 45° de radio corto TABLE 4V-2. Ver [[spirotight|Conducto estanco]].
+## Uniones
+- Tubo = extremos **hembra**; accesorios = **macho**. Al colocar desde el centro de contenido, **Añadir** o la inserción espacial: hembra con hembra → se pone solo el **manguito macho**; macho con macho → **manguito hembra**. Si los Ø no casan sale un aviso (pon una reducción).
+- Los espirotubos **no se dividen con bridas**: van en longitudes de catálogo y se unen con manguitos.
+- **Tender hasta…** desde una boca de espirotubo tiende con tubos (≤ 3000 mm), codos del sistema y los manguitos necesarios, descontando sus longitudes.
+## Editar y medir
+- **Doble clic** sobre una pieza de espirotubo: se abre su generador con sus valores (**Editar · pieza**); **Actualizar pieza** la regenera en su sitio y mantiene las uniones. También tiene la sección **Girar**.
+- **HVAC › Ingeniería › Medición espirotubo**: metros de tubo por Ø, accesorios, COPIC, juntas y masas, con Excel y BC3. Ver [[spirotake|Medición de espirotubo]].
+- El campo **Material** de la lista de materiales muestra el **COPIC** cuando la pieza lo tiene.
 ` },
   { id: 'eng', group: 'HVAC', title: 'Ingeniería: cálculo, soportes y aislamiento', body: `
 **HVAC › Ingeniería**:
@@ -198,6 +214,9 @@ Botón **IA** de la barra superior (o **F1**).
 - **Una vista del plano no coincide con el 3D**: el aislamiento no se dibuja en las vistas; regenera el plano o la vista.
 - **No veo el aislamiento**: HVAC › Ingeniería › Aislamiento › **Ver** = translúcido.
 - **Se cerró el navegador**: al volver se reabre la sesión; si no, *Recuperar documentos de una sesión interrumpida* en el cuadro de inicio.
+- **Doble clic en una pieza de espirotubo abre Propiedades** en vez de su generador: es una pieza creada antes de la 0.73; vuelve a colocarla desde HVAC › Espirotubo para poder editarla.
+- **No veo una función nueva** (p. ej. Girar en Propiedades): recarga la página con **Ctrl+F5**; el navegador puede tener la versión anterior.
+- **Aviso «las secciones no casan»** al colocar espirotubo: los Ø de las dos bocas son distintos; pon una reducción (EN, NWT o aislada).
 - **IGES** no está disponible: usa STEP.
 - Código y novedades: README del proyecto en GitHub (Ayuda › Novedades).
 ` },
@@ -205,8 +224,8 @@ Botón **IA** de la barra superior (o **F1**).
 
 const GROUPS = ['Empezar', 'Modelado', 'Ensamblaje', 'HVAC', 'Mecánica', 'Fabricación', 'Dibujo', 'Otros entornos', 'Archivos'];
 /** Orden de lectura dentro de cada grupo */
-const ORDER = ['start', 'helpuse', 'view', 'options', 'clip', 'sketch', 'skdraw', 'skcons', 'skmod', 'part', 'extrude', 'loft', 'hole', 'fillet', 'pattern', 'workfeat', 'surface', 'params', 'elogic', 'epoint', 'sheet', 'sheetfl', 'sheetstyle', 'flat',
-  'asm', 'place', 'constrain', 'create', 'asmmove', 'bom', 'interf', 'reps', 'present', 'hvac', 'hvacgen', 'routeto', 'cut', 'segunits', 'branch', 'spiro', 'eng', 'insulate', 'calc', 'supports', 'ductnet',
+const ORDER = ['start', 'helpuse', 'whatsnew', 'view', 'options', 'clip', 'sketch', 'skdraw', 'skcons', 'skmod', 'part', 'extrude', 'loft', 'hole', 'fillet', 'pattern', 'workfeat', 'surface', 'params', 'elogic', 'epoint', 'sheet', 'sheetfl', 'sheetstyle', 'flat',
+  'asm', 'place', 'constrain', 'create', 'asmmove', 'bom', 'interf', 'reps', 'present', 'hvac', 'hvacgen', 'routeto', 'cut', 'segunits', 'branch', 'spiro', 'spironwt', 'spiroins', 'spirotight', 'spirotake', 'eng', 'insulate', 'calc', 'supports', 'ductnet',
   'mech', 'pipegen', 'fastener', 'pressure', 'spools', 'fab', 'nest', 'labels', 'budget', 'status', 'fabdrw', 'autodrw', 'drw', 'drwviews', 'drwdims', 'drwbom', 'drwtb', 'drwexp',
   'struct', 'framecalc', 'fem', 'measure', 'ai', 'files', 'exchange', 'keys', 'trouble'];
 const rank = (t: HelpTopic) => GROUPS.indexOf(t.group) * 1000 + (ORDER.indexOf(t.id) + 1 || 999);

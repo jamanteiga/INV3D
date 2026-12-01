@@ -924,6 +924,11 @@ export default function Ribbon() {
               <Small icon="pipe" label="Tubería" onClick={() => openHelp('mech')} />
             </Col>
             <Col>
+              <Small icon="hduct" label="Espirotubo" onClick={() => openHelp('spiro')} />
+              <Small icon="hins" label="Espirotubo aislado" onClick={() => openHelp('spiroins')} />
+              <Small icon="bom" label="Medición espirotubo" onClick={() => openHelp('spirotake')} />
+            </Col>
+            <Col>
               <Small icon="flat" label="Fabricación" onClick={() => openHelp('fab')} />
               <Small icon="drawing" label="Plano de fabricación" onClick={() => openHelp('fabdrw')} />
               <Small icon="baseview" label="Dibujo" onClick={() => openHelp('drw')} />
@@ -933,7 +938,7 @@ export default function Ribbon() {
             <Col>
               <Small icon="keyboard" label="Atajos de teclado" onClick={() => s.open({ kind: 'shortcuts' })} />
               <Small icon="error" label="Solución de problemas" onClick={() => openHelp('trouble')} />
-              <Small icon="star" label="Novedades" onClick={() => s.open({ kind: 'news' })} />
+              <Small icon="star" label="Novedades" onClick={() => openHelp('whatsnew')} title="Novedades recientes en la ayuda (el registro completo está en Documentación)" />
             </Col>
             <Col>
               <Small icon="web" label="Documentación (GitHub)" onClick={() => window.open('https://github.com/jamanteiga/INV3D#readme', '_blank')} />

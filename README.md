@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.73.0
+## Versión 0.73.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.73.1** — ayuda actualizada (77 temas)
+- Temas nuevos: **Novedades recientes**, **Espirotubo NWT**, **Espirotubo aislado**, **Conducto estanco** y **Medición de espirotubo por COPIC**; tema **Espirotubo** reescrito (familias, uniones macho/hembra y manguitos automáticos, editar con doble clic, medir).
+- Actualizados: ensamblaje (doble clic en espirotubo, manguitos automáticos), **Mover, girar y ramales** (sección *Girar* en Propiedades y en el doble clic), *Tender hasta* (por sistema), aislamiento (piezas preaisladas), lista de materiales (COPIC en Material), ePoints (tamaño en pantalla), vistas y globos (recolocación al cambiar la escala), centro de contenido y solución de problemas.
+- Ayuda dinámica, fichas de la cinta y Mayús+F1 enlazan con los temas nuevos; en **Ayuda › Temas** botones *Espirotubo*, *Espirotubo aislado* y *Medición espirotubo*; **Ayuda › Novedades** abre las novedades recientes.
 
 **Novedades 0.73**
 - **Doble clic sobre una pieza de espirotubo = editarla con su generador** (EN, NWT, aislado y estanco): se abre *Editar · pieza* con sus valores (tipo, Ø, Ø2/Ø3, ángulo, radio, longitud, junta, chapa, material) y **Actualizar pieza** la regenera en su sitio manteniendo sus uniones (lo de detrás se recoloca); también la sección **Girar**. Vale para las piezas creadas desde esta versión (las anteriores abren Propiedades).

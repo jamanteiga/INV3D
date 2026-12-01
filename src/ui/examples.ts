@@ -37,7 +37,7 @@ export const EXAMPLES: Record<string, { label: string; run: () => Promise<void> 
 };
 /** Ejemplo adecuado para cada tema (los demás no lo necesitan) */
 export const EXAMPLE_FOR: Record<string, string> = {
-  hvac: 'hvac', hvacgen: 'hvac', routeto: 'hvac', cut: 'hvac', segunits: 'hvac', branch: 'hvac', spiro: 'hvac', eng: 'hvac', insulate: 'hvac', calc: 'hvac', supports: 'hvac',
+  hvac: 'hvac', hvacgen: 'hvac', routeto: 'hvac', cut: 'hvac', segunits: 'hvac', branch: 'hvac', spiro: 'hvac', spironwt: 'hvac', spiroins: 'hvac', spirotight: 'hvac', spirotake: 'hvac', eng: 'hvac', insulate: 'hvac', calc: 'hvac', supports: 'hvac',
   asm: 'hvac', asmmove: 'hvac', constrain: 'hvac', bom: 'hvac', interf: 'hvac', fab: 'hvac', nest: 'hvac', labels: 'hvac', budget: 'hvac', status: 'hvac', fabdrw: 'hvac', autodrw: 'hvac',
   sheet: 'part', flat: 'part', sheetstyle: 'part', sheetfl: 'part', drw: 'part', drwviews: 'part', drwdims: 'part', measure: 'part', fem: 'part',
 };

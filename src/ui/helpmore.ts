@@ -104,7 +104,8 @@ Pestaña **Boceto** (aparece al abrir un boceto).
 **Modelo 3D › ePoint**: puntos con dirección por los que se unen las piezas en el ensamblaje.
 - Tipos: **coincidencia** (cara plana), **inserción** (eje de un cilindro, con radio) y **compuesto**.
 - Creación por **centro de cara**, punto de cara, **círculo**, **3 aristas** (boca rectangular) u **oval**. Los de centro de cara siguen a la geometría.
-- Los del mismo **nombre y tipo** se unen solos al colocar. Las piezas HVAC y de tubería ya traen sus bocas.
+- Los del mismo **nombre y tipo** se unen solos al colocar. Las piezas HVAC, de tubería y de espirotubo ya traen sus bocas (en espirotubo, con su género **macho** / **hembra**).
+- En el 3D se dibujan con un **tamaño fijo en pantalla** (unos 8 px): no tapan la pieza al acercarse.
 - Clic derecho en el árbol: activar/desactivar, renombrar, invertir dirección, usar como inserción.
 ` },
   { id: 'sheetfl', group: 'Modelado', title: 'Chapa: cara, pestaña y contorno', body: `
@@ -146,12 +147,16 @@ Pestaña **Boceto** (aparece al abrir un boceto).
 1. Clic en un **ePoint** o en una **cara** de un componente (Esc: sin referencia).
 2. Se abre el **centro de contenido** (HVAC, espirotubo, tubería ASME/EN, tornillería) con la sección de la boca ya puesta, o *Modelar pieza nueva en contexto*.
 3. **Colocar**: la pieza queda restringida a esa referencia. Con **Recursivo** se sigue desde su boca libre.
+- Espirotubo: si las dos bocas son del mismo género se intercala solo el manguito (o el acoplamiento aislado); si los Ø no casan, aviso.
+- Grupos del centro de contenido: *Espirotubo*, *Espirotubo NWT*, *Espirotubo aislado* y *Conducto estanco*.
 ` },
   { id: 'bom', group: 'Ensamblaje', title: 'Lista de materiales', body: `
 **Ensamblar › Lista de materiales**: **estructurada** o **solo piezas**, con cantidad, nº de pieza, descripción, material, masa y longitudes de perfiles.
 - **Por sistema** (impulsión, retorno…) en ensamblajes HVAC.
 - Exportación a **Excel**.
 - Los datos salen de las **eProperties** de cada pieza.
+- **Material = COPIC**: si la pieza tiene código COPIC en eProperties › Nº de existencias, el campo Material muestra *COPIC 11281108*; las NWT de catálogo, *COPIC CAT. ID n* (TABLE 4G-1); el resto, su material. Los COPIC ocultos (codos aislados) no salen. Igual en la lista de piezas del plano, Excel y CSV.
+- Para la medición del espirotubo en metros y unidades: [[spirotake|Medición de espirotubo]].
 ` },
   { id: 'interf', group: 'Ensamblaje', title: 'Interferencias y holguras', body: `
 - **Inspeccionar › Interferencias** (ensamblaje): pares de componentes que se solapan, con su volumen y resaltado.
@@ -182,6 +187,7 @@ Clic derecho sobre una **boca libre** › **Tender hasta…**
 - Destino: un **punto X, Y, Z** o **otra boca** (*Elegir boca de destino…*; queda unida a ella).
 - Genera **rectos y codos de 90° ortogonales**; las longitudes descuentan lo que ocupa cada codo.
 - Los rectos largos se **dividen** según los máximos (1500 mm / 80 kg).
+- **Desde un espirotubo** (EN, NWT o aislado) o un **conducto estanco** tiende con piezas de **ese sistema**: tubos de hasta 3000 mm (6000 mm en estanco), codos del sistema (espiral 1·D, NWT 1,5·DN1, aislado DET. 4J-1, a tope TABLE 4V-2) y los **manguitos o acoplamientos** necesarios, con sus longitudes descontadas: la boca final queda justo en el destino.
 ` },
   { id: 'cut', group: 'HVAC', title: 'Cortar, dividir y longitud del tramo', body: `
 Clic derecho sobre un **tramo recto**:
@@ -213,6 +219,7 @@ Clic derecho › **Ramal ▸** (el componente y lo que arrastra detrás):
 - Espesores rápidos 20–50 mm con los mínimos **RITE** a la vista.
 - **Ver**: translúcido (transparencia ajustable, 75 % por defecto), opaco u oculto. No se dibuja en las vistas del plano.
 - **Mediciones** por tipo y espesor: m², m³, kg y acabado; **CSV** y **BC3**.
+- **Piezas preaisladas**: el espirotubo aislado (tubo, aislado acústico, codos, te, reducción, acoplamientos y tapas) ya lleva su lana; *Aislar todo* las **omite** y lo indica, Propiedades no ofrece aislarlas y el clic derecho no muestra *Aislamiento…*.
 ![Cuadro Aislamiento](ins-dlg.webp)
 ` },
   { id: 'calc', group: 'HVAC', title: 'Calcular el tendido', body: `
@@ -290,6 +297,7 @@ Pestaña **Colocar vistas**.
 - **Sección** (con rayado; escalonada con línea quebrada), **detalle**, **auxiliar**, **partida**, **recortada**, **corte parcial**, **desarrollo de chapa** con tabla de pliegues.
 - **Mover**: arrastra; las proyectadas se enganchan a la alineación (Mayús: libre); Ctrl+arrastrar mueve en bloque.
 - **Doble clic** en una vista: escala, etiqueta, aristas ocultas, marcas de centro, CdG.
+- **Al cambiar la escala** de una vista, todo lo suyo la sigue: los **globos automáticos se vuelven a colocar** (flecha al centro visible, columnas a los lados, sin cruces) y las cotas, notas, recortes, detalles y líneas de sección se escalan; las proyectadas mantienen la alineación.
 - **Supr** borra la vista con todo lo suyo.
 ` },
   { id: 'drwdims', group: 'Dibujo', title: 'Cotas y anotaciones', body: `
@@ -300,7 +308,7 @@ Pestaña **Anotar**.
 - **Notas** multilínea (Intro = nueva línea) y texto con directriz.
 ` },
   { id: 'drwbom', group: 'Dibujo', title: 'Globos y lista de piezas', body: `
-- **Anotar › Globos automáticos**: uno por elemento de la lista de piezas, con flecha al centro visible de cada componente y sin cruces.
+- **Anotar › Globos automáticos**: uno por elemento de la lista de piezas, con flecha al centro visible de cada componente y sin cruces. Se recolocan solos al cambiar la escala de la vista.
 - **Globo** manual: clic en el componente y en la posición.
 - **Lista de piezas** ligada a una vista; misma numeración que los globos.
 - **Tablas**: de taladros, de revisiones y de pliegues.
@@ -338,6 +346,53 @@ Pestaña **Medir › Medir** (pieza y ensamblaje): clic en vértices, aristas o 
 - **Exportar**: STEP, STL, **3MF**, OBJ, **glTF**, **IFC4** (BIM, un elemento por componente), DXF, PDF, SVG.
 - **IGES** no está disponible (usa STEP).
 ` },
+  { id: 'spironwt', group: 'HVAC', title: 'Espirotubo NWT', body: `
+**HVAC › Espirotubo › NWT · codos y derivaciones / NWT · reducciones y manguitos** (o *Codos NWT*, *Derivaciones NWT*, *Reducciones / manguito NWT* en la cinta).
+- **Reducción concéntrica y excéntrica (DET. 4B-1 / 4B-2)**: macho DN1 · cordón 10 · cono **L = (DN1 − DN2) × 2** · cordón · macho DN2; la excéntrica con generatriz plana.
+- **Manguito NWT (DET. 4C-1)**: macho a · cordón central 10 · macho a.
+- **Codos (DET. 4D)**: 15°, 30°, 45°, 60° con R = DN1; **90° radio largo R1 = 1,5·DN1** (por defecto) y 90° radio corto R = DN1 (solo si no cabe el largo).
+- **Derivaciones 45° (DET. 4E-2 / 4E-3)**: L2 = 1,4·DN3 + 60 y L3 = 0,7·DN1 + 0,5·DN3 + 30; la cónica con la generatriz plana del lado de la derivación. Si la derivación es reducida, el cuadro propone **te 45° igual + reducción 4B**.
+- **Te 90° (DET. 4H-1)** y **te 90° aislada (DET. 4I-1)**: L, H, ØD1, ØD3 y masa **m** de las tablas 4H-1 / 4I-1.
+- **e** y **a** por Ø según **TABLE 4G-2** (Ø80–125: e 0,5 / a 30; Ø160–300: e 0,8 / a 40). Junta EPDM opcional; ePoints en los cordones.
+- Designación e **ID de la TABLE 4G-1** en eProperties (*COPIC CAT. ID n* en la lista de materiales).
+` },
+  { id: 'spiroins', group: 'HVAC', title: 'Espirotubo aislado', body: `
+**HVAC › Espirotubo › Aislado** (o *Codos y te aislados*, *Reducción aislada*, *Acoplamientos y tapas aisl.* en la cinta). Piezas de **doble pared** (tubo interior, lana y camisa) con medidas y **masa = m de cada tabla**.
+- **Tubo aislado / aislado acústico (DET. 4S-1 / 4T-1)**: Ød interior y ØD exterior **a ras en los dos extremos**, longitud libre hasta **3000 mm** (se escribe libremente y se limita al pulsar Intro o salir del campo). M por 3 m y COPIC; espesor e y COPIC del tubo interior según TABLE 4A-2.
+- **Codos 15–90° (DET. 4J-1…4N-1)**: L del vértice al collar, R = L / tan(θ/2), gajos con cordón y collares de 50 mm. COPIC guardado pero **oculto**.
+- **Reducción hembra-hembra (4Ñ-1)**, **acoplamiento macho (4O-1)** con machos Ød − 1 de 50 mm, **acoplamiento hembra (4P-1)**, **tapa macho (4Q-1)** y **tapa hembra (4R-1)**.
+- **Uniones a tope**: las camisas topan. Entre dos bocas hembra (tubo con tubo, tubo con codo) se pone solo el **acoplamiento aislado macho**; entre dos macho, el **acoplamiento aislado hembra**.
+- Son **piezas preaisladas**: el Aislamiento de HVAC › Ingeniería las omite.
+- **Tender hasta…** desde un tubo aislado tiende con tubos aislados, codos aislados 90° y acoplamientos.
+` },
+  { id: 'spirotight', group: 'HVAC', title: 'Conducto estanco (soldadura a tope)', body: `
+**HVAC › Espirotubo › Estanco · soldadura a tope** (o *Conducto estanco* en la cinta). Tubo de acero, **no es espirotubo**.
+- **Conducto circular estanco (TABLE 4U-2)**: Ød 80–180 → ØD 88,9–193,7 × e 3,2–5,4; longitud libre (100–6000 mm), masa = M kg/m, COPIC.
+- **Codos 90° y 45° de radio corto (TABLE 4V-2)**: ØD × e, radio a, masa y COPIC.
+- Las uniones son a tope (soldadura): no llevan manguitos. **Tender hasta…** tiende con tubos de hasta 6000 mm y codos 90° a tope.
+` },
+  { id: 'spirotake', group: 'HVAC', title: 'Medición de espirotubo por COPIC', body: `
+**HVAC › Ingeniería › Medición espirotubo** (ensamblaje).
+- **Tubos en metros** por sistema y Ø, con el desglose de tubos (p. ej. *2 × 3000 + 1 × 1500 mm*).
+- **Accesorios por unidades**, cada partida con su **COPIC**: código de 8 cifras, *CAT. ID n* (NWT de catálogo, TABLE 4G-1) o *(oculto)* en los codos aislados.
+- **Resumen**: metros por Ø, nº de accesorios y de **manguitos / acoplamientos**, **juntas EPDM** de labio por Ø (una por extremo macho con junta) y **masa total** del modelo.
+- **Exportar Excel** (hojas *Medición* y *Resumen*) y **Exportar BC3** (FIEBDC-3: un capítulo por sistema, una partida por COPIC).
+- Se actualiza solo al cambiar el ensamblaje.
+` },
+  { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.73
+- **Doble clic en espirotubo** abre su generador para editarlo; [[spirotake|Medición de espirotubo]] por COPIC con Excel y BC3.
+## 0.72
+- **Girar** también en el panel Propiedades; **manguitos automáticos** entre bocas del mismo género; aviso de Ø que no casan; **Tender hasta** con piezas de espirotubo, aislado o estanco.
+## 0.71
+- Sección **Girar** en la ventana del doble clic: eje del ePoint, ejes / planos de la pieza o globales, 15–270° y ángulo libre. Ver [[asmmove|Mover, girar y ramales]].
+## 0.70
+- Tubo aislado **a ras** (DET. 4S-1 / 4T-1) con longitud editable; **piezas preaisladas** sin aislamiento adicional; COPIC en el campo Material de la lista de materiales; TABLE 4A-2; [[spirotight|conducto estanco]] y codos a tope.
+## 0.64–0.69
+- [[spironwt|Espirotubo NWT]] (reducciones, manguito, codos, derivaciones y tes) y [[spiroins|espirotubo aislado]] (codos, te, reducción, acoplamientos y tapas); ePoints más pequeños en el 3D.
+## 0.60–0.63
+- Ventana de ayuda, ayuda dinámica (Mayús+F1), tutoriales guiados y ejemplos; nesting en la hoja 3 del plano de fabricación; globos que se recolocan al cambiar la escala.
+` },
 ];
 
 /** Consejo breve de cada tema para la ayuda dinámica */
@@ -369,20 +424,25 @@ export const TIPS: Record<string, string> = {
   asm: 'P coloca, R restringe; los ePoints con el mismo nombre se unen solos.',
   place: 'El primer componente queda fijo; con inserción espacial los siguientes entran unidos a la boca libre.',
   constrain: 'Elige las dos geometrías, revisa la vista previa y Aplicar para encadenar.',
-  asmmove: 'Clic derecho › Girar ▸ o Mover / girar con la tríada; doble clic en una flecha = mm exactos.',
+  asmmove: 'Girar en el panel Propiedades o en el doble clic: eje, punto de giro y 15–270°; Ctrl+Z deshace.',
   create: 'Clic en una boca: el centro de contenido sale con su sección; Recursivo para seguir tendiendo.',
-  bom: 'Estructurada o solo piezas; exporta a Excel.',
+  bom: 'Estructurada o solo piezas; el campo Material muestra el COPIC si la pieza lo tiene.',
   interf: 'Las interferencias se resaltan en rojo con su volumen.',
   reps: 'Los estados de modelo guardan supresiones y posiciones.',
   present: 'Explosionado automático y vídeo WebM.',
   hvac: 'Añadir: clic en una boca libre y elige la pieza; toma la sección de la boca.',
   hvacgen: 'Actualizar pieza regenera el componente en su sitio y mantiene las uniones.',
-  routeto: 'Tender hasta otra boca crea rectos y codos de 90° y la deja unida.',
+  routeto: 'Tender hasta otra boca crea rectos y codos de 90° del mismo sistema y la deja unida.',
   cut: 'Cortar aquí pone bridas + junta solo en el corte; lo de detrás no se mueve.',
   segunits: 'Máximos con bridas y juntas incluidas; la unidad se ajusta sola si los supera.',
   branch: 'Ramal = el componente y todo lo que cuelga detrás de él.',
-  spiro: 'El espirotubo no se divide con bridas: se une con manguitos.',
-  insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido.',
+  spiro: 'Doble clic sobre una pieza de espirotubo la edita; entre bocas del mismo género el manguito se pone solo.',
+  spironwt: 'e y a salen de la TABLE 4G-2; el 90° de radio largo (1,5·DN1) es el de por defecto.',
+  spiroins: 'Tubo y camisa a ras; entre dos bocas hembra se pone solo el acoplamiento aislado macho.',
+  spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
+  spirotake: 'Metros de tubo por Ø y accesorios por COPIC; exporta a Excel o BC3.',
+  whatsnew: 'Lo último: editar espirotubo con doble clic, medición por COPIC y Girar en Propiedades.',
+  insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido. Las piezas preaisladas se omiten.',
   calc: 'Define el caudal de cada terminal (clic derecho › Caudal de diseño…) y pulsa Calcular.',
   eng: 'Calcular, Soportes, Aislamiento, Holguras y Fabricación en HVAC › Ingeniería.',
   supports: 'Trapecios en horizontales, ménsulas en verticales; se rehacen al repetir.',
