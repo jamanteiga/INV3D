@@ -44,6 +44,7 @@ put('skmod', 'projsk', 'projto', 'skop');
 put('fem', 'fem');
 put('segunits', 'segunits');
 put('insulate', 'insulate');
+put('spiro', 'spirotake');
 put('pipegen', 'piping');
 put('hvacgen', 'hvac');
 put('spiro', 'spiro');
@@ -77,7 +78,7 @@ const TAB: Record<string, string> = { help: 'helpuse', sketch: 'sketch', sheet: 
 const TAB_NAME: Record<string, string> = { help: 'Ayuda', sketch: 'Boceto', sheet: 'Chapa', model: 'Modelo 3D', annotate: 'Anotar', pipe: 'Mecánica', hvac: 'HVAC', measure: 'Medir', inspect: 'Inspeccionar', tools: 'Herramientas', manage: 'Administrar', view: 'Vista', env: 'Entornos', asm: 'Ensamblar', design: 'Diseño', weld: 'Soldadura', present: 'Presentación', place: 'Colocar vistas', export: 'Exportar' };
 /** nombre de pestaña (sin tildes, minúsculas) → id */
 export const TAB_IDS: Record<string, string> = Object.fromEntries(Object.entries(TAB_NAME).map(([k, v]) => [v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), k]));
-const DLG_NAME: Record<string, string> = { insulate: 'Aislamiento', fab: 'Fabricación', segunits: 'Máximos y unidades', asmcalc: 'Calcular', routeto: 'Tender hasta', hvac: 'Generador HVAC', piping: 'Generador de tubería', spiro: 'Espirotubo', content: 'Centro de contenido', createcomp: 'Crear componente', options: 'Opciones', bom: 'Lista de materiales', params: 'Parámetros', iprops: 'eProperties', joint: 'Restringir', extrude: 'Extrusión', revolve: 'Revolución', hole: 'Agujero', fillet: 'Empalme', chamfer: 'Chaflán', occprops: 'Propiedades del componente', drwview: 'Vista base', project: 'Proyectos', newdoc: 'Nuevo', firstplace: 'Primer componente', interf: 'Interferencias', ductnet: 'Red de conductos', fem: 'Análisis de tensiones', sheetstyle: 'Estilo de chapa', flat: 'Desarrollo', shortcuts: 'Atajos de teclado' };
+const DLG_NAME: Record<string, string> = { insulate: 'Aislamiento', fab: 'Fabricación', segunits: 'Máximos y unidades', asmcalc: 'Calcular', routeto: 'Tender hasta', hvac: 'Generador HVAC', piping: 'Generador de tubería', spiro: 'Espirotubo', spirotake: 'Medición de espirotubo', content: 'Centro de contenido', createcomp: 'Crear componente', options: 'Opciones', bom: 'Lista de materiales', params: 'Parámetros', iprops: 'eProperties', joint: 'Restringir', extrude: 'Extrusión', revolve: 'Revolución', hole: 'Agujero', fillet: 'Empalme', chamfer: 'Chaflán', occprops: 'Propiedades del componente', drwview: 'Vista base', project: 'Proyectos', newdoc: 'Nuevo', firstplace: 'Primer componente', interf: 'Interferencias', ductnet: 'Red de conductos', fem: 'Análisis de tensiones', sheetstyle: 'Estilo de chapa', flat: 'Desarrollo', shortcuts: 'Atajos de teclado' };
 
 /** Tema del botón de la cinta bajo el ratón (lo fija la ficha ampliada) */
 export let hoverTopic: string | null = null;
