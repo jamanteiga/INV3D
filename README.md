@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.64.1
+## Versión 0.65.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.65**
+- **Codos NWT para espirotubo** (HVAC › Espirotubo › Codos › *Codo NWT 15–90° (DET. 4D)*): **15° (DET. 4D-1), 30° (4D-2), 45° (4D-3), 60° (4D-4)** con **R = Ø DN1**, **90° radio largo (4D-6) R1 = 1,5 × Ø DN1** (por defecto) y **90° radio corto (4D-5) R = Ø DN1** (solo cuando no cabe el largo). Curva prensada con macho **a** y cordón en cada extremo, **e** y **a** según **TABLE 4G-2**, junta EPDM opcional. Designación **TABLE 4G-1** ID 5 a 10 (*15° ELBOW R=DN1 FOR VENT. DUCT, GALVANISED STEEL*… *90° ELBOW R=1.5DN1…*, COPIC CATALOGUE). Parámetros DN1, R/R1, a y e; ePoints en los cordones.
 
 **Novedades 0.64.1**
 - **Manguito NWT para espirotubo (DET. 4C-1)** (HVAC › Espirotubo › Uniones y cierres): macho **a** · cordón central de 10 mm · macho **a** (longitud total 2a + 10), con **Ø DN1, e y a** según TABLE 4C-1 → **TABLE 4G-2** (Ø80–125: e 0,5 / a 30 → 70 mm; Ø160–300: e 0,8 / a 40 → 90 mm) y junta EPDM opcional en los dos extremos. Designación TABLE 4G-1 ID 4 *COUPLING FOR VENTILATION DUCT, GALVANISED STEEL* (COPIC CATALOGUE). ePoints en las dos caras del cordón: une dos tubos espirales.
