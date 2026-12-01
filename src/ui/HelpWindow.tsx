@@ -3,8 +3,24 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from '../core/store';
 import { HELP, type HelpTopic } from './helpdata';
+import { isPath, showMe, startTour } from './guide';
+import { TOURS, TOUR_FOR } from './tours';
+import { EXAMPLES, EXAMPLE_FOR } from './examples';
+import { askHelp, type AskHit } from './helpask';
 
-type Pane = 'toc' | 'index' | 'search';
+/** Ruta de menú clicable: 👁 muéstrame dónde · ▶ hacerlo */
+function PathLink({ text }: { text: string }) {
+  return (
+    <span className="hw-path" title="Muéstrame dónde está">
+      <b onClick={() => void showMe(text)}>{text}</b>
+      <button title="Muéstrame dónde" onClick={() => void showMe(text)}>👁</button>
+      <button title="Hacerlo: pulsa la orden por ti" onClick={() => { window.dispatchEvent(new Event('inv3d-help-min')); void showMe(text, true); }}>▶</button>
+    </span>
+  );
+}
+const firstPath = (t: HelpTopic) => { for (const m of t.body.matchAll(/\*\*([^*]+›[^*]+)\*\*/g)) if (isPath(m[1])) return m[1]; return null; };
+
+type Pane = 'toc' | 'index' | 'search' | 'tours' | 'ask';
 const DIA = /[̀-ͯ]/g;
 const nc = (c: string) => { const x = c.normalize('NFD').replace(DIA, '').toLowerCase(); return x.length === 1 ? x : c.toLowerCase(); };
 const norm = (s: string) => [...s].map(nc).join('');
@@ -24,7 +40,7 @@ function mark(t: string, q: string, k: string | number): ReactNode {
 function inline(t: string, q: string, go: (id: string) => void): ReactNode[] {
   return t.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|\[\[[a-z]+\|[^\]]+\]\])/).map((p, i) => {
     if (p.length > 2 && p.startsWith('`') && p.endsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
-    if (p.startsWith('**')) return <b key={i}>{mark(p.slice(2, -2), q, i)}</b>;
+    if (p.startsWith('**')) { const x = p.slice(2, -2); if (x.includes('›') && isPath(x)) return <PathLink key={i} text={x} />; return <b key={i}>{mark(x, q, i)}</b>; }
     if (p.length > 2 && p.startsWith('*') && p.endsWith('*')) return <i key={i}>{mark(p.slice(1, -1), q, i)}</i>;
     const L = /^\[\[([a-z]+)\|([^\]]+)\]\]$/.exec(p);
     if (L) return <a key={i} href="#" onClick={(e) => { e.preventDefault(); go(L[1]); }}>{L[2]}</a>;
@@ -79,6 +95,25 @@ export default function HelpWindow() {
   const [max, setMax] = useState(false), [min, setMin] = useState(false);
   const [pos, setPos] = useState(() => ({ x: Math.max(8, (window.innerWidth - 1000) / 2), y: Math.max(8, (window.innerHeight - 660) / 2) }));
   const [zoom, setZoom] = useState<{ src: string; cap: string } | null>(null);
+  const [aq, setAq] = useState(''), [ans, setAns] = useState<{ q: string; hits: AskHit[] } | null>(null);
+  useEffect(() => { const f = () => setMin(true); window.addEventListener('inv3d-help-min', f); return () => window.removeEventListener('inv3d-help-min', f); }, []);
+  // «Muéstrame dónde»: la ventana se aparta (o se minimiza) si tapa el botón resaltado
+  const winRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const f = (e: Event) => {
+      const r = (e as CustomEvent<DOMRect>).detail, w = winRef.current?.getBoundingClientRect(); if (!r || !w) return;
+      const hit = r.right > w.left && r.left < w.right && r.bottom > w.top && r.top < w.bottom; if (!hit) return;
+      const y = r.bottom + 56;
+      if (max || y + 200 > window.innerHeight) setMin(true); else setPos((p) => ({ ...p, y }));
+    };
+    window.addEventListener('inv3d-guide-at', f); return () => window.removeEventListener('inv3d-guide-at', f);
+  }, [max]);
+  const ask = () => { const q = aq.trim(); if (!q) return; setAns({ q, hits: askHelp(q) }); };
+  const askAI = (q: string, hits: AskHit[]) => {
+    const ctx = hits.slice(0, 3).map((h) => `### ${h.t.title}\n${h.t.body.trim()}`).join('\n\n');
+    useStore.setState({ aiOpen: true, aiAsk: { text: `Pregunta sobre cómo usar INV3D: ${q}\n\nResponde en castellano, breve y con las rutas de menú exactas, basándote en esta ayuda de INV3D (si hace falta, puedes ejecutar la orden):\n\n${ctx}`, n: Date.now() } });
+    setMin(true);
+  };
   const main = useRef<HTMLDivElement>(null);
   const index = useMemo(buildIndex, []);
   const t = HELP.find((h) => h.id === cur) ?? HELP[0];
@@ -86,10 +121,10 @@ export default function HelpWindow() {
   const go = (id: string, push = true) => {
     if (!HELP.some((h) => h.id === id) || id === cur) return;
     if (push) setHist((h) => ({ back: [...h.back, cur], fwd: [] }));
-    setCur(id); setOpen((o) => ({ ...o, [HELP.find((h) => h.id === id)!.group]: true }));
+    setAns(null); setCur(id); setOpen((o) => ({ ...o, [HELP.find((h) => h.id === id)!.group]: true }));
     main.current?.scrollTo(0, 0);
   };
-  useEffect(() => { if (!hw) return; setMin(false); if (hw.topic) { setHq(''); go(hw.topic); } else setOpen((o) => ({ ...o, [t.group]: true })); }, [hw?.n]);
+  useEffect(() => { if (!hw) return; setMin(false); if (hw.pane) setPane(hw.pane as Pane); if (hw.topic) { setHq(''); go(hw.topic); } else setOpen((o) => ({ ...o, [t.group]: true })); }, [hw?.n]);
   useEffect(() => { if (!hq || !main.current) return; main.current.querySelector('mark')?.scrollIntoView({ block: 'center' }); }, [cur, hq]);
   if (!hw) return null;
 
@@ -111,7 +146,7 @@ export default function HelpWindow() {
   const Tb = ({ icon, label, on, dis }: { icon: string; label: string; on: () => void; dis?: boolean }) => <button className="hw-tb" disabled={dis} onClick={on}><span className="hw-ti">{icon}</span>{label}</button>;
 
   return (
-    <div className={`hw ${max ? 'max' : ''} ${min ? 'min' : ''}`} style={max ? undefined : min ? { left: 8, bottom: 30, top: 'auto' } : { left: pos.x, top: pos.y }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !zoom) close(); if (e.altKey && e.key === 'ArrowLeft') back(); if (e.altKey && e.key === 'ArrowRight') fwd(); }} role="dialog" aria-label="Ayuda de INV3D">
+    <div ref={winRef} className={`hw ${max ? 'max' : ''} ${min ? 'min' : ''}`} style={max ? undefined : min ? { left: 8, bottom: 30, top: 'auto' } : { left: pos.x, top: pos.y }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !zoom) close(); if (e.altKey && e.key === 'ArrowLeft') back(); if (e.altKey && e.key === 'ArrowRight') fwd(); }} role="dialog" aria-label="Ayuda de INV3D">
       <div className="hw-title" onPointerDown={drag} onDoubleClick={() => { setMin(false); setMax(!max); }}>
         <span className="hw-logo">?</span><span className="hw-tt">Ayuda de INV3D{min ? ` — ${t.title}` : ''}</span>
         <button className="hw-wb" title={min ? 'Restaurar' : 'Minimizar'} onClick={() => setMin(!min)}>{min ? '▭' : '—'}</button>
@@ -134,6 +169,7 @@ export default function HelpWindow() {
                 <button className={pane === 'toc' ? 'on' : ''} onClick={() => setPane('toc')}>Contenido</button>
                 <button className={pane === 'index' ? 'on' : ''} onClick={() => setPane('index')}>Índice</button>
                 <button className={pane === 'search' ? 'on' : ''} onClick={() => setPane('search')}>Buscar</button>
+                <button className={pane === 'tours' ? 'on' : ''} onClick={() => setPane('tours')} title="Tutoriales guiados paso a paso">Tutoriales</button>
               </div>
               <div className="hw-pane">
                 {pane === 'toc' && <div className="hw-tree">
@@ -149,6 +185,10 @@ export default function HelpWindow() {
                   {iEntry && iEntry.ids.length > 1 && <div className="hw-found"><div className="hw-lbl">Temas encontrados:</div>{iEntry.ids.map((id) => <button key={id} onClick={() => { setHq(''); go(id); }}>📄 {HELP.find((h) => h.id === id)!.title}</button>)}</div>}
                   <button className="btn sm" disabled={!iEntry} onClick={() => { if (iEntry) { setHq(''); go(iEntry.ids[0]); } }}>Mostrar</button>
                 </div>}
+                {pane === 'tours' && <div className="hw-tours">
+                  <div className="hw-lbl">Te guían sobre la aplicación real: resaltan dónde pulsar y avanzan solos cuando lo haces. Trabajan en documentos nuevos.</div>
+                  {TOURS.map((x) => <div key={x.id} className="hw-tour"><b>🎓 {x.title}</b><span>{x.desc}</span><span className="hw-lbl">{x.steps.length} pasos · ~{x.mins} min</span><button className="btn sm pri" onClick={() => startTour(x.id)}>Empezar</button></div>)}
+                </div>}
                 {pane === 'search' && <div className="hw-col">
                   <label className="hw-lbl">Escriba la palabra que desea buscar:</label>
                   <div className="hw-srow"><input value={sq} autoFocus onChange={(e) => setSq(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') search(); }} /><button className="btn sm" onClick={search}>Enumerar temas</button></div>
@@ -161,10 +201,32 @@ export default function HelpWindow() {
             </div>
           )}
           <div className="hw-main" ref={main}>
+            <div className="hw-ask"><span>❓</span><input placeholder="Pregunta a la ayuda… p. ej. ¿cómo corto un tramo con bridas?" value={aq} onChange={(e) => setAq(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') ask(); }} /><button className="btn sm" onClick={ask}>Preguntar</button></div>
+            {ans ? <div className="hw-ans">
+              <h2>Respuesta a «{ans.q}»</h2>
+              {!ans.hits.length && <p>No encuentro nada en la ayuda. Prueba con otras palabras o pregunta a la IA.</p>}
+              {ans.hits.slice(0, 4).map((h, i) => <div key={h.t.id} className={`hw-hit ${i === 0 ? 'best' : ''}`}>
+                <a href="#" onClick={(e) => { e.preventDefault(); go(h.t.id); }}>{i === 0 ? '⭐ ' : ''}{h.t.title}</a><span className="hw-lbl"> · {h.t.group}</span>
+                <ul>{h.lines.map((l, j) => <li key={j}>{inline(l, '', go)}</li>)}</ul>
+                <div className="hw-acts">
+                  <button className="btn sm" onClick={() => go(h.t.id)}>Leer el tema</button>
+                  {firstPath(h.t) && <button className="btn sm" onClick={() => void showMe(firstPath(h.t)!)}>👁 Muéstrame dónde</button>}
+                  {TOUR_FOR[h.t.id] && <button className="btn sm" onClick={() => startTour(TOUR_FOR[h.t.id])}>🎓 Tutorial</button>}
+                </div>
+              </div>)}
+              <div className="hw-acts"><button className="btn sm pri" onClick={() => askAI(ans.q, ans.hits)} title="Abre el asistente IA con tu pregunta y estos temas de la ayuda">🤖 Preguntar a la IA</button><button className="btn sm" onClick={() => setAns(null)}>Volver al tema</button></div>
+            </div> : <>
             <div className="hw-crumb">{t.group} › {t.title}</div>
             <h2>{mark(t.title, hq, 't')}</h2>
+            {(TOUR_FOR[t.id] || EXAMPLE_FOR[t.id] || firstPath(t)) && <div className="hw-acts top">
+              {firstPath(t) && <button className="btn sm" title={firstPath(t)!} onClick={() => void showMe(firstPath(t)!)}>👁 Muéstrame dónde</button>}
+              {firstPath(t) && <button className="btn sm" title={`Pulsa ${firstPath(t)} por ti`} onClick={() => { setMin(true); void showMe(firstPath(t)!, true); }}>▶ Hacerlo</button>}
+              {TOUR_FOR[t.id] && <button className="btn sm pri" onClick={() => startTour(TOUR_FOR[t.id])}>🎓 Tutorial: {TOURS.find((x) => x.id === TOUR_FOR[t.id])!.title}</button>}
+              {EXAMPLE_FOR[t.id] && <button className="btn sm" title="Crea un documento nuevo de práctica (no toca los tuyos)" onClick={() => { setMin(true); void EXAMPLES[EXAMPLE_FOR[t.id]].run(); }}>🧪 Abrir ejemplo</button>}
+            </div>}
             <Body t={t} q={hq} go={(id) => { setHq(''); go(id); }} zoom={(src, cap) => setZoom({ src, cap })} />
             <div className="hw-rel"><b>Temas relacionados</b>{HELP.filter((h) => h.group === t.group && h.id !== t.id).concat(HELP.filter((h) => t.body.includes(`[[${h.id}|`))).filter((h, i, a) => a.indexOf(h) === i).map((h) => <a key={h.id} href="#" onClick={(e) => { e.preventDefault(); setHq(''); go(h.id); }}>{h.title}</a>)}</div>
+            </>}
           </div>
         </div>
         <div className="hw-status">{hq ? `Resaltado: «${sq}»` : 'Listo'}<span className="grow" />{HELP.findIndex((h) => h.id === cur) + 1} / {HELP.length}</div>

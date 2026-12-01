@@ -28,6 +28,11 @@ Se abre desde la pestaña **Ayuda** de la cinta (*Ayuda de INV3D*), el botón **
 - **Buscar**: escribe una o varias palabras y **Enumerar temas** (o Intro). Los temas se ordenan por número de apariciones y las coincidencias se **resaltan** en el texto. No distingue mayúsculas ni tildes.
 - **Atrás / Adelante** (Alt+← / Alt+→), **Inicio**, **Ocultar** el panel izquierdo, **Imprimir** el tema y **Ventana aparte**: toda la ayuda en una ventana del navegador.
 - **Imágenes**: clic para verlas ampliadas.
+## Ayuda interactiva
+- **Rutas clicables**: en los temas, las rutas de menú en azul (p. ej. **HVAC › Ingeniería › Aislamiento**) abren esa pestaña y **resaltan el botón** (👁); con ▶ lo pulsan por ti.
+- En cada tema: **Muéstrame dónde**, **Hacerlo**, **Tutorial** y **Abrir ejemplo** (documento de práctica nuevo, sin tocar los tuyos).
+- **Tutoriales** (pestaña Tutoriales de esta ventana o **Ayuda › Tutoriales**): te guían sobre la aplicación real, resaltan dónde pulsar y avanzan solos cuando haces cada paso. *Hacerlo por mí* pulsa el botón; *Saltar* pasa al siguiente.
+- **Pregunta a la ayuda** (caja ❓ arriba del tema): escribe la pregunta con tus palabras; salen los temas y renglones que la responden, con *Muéstrame dónde* y *Tutorial*. **Preguntar a la IA** la pasa al asistente IA junto con esos temas.
 ## Ayuda dinámica
 - **Mayús+F1** (o **Ayuda › Ayuda contextual**) abre el tema del cuadro abierto, la orden activa o la pestaña de la cinta. Con el ratón sobre un botón de la cinta, abre el tema de ese botón.
 - **?** en la barra de título de cada cuadro de diálogo y de cada operación: su tema.

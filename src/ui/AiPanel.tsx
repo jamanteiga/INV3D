@@ -62,6 +62,13 @@ export default function AiPanel() {
   useEffect(() => { if (open && (key || info.keyOptional) && (!info.needsBase || base) && !models.length) loadModels(prov, key, base).catch((e) => push({ role: 'error', text: (e as Error).message })); }, [open, prov, key, base]);
   useEffect(() => { list.current?.scrollTo({ top: 1e9, behavior: 'smooth' }); }, [msgs, ask]);
   useEffect(() => { if (open) setTimeout(() => ta.current?.focus(), 50); }, [open]);
+  // pregunta enviada desde la ayuda (Ayuda › Preguntar a la IA)
+  const aiAsk = useStore((st) => st.aiAsk);
+  useEffect(() => {
+    if (!aiAsk || !open) return;
+    useStore.setState({ aiAsk: null });
+    if (ready) void send(aiAsk.text); else { setQ(aiAsk.text); setShowCfg(true); }
+  }, [aiAsk?.n, open]);
   if (!open) return null;
 
   const push = (m: ChatMsg) => setMsgs((x) => [...x, m]);

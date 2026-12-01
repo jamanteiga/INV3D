@@ -885,6 +885,14 @@ export default function Ribbon() {
             <Big icon="target" label="Ayuda contextual" kbd="Mayús+F1" onClick={() => openHelp(helpContext(false).topic)} title="Abre la ayuda de lo que estás haciendo: cuadro abierto, orden activa o pestaña de la cinta (Mayús+F1)" />
             <Big icon="eye" label="Ayuda dinámica" active={!!s.settings.dynHelp} onClick={() => s.set({ settings: { ...s.settings, dynHelp: !s.settings.dynHelp } })} title="Panel bajo Propiedades que cambia solo con lo que haces" />
           </Group>
+          <Group label="Aprender">
+            <Big icon="play" label="Tutoriales" onClick={() => openHelp(undefined, 'tours')} title="Tutoriales guiados: resaltan dónde pulsar y avanzan solos cuando lo haces" />
+            <Col>
+              <Small icon="assembly" label="Ejemplo HVAC" onClick={() => void import('./examples').then((m) => m.exampleHvac())} title="Crea un ensamblaje HVAC de práctica (documento nuevo sin guardar)" />
+              <Small icon="part" label="Ejemplo de pieza" onClick={() => void import('./examples').then((m) => m.examplePart())} title="Crea una pieza de chapa de práctica" />
+              <Small icon="find" label="Pregunta a la ayuda" onClick={() => openHelp()} title="Escribe tu pregunta arriba en la ventana de ayuda" />
+            </Col>
+          </Group>
           <Group label="Temas">
             <Col>
               <Small icon="home" label="Primeros pasos" onClick={() => openHelp('start')} />
