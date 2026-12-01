@@ -331,6 +331,16 @@ export default function Ribbon() {
               <Small icon="hbranch" label="Te / injerto" onClick={() => s.open({ kind: 'spiro', sk: 'tee' })} title="Te 90°, te 45°, cruz y toma de silla" />
               <Small icon="htrans" label="Reducción" onClick={() => s.open({ kind: 'spiro', sk: 'reducer' })} title="Reducciones concéntricas y excéntricas" />
             </Col>
+            <Col>
+              <Small icon="helbow" label="Codos NWT" onClick={() => s.open({ kind: 'spiro', sk: 'elbowNwt' })} title="Codos NWT 15–90° (DET. 4D), R = DN1 / R1 = 1,5·DN1" />
+              <Small icon="hbranch" label="Derivaciones NWT" onClick={() => s.open({ kind: 'spiro', sk: 'branchNwt' })} title="Derivaciones 45° NWT (DET. 4E-2), cónicas (4E-3) y te 90° (4H-1)" />
+              <Small icon="htrans" label="Reducciones / manguito NWT" onClick={() => s.open({ kind: 'spiro', sk: 'reducerNwt' })} title="Reducciones NWT concéntrica y excéntrica (DET. 4B) y manguito NWT (4C-1)" />
+            </Col>
+            <Col>
+              <Small icon="hins" label="Codos y te aislados" onClick={() => s.open({ kind: 'spiro', sk: 'elbowIns' })} title="Tubo aislado, codos aislados 15–90° (DET. 4J…4N) y te 90° aislada (4I-1)" />
+              <Small icon="htrans" label="Reducción aislada" onClick={() => s.open({ kind: 'spiro', sk: 'reducerIns' })} title="Reducción aislada hembra-hembra (DET. 4Ñ-1)" />
+              <Small icon="hcap" label="Acoplamientos y tapas aisl." onClick={() => s.open({ kind: 'spiro', sk: 'couplingInsM' })} title="Acoplamientos aislados macho / hembra (DET. 4O-1, 4P-1) y tapas aisladas macho / hembra (4Q-1, 4R-1)" />
+            </Col>
           </Group>
                     <Group label="Cálculo"><Big icon="hcalc" label="Dimensionar" onClick={() => s.open({ kind: 'ductcalc' })} title="Dimensionado de conductos por pérdida de carga o velocidad (Darcy-Weisbach / Colebrook)" /></Group>
         </>); })()}

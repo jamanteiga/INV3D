@@ -23,20 +23,24 @@ export function spigotL(D: number) { return D <= 250 ? 40 : D <= 630 ? 60 : 80; 
 export type SpiroKind =
   | 'tube' | 'elbow' | 'tee' | 'tee45' | 'cross' | 'saddle' | 'reducer' | 'reducerEcc'
   | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap'
-  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone' | 'tee90Nwt' | 'tee90NwtIns' | 'elbowIns';
+  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone' | 'tee90Nwt' | 'tee90NwtIns' | 'elbowIns' | 'reducerIns' | 'couplingInsM' | 'couplingInsF' | 'capInsM';
 
 export const SPIRO_KINDS: Record<SpiroKind, string> = {
-  tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa extremo aislado hembra', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
-  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', tee90Nwt: 'Te 90° NWT (DET. 4H-1)', tee90NwtIns: 'Te 90° NWT aislada (DET. 4I-1)', elbowIns: 'Codo aislado 15–90° (DET. 4J…4N)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
+  tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa (end cap) aislada hembra (DET. 4R-1)', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
+  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', tee90Nwt: 'Te 90° NWT (DET. 4H-1)', tee90NwtIns: 'Te 90° NWT aislada (DET. 4I-1)', elbowIns: 'Codo aislado 15–90° (DET. 4J…4N)', reducerIns: 'Reducción aislada hembra-hembra (DET. 4Ñ-1)', couplingInsM: 'Acoplamiento aislado macho (DET. 4O-1)', couplingInsF: 'Acoplamiento aislado hembra (DET. 4P-1)', capInsM: 'Tapa (end cap) aislada macho (DET. 4Q-1)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
   capM: 'Tapón macho (para tubo)', capF: 'Tapón hembra (para accesorio)', clamp: 'Abrazadera de suspensión', damper: 'Compuerta de regulación', roofcap: 'Sombrerete (terminal de cubierta)',
 };
 export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
-  ['Tubo', ['tube', 'tubeIns', 'tubeAcu']],
-  ['Codos', ['elbow', 'elbowNwt', 'elbowIns']],
-  ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle', 'branchNwt', 'branchNwtCone', 'tee90Nwt', 'tee90NwtIns']],
-  ['Reducciones', ['reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc']],
-  ['Uniones y cierres', ['nipple', 'nippleNwt', 'sleeve', 'capM', 'capF', 'capIns']],
+  ['Tubo', ['tube']],
+  ['Codos', ['elbow']],
+  ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle']],
+  ['Reducciones', ['reducer', 'reducerEcc']],
+  ['Uniones y cierres', ['nipple', 'sleeve', 'capM', 'capF']],
   ['Soportes y terminales', ['clamp', 'damper', 'roofcap']],
+  ['NWT · codos y derivaciones (4D, 4E, 4H)', ['elbowNwt', 'branchNwt', 'branchNwtCone', 'tee90Nwt']],
+  ['NWT · reducciones y manguitos (4B, 4C)', ['reducerNwt', 'reducerNwtEcc', 'nippleNwt']],
+  ['Aislado · tubo, codos y te (4I–4N)', ['tubeIns', 'tubeAcu', 'elbowIns', 'tee90NwtIns']],
+  ['Aislado · reducción, acoplamientos y tapas (4Ñ–4R)', ['reducerIns', 'couplingInsM', 'couplingInsF', 'capInsM', 'capIns']],
 ];
 /** Accesorios con segundo diámetro */
 export const SPIRO_D2: SpiroKind[] = ['tee', 'tee45', 'cross', 'saddle', 'reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc'];
@@ -656,6 +660,82 @@ export const INS_ELBOW: Record<number, { det: string; rows: [number, number, num
 };
 /** Mostrar el código COPIC de los codos aislados (oculto hasta nuevo aviso) */
 export const SHOW_INS_ELBOW_COPIC = false;
+/** TABLE 4Ñ-1 · reducción aislada hembra-hembra: [Ød1, Ød2, ØD1, ØD2, L (cono), m kg] */
+export const INS_RED: [number, number, number, number, number, number][] = [
+  [100, 80, 132, 112, 26, 0.32],
+  [125, 80, 157, 112, 36, 0.41],
+  [125, 100, 157, 132, 27, 0.39],
+  [160, 80, 192, 112, 55, 0.63],
+  [160, 100, 192, 132, 46, 0.56],
+  [160, 125, 192, 157, 34, 0.54],
+  [180, 80, 200, 112, 167, 1.10],
+  [180, 100, 200, 132, 140, 1.03],
+  [180, 125, 200, 157, 106, 0.95],
+  [180, 160, 200, 192, 58, 0.77],
+  [200, 80, 232, 112, 195, 1.34],
+  [200, 100, 232, 132, 52, 0.78],
+  [200, 125, 232, 157, 55, 0.76],
+  [200, 160, 232, 192, 39, 0.68],
+  [200, 180, 232, 200, 58, 0.86],
+  [224, 80, 260, 112, 232, 1.51],
+  [224, 100, 260, 132, 200, 1.59],
+  [224, 125, 260, 157, 166, 1.50],
+  [224, 160, 260, 192, 118, 1.29],
+  [224, 180, 260, 200, 90, 1.13],
+  [224, 200, 260, 232, 63, 1.02],
+  [250, 80, 280, 112, 267, 1.98],
+  [250, 100, 280, 132, 75, 2.09],
+  [250, 125, 280, 157, 70, 1.36],
+  [250, 160, 280, 192, 60, 1.17],
+  [250, 180, 280, 200, 126, 1.79],
+  [250, 200, 280, 232, 42, 1.10],
+  [250, 224, 280, 260, 29, 1.14],
+  [280, 80, 315, 112, 314, 2.31],
+  [280, 100, 315, 132, 282, 2.39],
+  [280, 125, 315, 157, 243, 2.54],
+  [280, 160, 315, 192, 195, 2.32],
+  [280, 180, 315, 200, 167, 2.16],
+  [280, 200, 315, 232, 140, 2.05],
+  [280, 224, 315, 260, 107, 1.89],
+  [280, 250, 315, 280, 71, 1.83],
+  [300, 80, 355, 112, 345, 2.65],
+  [300, 100, 355, 132, 314, 2.73],
+  [300, 125, 355, 157, 270, 2.93],
+  [300, 160, 355, 192, 222, 2.7],
+  [300, 180, 355, 200, 195, 2.53],
+  [300, 200, 355, 232, 167, 2.43],
+  [300, 224, 355, 260, 135, 2.25],
+  [300, 250, 355, 280, 99, 2.08],
+  [300, 280, 355, 315, 58, 2.05],
+];
+/** TABLE 4O-1 · acoplamiento aislado macho: [Ød1, ØD1, m] · TABLE 4P-1 · hembra: [Ød1, ØD1, L, m] · TABLE 4Q-1 · tapa macho: [Ød, ØD, L, m] · TABLE 4R-1 · tapa hembra: [Ød, ØD, m] */
+export const INS_CPL_M: [number, number, number][] = [[80, 112, 0.2], [100, 132, 0.25], [125, 157, 0.31], [160, 192, 0.38], [180, 200, 0.41], [200, 232, 0.51], [224, 260, 0.6], [250, 280, 0.92], [280, 315, 1.1], [300, 355, 1.13]];
+export const INS_CPL_F: [number, number, number, number][] = [[80, 112, 97, 0.29], [100, 132, 97, 0.32], [125, 157, 97, 0.38], [160, 192, 97, 0.47], [180, 200, 97, 0.54], [200, 232, 97, 0.57], [224, 260, 97, 0.72], [250, 280, 139, 1.13], [280, 315, 139, 1.2], [300, 355, 139, 1.27]];
+export const INS_CAP_M: [number, number, number, number][] = [[80, 112, 60, 0.22], [100, 132, 60, 0.26], [125, 157, 60, 0.35], [160, 192, 60, 0.46], [180, 200, 60, 0.54], [200, 232, 60, 0.67], [224, 260, 60, 0.82], [250, 280, 80, 0.96], [280, 315, 80, 1.23], [300, 355, 80, 1.3]];
+export const INS_CAP_F: [number, number, number][] = [[80, 112, 0.23], [100, 132, 0.27], [125, 157, 0.35], [160, 192, 0.48], [180, 200, 0.6], [200, 232, 0.67], [224, 260, 0.78], [250, 280, 1.0], [280, 315, 1.25], [300, 355, 1.36]];
+/** Encaje de los tubos aislados: el tubo interior sobresale 50 mm (hembras: zócalo de 50; machos: 50 de tubo interior saliente) */
+export const INS_SOCK = 50;
+/** Acoplamiento macho: tramo central con camisa entre los dos machos (no acotado en el DET. 4O-1) */
+export const INS_CPL_M_MID = 60;
+const Aann = (o: number, i: number) => (Math.PI / 4) * (o * o - i * i);
+const frustum = (L: number, a: number, b: number) => (Math.PI / 12) * L * (a * a + a * b + b * b);
+const INS_WALL = 1; // pared del tubo interior en los machos (equivalente)
+export const insPartVol = {
+  red: (r: (typeof INS_RED)[number]) => (Aann(r[2], r[0]) * INS_SOCK + Aann(r[3], r[1]) * INS_SOCK + frustum(r[4], r[2], r[3]) - frustum(r[4], r[0], r[1])) * 1e-9,
+  cplM: (r: (typeof INS_CPL_M)[number]) => (Aann(r[1], r[0]) * INS_CPL_M_MID + Aann(r[0], r[0] - 2 * INS_WALL) * 2 * INS_SOCK + Aann(r[1] + 6, r[1]) * 4 + 2 * Aann(r[0] + 3, r[0]) * 6) * 1e-9,
+  cplF: (r: (typeof INS_CPL_F)[number]) => Aann(r[1], r[0]) * r[2] * 1e-9,
+  capM: (r: (typeof INS_CAP_M)[number]) => ((Math.PI / 4) * (r[1] + 4) ** 2 * 2 + Aann(r[1], r[0]) * Math.max(10, r[2] - INS_SOCK - 2) + Aann(r[0], r[0] - 2 * INS_WALL) * INS_SOCK) * 1e-9,
+  capF: (r: (typeof INS_CAP_F)[number]) => (Aann(r[1] + 1, r[0]) * 1 + Aann(r[1] + 1, r[1]) * 30 + Aann(r[0] + 3, r[0]) * 30) * 1e-9,
+};
+export const insPartMat = (what: string, d: number, D: number, d2?: number) => `${what} aislad${what.endsWith('a') || what.startsWith('Red') ? 'a' : 'o'} Ø${d}${d2 ? `/Ø${d2}` : ''}/${D} (equivalente)`;
+{
+  const reg = (name: string, m: number, v: number) => { if (!MATERIALS.some((x) => x.name === name)) MATERIALS.push({ name, density: Math.round(m / v), color: '#c9cdd2' }); };
+  for (const r of INS_RED) reg(insPartMat('Reducción', r[0], r[2], r[1]), r[5], insPartVol.red(r));
+  for (const r of INS_CPL_M) reg(insPartMat('Acoplamiento macho', r[0], r[1]), r[2], insPartVol.cplM(r));
+  for (const r of INS_CPL_F) reg(insPartMat('Acoplamiento hembra', r[0], r[1]), r[3], insPartVol.cplF(r));
+  for (const r of INS_CAP_M) reg(insPartMat('Tapa macho', r[0], r[1]), r[3], insPartVol.capM(r));
+  for (const r of INS_CAP_F) reg(insPartMat('Tapa hembra', r[0], r[1]), r[2], insPartVol.capF(r));
+}
 export const INS_ELBOW_COLLAR = 50;
 /** Nº de piezas (gajos) según los detalles: 15° y 30° → 2, 45° y 60° → 3, 90° → 4 */
 export const insElbowGores = (ang: number) => (ang <= 30 ? 2 : ang <= 60 ? 3 : 4);
@@ -746,15 +826,82 @@ function makeInsElbow(s: SpiroSpec): PartDoc {
   ];
   return dd;
 }
+const insEp = (id: string, d: number, point: V3, dir: V3): EPoint => ({ id, name: `Espirotubo Ø${d}`, kind: 'insert', point, dir, radius: d / 2,
+  mouth: { shape: 'round', W: d, H: d, D: d, xdir: [1, 0, 0], male: false, spiral: true } });
+const kgs = (m: number) => String(m).replace('.', ',');
+/** Reducción aislada hembra-hembra (DET. 4Ñ-1): zócalo ØD1/Ød1 50 · cono L · zócalo ØD2/Ød2 50 */
+function makeInsReducer(s: SpiroSpec): PartDoc {
+  const r = INS_RED.find((x) => x[0] === s.D && x[1] === (s.D2 ?? 0));
+  if (!r) throw new Error(`Reducción aislada: Ød1 ${s.D} / Ød2 ${s.D2} fuera de la TABLE 4Ñ-1`);
+  const [d1, d2, D1, D2, L, m] = r, S = INS_SOCK, b = new B();
+  b.ext('Zócalo DN1', XY(), [circ(D1)], S);
+  const o1 = b.sketch('Cono exterior 1', XY(S), [circ(D1)]), o2 = b.sketch('Cono exterior 2', XY(S + L), [circ(D2)]);
+  b.f.push({ id: 'lfo', name: 'Cono', type: 'loft', sections: [o1, o2], ruled: true, op: 'join' });
+  b.ext('Zócalo DN2', XY(S + L), [circ(D2)], S);
+  b.ext('Interior DN1', XY(-1), [circ(d1)], S + 1, 'cut');
+  const i1 = b.sketch('Cono interior 1', XY(S), [circ(d1)]), i2 = b.sketch('Cono interior 2', XY(S + L), [circ(d2)]);
+  b.f.push({ id: 'lfi', name: 'Interior cono', type: 'loft', sections: [i1, i2], ruled: true, op: 'cut' });
+  b.ext('Interior DN2', XY(S + L), [circ(d2)], S + 1, 'cut');
+  b.ext('Cordón', XY(S - 6), [circ(D1 + 6), circ(D1 - 2)], 4);
+  const d = doc(s, `ESP-REDAIS-Ø${d1}-Ø${d2}`, `Reducción aislada hembra-hembra Ød1 ${d1} / Ød2 ${d2} · ØD1 ${D1} / ØD2 ${D2} · L ${L} mm · zócalos ${S} mm · m ${kgs(m)} kg (DET. 4Ñ-1, TABLE 4Ñ-1)`,
+    [['d1', d1, 'Ø interior entrada'], ['d2', d2, 'Ø interior salida'], ['D1', D1, 'Ø exterior entrada'], ['D2', D2, 'Ø exterior salida'], ['L', L, 'Cono (TABLE 4Ñ-1)']]);
+  d.iProperties.material = insPartMat('Reducción', d1, D1, d2); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
+  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1]), insEp('ep2', d2, [0, 0, L + S], [0, 0, 1])];
+  return d;
+}
+/** Acoplamiento aislado macho (DET. 4O-1): tubo interior Ød1 saliente 50 a cada lado · camisa ØD1 en el centro */
+function makeInsCouplingM(s: SpiroSpec): PartDoc {
+  const r = INS_CPL_M.find((x) => x[0] === s.D); if (!r) throw new Error(`Acoplamiento aislado macho: Ød1 ${s.D} fuera de la TABLE 4O-1`);
+  const [d1, D1, m] = r, S = INS_SOCK, J = INS_CPL_M_MID, Lt = 2 * S + J, b = new B();
+  b.ext('Tubo interior (machos)', XY(), [circ(d1), circ(d1 - 2 * INS_WALL)], Lt);
+  b.ext('Camisa y aislamiento', XY(S), [circ(D1), circ(d1 - 0.2)], J);
+  b.ext('Cordón central', XY(S + J / 2 - 2), [circ(D1 + 6), circ(D1 - 2)], 4);
+  for (const z of [8, Lt - 14]) b.ext('Junta EPDM', XY(z), [circ(d1 + 3), circ(d1 - 0.2)], 6);
+  const d = doc(s, `ESP-ACOPAIS-M-Ø${d1}`, `Acoplamiento aislado macho Ød1 ${d1} / ØD1 ${D1} · machos ${S} mm · L ${Lt} mm · m ${kgs(m)} kg (DET. 4O-1, TABLE 4O-1)`,
+    [['d1', d1, 'Ø nominal'], ['D1', D1, 'Ø exterior aislado']]);
+  d.iProperties.material = insPartMat('Acoplamiento macho', d1, D1); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
+  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, 0], [0, 0, -1]), insEp('ep2', d1, [0, 0, Lt], [0, 0, 1])];
+  return d;
+}
+/** Acoplamiento aislado hembra (DET. 4P-1): camisa ØD1 y tubo Ød1 de longitud L con nervio central; recibe los tubos interiores salientes */
+function makeInsCouplingF(s: SpiroSpec): PartDoc {
+  const r = INS_CPL_F.find((x) => x[0] === s.D); if (!r) throw new Error(`Acoplamiento aislado hembra: Ød1 ${s.D} fuera de la TABLE 4P-1`);
+  const [d1, D1, L, m] = r, b = new B();
+  b.ext('Camisa, aislamiento y tubo', XY(), [circ(D1), circ(d1)], L);
+  b.ext('Nervio central', XY(L / 2 - 3), [circ(d1 + 0.2), circ(d1 - 8)], 6);
+  const d = doc(s, `ESP-ACOPAIS-H-Ø${d1}`, `Acoplamiento aislado hembra Ød1 ${d1} / ØD1 ${D1} · L ${L} mm · m ${kgs(m)} kg (DET. 4P-1, TABLE 4P-1)`,
+    [['d1', d1, 'Ø nominal'], ['D1', D1, 'Ø exterior aislado'], ['L', L, 'Longitud (TABLE 4P-1)']]);
+  d.iProperties.material = insPartMat('Acoplamiento hembra', d1, D1); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
+  d.features = b.f;
+  const S = Math.min(INS_SOCK, L / 2);
+  d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1]), insEp('ep2', d1, [0, 0, L - S], [0, 0, 1])];
+  return d;
+}
+/** Tapa (end cap) aislada macho (DET. 4Q-1): fondo ØD, camisa con aislamiento y tubo interior Ød saliente 50 mm; longitud total L */
+function makeInsCapM(s: SpiroSpec): PartDoc {
+  const r = INS_CAP_M.find((x) => x[0] === s.D); if (!r) throw new Error(`Tapa aislada macho: Ød ${s.D} fuera de la TABLE 4Q-1`);
+  const [dn, D, L, m] = r, S = INS_SOCK, b = new B();
+  b.ext('Fondo', XY(), [circ(D + 4)], 2);
+  b.ext('Camisa y aislamiento', XY(2), [circ(D), circ(dn - 0.2)], Math.max(10, L - S - 2));
+  b.ext('Tubo interior (macho)', XY(L - S), [circ(dn), circ(dn - 2 * INS_WALL)], S);
+  b.ext('Junta EPDM', XY(L - 14), [circ(dn + 3), circ(dn - 0.2)], 6);
+  const d = doc(s, `ESP-TAPAIS-M-Ø${dn}`, `Tapa (end cap) aislada macho Ød ${dn} / ØD ${D} · L ${L} mm · macho ${S} mm · m ${kgs(m)} kg (DET. 4Q-1, TABLE 4Q-1)`,
+    [['d', dn, 'Ø nominal'], ['D', D, 'Ø exterior aislado'], ['L', L, 'Longitud (TABLE 4Q-1)']]);
+  d.iProperties.material = insPartMat('Tapa macho', dn, D); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
+  d.features = b.f; d.epoints = [insEp('ep1', dn, [0, 0, L], [0, 0, 1])];
+  return d;
+}
 /** Tapa de extremo para tubo aislado, hembra (detalle 4R-1): cierra la lana entre el tubo interior y la camisa, con collar de 30 mm */
 function makeInsCap(s: SpiroSpec): PartDoc {
   const row = INS_SPIRO.find((r) => r.d === s.D); if (!row) throw new Error(`Tapa de tubo aislado: Ø${s.D} no está en la tabla`);
+  const tf = INS_CAP_F.find((x) => x[0] === s.D);
   const t = 0.5, b = new B();
   b.ext('Fondo anular', XY(), [circ(row.D + 2 * t), circ(row.d)], 1);
   b.ext('Collar exterior', XY(), [circ(row.D + 2 * t), circ(row.D)], 30, 'join');
   b.ext('Collar interior', XY(), [circ(row.d + 2 * t + 2), circ(row.d)], 30, 'join');
-  const d = doc(s, `ESP-TAPAIS-Ø${row.d}/${row.D}`, `Tapa extremo aislado hembra Ød ${row.d} / ØD ${row.D} · collar 30 mm · chapa ${dec(t)} mm`, [['d', row.d, 'Diámetro interior'], ['D', row.D, 'Diámetro exterior']]);
+  const d = doc(s, `ESP-TAPAIS-Ø${row.d}/${row.D}`, `Tapa (end cap) aislada hembra Ød ${row.d} / ØD ${row.D} · collar 30 mm · chapa ${dec(t)} mm${tf ? ` · m ${kgs(tf[2])} kg` : ''} (DET. 4R-1, TABLE 4R-1)`, [['d', row.d, 'Diámetro interior'], ['D', row.D, 'Diámetro exterior']]);
   d.features = b.f;
+  if (tf) d.iProperties.material = insPartMat('Tapa hembra', tf[0], tf[1]);
   d.epoints = [{ id: 'ep1', name: `Espirotubo Ø${row.d}`, kind: 'insert', point: [0, 0, 0], dir: [0, 0, -1], radius: row.d / 2, mouth: { shape: 'round', W: row.d, H: row.d, D: row.d, xdir: [1, 0, 0], male: false, spiral: true } }];
   return d;
 }
@@ -775,6 +922,10 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
     case 'tubeIns': case 'tubeAcu': return makeInsTube(s);
     case 'capIns': return makeInsCap(s);
     case 'elbowIns': return makeInsElbow(s);
+    case 'reducerIns': return makeInsReducer(s);
+    case 'couplingInsM': return makeInsCouplingM(s);
+    case 'couplingInsF': return makeInsCouplingF(s);
+    case 'capInsM': return makeInsCapM(s);
     case 'elbow': return makeElbow(s, t);
     case 'tee': case 'tee45': case 'cross': return makeTee(s, t);
     case 'saddle': return makeSaddle(s, t);

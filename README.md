@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.68.0
+## Versión 0.69.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,15 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.69**
+- **Espirotubo aislado**, en HVAC › Espirotubo › *Aislado · reducción, acoplamientos y tapas*, con medidas y **masa = m de cada tabla**:
+  - **Reducción aislada hembra-hembra (DET. 4Ñ-1)**: zócalos ØD1/Ød1 y ØD2/Ød2 de 50 mm y cono L (TABLE 4Ñ-1, 45 combinaciones).
+  - **Acoplamiento aislado macho (DET. 4O-1)**: tubo interior Ød1 saliente 50 mm a cada lado y tramo central con camisa ØD1.
+  - **Acoplamiento aislado hembra (DET. 4P-1)**: camisa ØD1 y tubo Ød1 de longitud L (97/139) con nervio central.
+  - **Tapa (end cap) aislada macho (DET. 4Q-1)**: fondo, camisa y macho de 50 mm, longitud L (60/80).
+  - **Tapa aislada hembra (DET. 4R-1)**: la tapa existente toma ahora la masa de la TABLE 4R-1.
+- **Catálogo de espirotubo reordenado** por familias: EN 1506, **NWT · codos y derivaciones (4D, 4E, 4H)**, **NWT · reducciones y manguitos (4B, 4C)**, **Aislado · tubo, codos y te (4I–4N)** y **Aislado · reducción, acoplamientos y tapas (4Ñ–4R)**. Accesos directos en la cinta (HVAC › Espirotubo comercial: *Codos NWT*, *Derivaciones NWT*, *Reducciones / manguito NWT*, *Codos y te aislados*, *Reducción aislada*, *Acoplamientos y tapas aisl.*) y en el centro de contenido de **Añadir / Crear** (grupos *Espirotubo NWT* y *Espirotubo aislado*).
 
 **Novedades 0.68**
 - **Codos aislados para espirotubo** (HVAC › Espirotubo › Codos › *Codo aislado 15–90° (DET. 4J…4N)*): **90° (DET. 4J-1), 60° (4K-1), 45° (4L-1), 30° (4M-1) y 15° (4N-1)**, Ød 80–300 con su ØD exterior, **L** (del vértice al collar) y **m** de las tablas **4J-1…4N-1**. Radio R = L / tan(θ/2), gajos con cordón en cada junta (2, 3 o 4 según el ángulo) y collar de 50 mm en cada boca (recibe el tubo interior del tubo aislado, que sobresale 50 mm: las camisas quedan a tope). **Masa del modelo = m de la tabla** (material equivalente). Código **COPIC** guardado pero **oculto** hasta nuevo aviso.

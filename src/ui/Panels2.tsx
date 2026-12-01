@@ -801,6 +801,14 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
         <div className="cc-grid">
           {([['Espirotubo', 'tube'], ['Codo 15-90°', 'elbow'], ['Te / injerto', 'tee'], ['Reducción', 'reducer'], ['Manguito macho', 'nipple'], ['Manguito hembra', 'sleeve'], ['Compuerta', 'damper'], ['Tapón', F?.m?.male ? 'capF' : 'capM']] as const).map(([l, k]) => <B key={l} l={l} d={{ kind: 'spiro', sk: k, ...(F?.m ? { D: F.m.D } : {}) } as never} />)}
         </div>
+        <div className="plabel">Espirotubo NWT</div>
+        <div className="cc-grid">
+          {([['Codo NWT', 'elbowNwt'], ['Derivación 45° NWT', 'branchNwt'], ['Derivación 45° cónica', 'branchNwtCone'], ['Te 90° NWT', 'tee90Nwt'], ['Reducción NWT', 'reducerNwt'], ['Reducción exc. NWT', 'reducerNwtEcc'], ['Manguito NWT', 'nippleNwt']] as const).map(([l, k]) => <B key={l} l={l} d={{ kind: 'spiro', sk: k, ...(F?.m ? { D: F.m.D } : {}) } as never} />)}
+        </div>
+        <div className="plabel">Espirotubo aislado</div>
+        <div className="cc-grid">
+          {([['Tubo aislado', 'tubeIns'], ['Codo aislado', 'elbowIns'], ['Te 90° aislada', 'tee90NwtIns'], ['Reducción aislada', 'reducerIns'], ['Acoplam. macho', 'couplingInsM'], ['Acoplam. hembra', 'couplingInsF'], ['Tapa macho', 'capInsM'], ['Tapa hembra', 'capIns']] as const).map(([l, k]) => <B key={l} l={l} d={{ kind: 'spiro', sk: k, ...(F?.m ? { D: F.m.D } : {}) } as never} />)}
+        </div>
       </>) : (<>
         {(ps?.norm === 'EN' ? ['EN', 'ASME'] as const : ['ASME', 'EN'] as const).map((n) => (<div key={n}>
           <div className="plabel">Tubería {n === 'ASME' ? 'ASME (B16.5, B16.9, B16.11)' : 'EN (EN 1092-1, EN 10253)'}</div>
