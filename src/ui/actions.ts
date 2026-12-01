@@ -2,6 +2,7 @@ import { normalizeAsm } from '../core/subasm';
 import { recR, K_DEFAULT } from '../core/sheetrec';
 import { autoEPointJoints, partEPoints, epJoint, epRef, type EPoint } from '../core/epoints';
 import * as R from './hvacroute';
+import { sysOf, adapterDoc, SYS_NAME } from './spirosys';
 import { hvacFlatPieces, hvacSpecOf } from '../core/hvacflat';
 import { segCfg, isStraightDuct, segmentDuct, insertInline } from './hvacops';
 const partOf = (s: ReturnType<typeof useStore.getState>, id: string): PartDoc | null => { const d = s.docData(id) as PartDoc | null; return d && d.format === 'inv3d.part' ? d : null; };
@@ -346,11 +347,39 @@ export const asmActions = {
     s.notify(`Crear componente${cat === 'hvac' ? ' HVAC' : cat === 'mech' ? ' de Mecánica' : ''}: elige la geometría de un componente donde irá la pieza (ePoint o cara) · Esc: sin referencia`);
   },
   /** Coloca la pieza del centro de contenido restringida a la geometría elegida en «Crear componente» */
-  placeAtTarget: (partId: string, extras: string[] = [], opts: { noRecurse?: boolean } = {}): boolean => {
+  placeAtTarget: (partId: string, extras: string[] = [], opts: { noRecurse?: boolean; noAdapter?: boolean } = {}): boolean => {
     const s = S(); const T = s.createTarget; if (!T || s.kind !== 'assembly') return false;
     const e = s.docs.find((d) => d.id === partId); if (!e) return false;
     useStore.setState({ createTarget: null });
     const pd = partOf(s, partId)!;
+    // espirotubo: hembra con hembra → manguito / acoplamiento macho; macho con macho → manguito / acoplamiento hembra
+    if (T.ep && !opts.noAdapter) {
+      const F0 = R.epFrame(T.occ, T.ep), ne0 = F0 && R.inletFor(pd, F0), mn = ne0 && R.mouthOf(ne0, pd.iProperties?.designer);
+      if (F0?.m?.spiral && mn?.spiral && !!mn.male === !!F0.m.male) {
+        const sa = sysOf(partOf(s, F0.o.part)), sb = sysOf(pd), sys = sa === 'ins' || sb === 'ins' ? 'ins' : sa === 'tight' || sb === 'tight' ? 'tight' : (sa ?? sb ?? 'en');
+        const ad = adapterDoc(sys, !!F0.m.male, F0.m.D);
+        if (ad) {
+          const Tw = R.turnOf(F0).clone();
+          const fn = ad.iProperties.partNumber.replace(/[\\/:*?"<>|]+/g, '_') + '.i3p';
+          const aid = s.docs.find((d) => d.fileName === fn)?.id ?? s.addDocument('part', ad, fn, false);
+          useStore.setState({ createTarget: T });
+          asmActions.placeAtTarget(aid, [], { noRecurse: true, noAdapter: true });
+          const aocc = S().selItem, apd = partOf(S(), aid);
+          const used = new Set(S().asm.joints.filter((j) => j.ep && (j.a.occ === aocc || j.b.occ === aocc)).map((j) => (j.a.occ === aocc ? j.ep!.a : j.ep!.b)));
+          const out = apd && R.portsOf(apd).find((e) => !e.isDefault && !used.has(e.id));
+          const F2 = aocc && out ? R.epFrame(aocc, out.id) : null;
+          if (F2) {
+            let best: 'up' | 'down' | 'left' | 'right' = 'right', bd = -2;
+            for (const dd of ['up', 'down', 'left', 'right'] as const) { const v = R.turnDir(F2 as never, dd, 0).dot(Tw); if (v > bd) { bd = v; best = dd; } }
+            R.useRoute.setState({ dir: best });
+            useStore.setState({ createTarget: { occ: aocc!, ref: epRef(F2.e, aocc!), ep: F2.e.id, epKind: F2.e.kind, label: F2.name, pW: [F2.P.x, F2.P.y, F2.P.z], nW: [F2.D.x, F2.D.y, F2.D.z] } });
+            const ok = asmActions.placeAtTarget(partId, extras, { ...opts, noAdapter: true });
+            S().notify(`${ad.iProperties.description.split(' · ')[0]} puesto automáticamente entre las dos bocas ${F0.m.male ? 'macho' : 'hembra'} (${SYS_NAME[sys]})`);
+            return ok;
+          }
+        }
+      }
+    }
     const eps = partEPoints(pd).filter((x) => !x.inactive && x.kind !== 'composite');
     const own = eps.filter((x) => !x.isDefault);
     const base = e.fileName.replace(/\.[^.]+$/, '');
@@ -395,6 +424,8 @@ export const asmActions = {
       }
       a.joints.push(j); jn = `${j.name} (${j.type === 'insert' ? 'Insertar' : 'Coincidir'})`;
     });
+    // secciones que no casan (p. ej. Ø160 contra Ø200): aviso
+    if (F?.m && ne) { const m2 = R.mouthOf(ne, pd.iProperties?.designer); const fD = F.m.D; if (m2 && m2.shape === 'round' && F.m.shape === 'round' && Math.abs(m2.D - fD) > 0.5) setTimeout(() => S().notify(`Atención: ${base} (Ø${m2.D}) unida a una boca Ø${fD}: las secciones no casan; pon una reducción`, 'error'), 60); }
     useStore.setState({ selItem: occ, dialog: null, tool: null });
     // recursivo: la siguiente boca libre de la pieza nueva pasa a ser la referencia y se vuelve a abrir el centro de contenido
     // el sistema (impulsión, retorno…) pasa de la pieza anterior a la nueva

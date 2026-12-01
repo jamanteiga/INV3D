@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.71.0
+## Versión 0.72.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,15 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.72**
+- **Girar también en el panel Propiedades** (a la derecha, al seleccionar un componente del ensamblaje): eje / plano, punto de giro, 15°, 30°, 45°, 90°, 180°, 270° y ángulo libre, igual que en la ventana del doble clic (sustituye a los antiguos botones *Girar 90° X Y Z*).
+- **Revisión de la inserción de componentes de espirotubo** (comprobado colocando cadenas EN, NWT, aisladas y estancas):
+  - **Manguitos automáticos**: al unir dos bocas **hembra** (tubo con tubo) se pone solo el **manguito macho** y, entre dos **macho** (codo con codo), el **manguito hembra**; en el sistema **aislado**, el **acoplamiento aislado macho / hembra**. Vale para el centro de contenido, Añadir / Crear y la inserción espacial. Antes se unían directamente.
+  - **Aviso de secciones que no casan** al colocar (p. ej. codo Ø160 en un tubo Ø200): «pon una reducción».
+  - **Tender hasta** desde una boca de espirotubo, espirotubo aislado o conducto estanco tiende **con piezas de ese sistema** (tubos ≤ 3000 mm / 6000 mm en estanco, codos del sistema y los manguitos o acoplamientos necesarios, con sus longitudes descontadas); antes ponía conducto circular con bridas TDC y juntas.
+  - Acoplamiento aislado macho y tapa aislada macho: sus bocas son ahora **macho**.
+  - Holguras: ya no avisa entre dos tubos unidos por un manguito.
 
 **Novedades 0.71**
 - **Girar desde la ventana de propiedades** (doble clic sobre un componente del ensamblaje: Propiedades del componente, y los cuadros de edición HVAC y de tubería): sección **Girar** con

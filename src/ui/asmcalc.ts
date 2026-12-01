@@ -171,7 +171,10 @@ export function clearanceCheck(occ: string, clear = 25) {
     return { mn, mx };
   };
   const me = box(occ); if (!me) return [];
-  const linked = new Set([occ]); for (const j of s.asm.joints) { if (j.a.occ === occ) linked.add(j.b.occ); if (j.b.occ === occ) linked.add(j.a.occ); }
+  // unidas a ella, y las unidas a través de un manguito / acoplamiento / junta (piezas cortas entre dos bocas)
+  const nb = (id: string) => s.asm.joints.flatMap((j) => (j.a.occ === id ? [j.b.occ] : j.b.occ === id ? [j.a.occ] : []));
+  const short = (id: string) => /MANG|ACOP|Junta|NWT-MAN/i.test(s.asm.occurrences.find((o) => o.id === id)?.name ?? '');
+  const linked = new Set([occ]); for (const n of nb(occ)) { linked.add(n); if (short(n)) for (const n2 of nb(n)) linked.add(n2); }
   const out: { id: string; name: string; gap: number }[] = [];
   for (const o of s.asm.occurrences) {
     if (linked.has(o.id) || o.suppressed || o.hidden || (o as { tag?: string }).tag) continue;

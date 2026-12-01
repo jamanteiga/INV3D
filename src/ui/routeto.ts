@@ -6,6 +6,7 @@ import { partEPoints } from '../core/epoints';
 import type { PartDoc } from '../core/doc';
 import * as R from './hvacroute';
 import { execAsmTool, hvacDocFor, pipeDocFor, setTurn } from '../ai/asmtools';
+import { sysOf, spiroSpecOf, nominalD, tubeDoc, elbowDoc, adapterDoc, epGap, tubeMax, SYS_NAME, type SpSys } from './spirosys';
 
 const S = () => useStore.getState();
 type Frame = NonNullable<ReturnType<typeof R.epFrame>>;
@@ -54,6 +55,8 @@ export async function routeTo(occ: string, ep: string, target: { point?: [number
   let segs: ReturnType<typeof plan>;
   try { segs = plan(F0, T, Dt); } catch (e) { s.notify((e as Error).message, 'error'); return; }
   useStore.setState({ selItem: occ });
+  const ssys = kind === 'hvac' ? sysOf(S().docData(F0.o.part) as PartDoc) : null;
+  if (ssys && F0.m) { await routeSpiro(F0, segs, target, ssys, T); return; }
   let F: Frame = F0, prevOut = 0, placed = 0;
   const tool = kind === 'hvac' ? 'insert_hvac' : 'insert_pipe';
   const at = (f: Frame) => JSON.stringify({ occ: f.o.id, ep: f.e.id });
@@ -90,6 +93,49 @@ export async function routeTo(occ: string, ep: string, target: { point?: [number
     else joined = ` (queda a ${d.toFixed(1)} mm de la boca de destino)`;
   }
   s.notify(`Tendido hasta ${target.to ? 'la boca' : `(${T.toArray().map((v) => Math.round(v)).join(', ')})`}: ${placed} pieza(s)${joined}`);
+}
+/** Tendido en espirotubo (EN, NWT, aislado) o conducto estanco: tubos y codos del mismo sistema; entre bocas del mismo género
+ *  se pone solo el manguito / acoplamiento (y se descuenta su longitud); tramos largos en tubos de longitud máxima */
+async function routeSpiro(F0: Frame, segs: ReturnType<typeof plan>, target: { to?: { occ: string; ep: string } }, sys: SpSys, T: THREE.Vector3) {
+  const s = S(); const pd0 = S().docData(F0.o.part) as PartDoc;
+  const acu = (spiroSpecOf(pd0)?.kind ?? '') === 'tubeAcu';
+  const D = nominalD(sys, F0.m!.D, pd0);
+  let F: Frame = F0, prevOut = 0, placed = 0;
+  const add = (doc: PartDoc) => { const fn = doc.iProperties.partNumber.replace(/[\\/:*?"<>|]+/g, '_') + '.i3p'; if (!S().docs.some((d) => d.fileName === fn)) S().addDocument('part', doc, fn, false); return fn; };
+  const male = (doc: PartDoc, id: string) => { const e = partEPoints(doc).find((x) => x.id === id); const m = e && R.mouthOf(e, doc.iProperties.designer); return m?.spiral ? !!m.male : null; };
+  const gap = (a: boolean | null, b: boolean | null) => (a == null || b == null || a !== b ? 0 : epGap(adapterDoc(sys, a, F0.m!.D)));
+  const put = async (doc: PartDoc, towards = '') => {
+    if (towards) setTurn(F, towards, 0);
+    const r = await execAsmTool('insert_open_part', { fileName: add(doc), at: JSON.stringify({ occ: F.o.id, ep: F.e.id }), towards: towards || undefined, summary: '' }) as { error?: string };
+    if (r?.error) throw new Error(r.error);
+    placed++; const nf = nextFree(); if (!nf) throw new Error('Sin boca libre tras colocar la pieza'); F = nf;
+  };
+  try {
+    const t0 = tubeDoc(sys, D, 1000, acu), tIn = male(t0, 'ep1'), tOut = male(t0, 'ep2');
+    for (let k = 0; k < segs.length; k++) {
+      const last = k === segs.length - 1;
+      let a = 0, b = 0, towards = '', el: PartDoc | null = null;
+      if (!last) { towards = dirName(segs[k + 1].u); el = elbowDoc(sys, D, 90); ({ a, b } = takeoff(el)); }
+      const cur = F.m?.spiral ? !!F.m.male : null, eIn = el ? male(el, 'ep1') : null;
+      const avail = segs[k].len - prevOut - a;
+      const direct = el ? gap(cur, eIn) : 0; // sin tubo: adaptador entre la boca y el codo
+      const g0 = gap(cur, tIn), gT = gap(tOut, tIn), gE = el ? gap(tOut, eIn) : 0;
+      if (avail - g0 - gE > 50) {
+        const run = avail - g0 - gE, n = Math.max(1, Math.ceil((run + gT) / (tubeMax(sys) + gT))), L = (run - (n - 1) * gT) / n;
+        for (let i = 0; i < n; i++) await put(tubeDoc(sys, D, L, acu));
+      } else if (Math.abs(avail - direct) > 1 && avail > 0.5) s.notify(`Tramo ${k + 1}: quedan ${Math.round(avail)} mm, menos que un tubo mínimo; se une el codo directamente`, 'error');
+      else if (avail < -0.5) { s.notify(`No cabe: el tramo ${k + 1} (${Math.round(segs[k].len)} mm) es más corto que lo que ocupan los codos`, 'error'); return; }
+      if (el) await put(el, towards);
+      prevOut = b;
+    }
+  } catch (e) { s.notify((e as Error).message, 'error'); return; }
+  let joined = '';
+  if (target.to) {
+    const Ft = R.epFrame(target.to.occ, target.to.ep)!; const d = F.P.distanceTo(Ft.P);
+    if (d < 1) { const { asmActions } = await import('./actions'); asmActions.foranJoinFixed?.(F.o.id, F.e.id, target.to.occ, target.to.ep); joined = ' y unido a la boca de destino'; }
+    else joined = ` (queda a ${d.toFixed(1)} mm de la boca de destino)`;
+  }
+  s.notify(`Tendido en ${SYS_NAME[sys]} hasta ${target.to ? 'la boca' : `(${T.toArray().map((v) => Math.round(v)).join(', ')})`}: ${placed} pieza(s) más los manguitos necesarios${joined}`);
 }
 /** Boca libre de la última pieza colocada (la seleccionada) */
 function nextFree(): Frame | null {

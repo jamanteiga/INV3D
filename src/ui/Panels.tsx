@@ -1234,7 +1234,6 @@ function SelectionPanel() {
   if (o) {
     const xf = s.asmResult?.xf[o.id] ?? o.xf;
     const setPos = (i: number, v: number) => s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === id)!; const p: V3 = [...xf.pos] as V3; p[i] = v; t.xf = { pos: p, quat: xf.quat }; });
-    const rot = (axis: V3, deg: number) => s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === id)!; t.xf = { pos: xf.pos, quat: q.norm(q.mul(q.axisAngle(axis, (deg * Math.PI) / 180), xf.quat)) }; });
     const r = s.asmResult?.parts[o.part];
     const doc = s.docData(o.part) as PartDoc | null;
     const dens = MATERIALS.find((x) => x.name === doc?.iProperties.material)?.density ?? 7850;
@@ -1244,7 +1243,7 @@ function SelectionPanel() {
         <Row label="Pieza"><span className="ro">{s.docs.find((d) => d.id === o.part)?.fileName}</span></Row>
         {r?.props && <Row label="Masa"><span className="ro">{fmt(r.props.volume * 1e-9 * dens, 3)} kg</span></Row>}
         <div className="prow3"><span className="plabel">Posición</span>{[0, 1, 2].map((i) => <NumIn key={i} value={xf.pos[i]} onCommit={(v) => setPos(i, v)} disabled={o.grounded} />)}</div>
-        <Row label="Girar 90°"><span className="pair">{(['X', 'Y', 'Z'] as const).map((k, i) => <button key={k} className="btn" disabled={o.grounded} onClick={() => rot([i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0], 90)}>{k}</button>)}</span></Row>
+        <RotateBox occ={o.id} compact />
         <label className="check"><input type="checkbox" checked={!!o.grounded} onChange={() => s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === id)!; t.grounded = !t.grounded; })} />Fijo</label>
         <button className="btn wide" onClick={() => s.open({ kind: 'occprops', occ: o.id })}>Propiedades y cotas…</button>
         <button className="btn wide" onClick={() => s.activate(o.part)}>Abrir pieza</button>

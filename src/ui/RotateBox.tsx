@@ -9,7 +9,7 @@ import * as R from './hvacroute';
 
 const ANGLES = [15, 30, 45, 90, 180, 270];
 
-export default function RotateBox({ occ }: { occ: string }) {
+export default function RotateBox({ occ, compact = false }: { occ: string; compact?: boolean }) {
   const s = useStore();
   const [ax, setAx] = useState('ep'), [piv, setPiv] = useState<'ep' | 'org'>('ep'), [sg, setSg] = useState(1), [cus, setCus] = useState('20');
   const o = s.kind === 'assembly' ? s.asm.occurrences.find((x) => x.id === occ) : undefined;
@@ -35,11 +35,11 @@ export default function RotateBox({ occ }: { occ: string }) {
   };
   const custom = parseFloat(cus.replace(',', '.').replace('−', '-'));
   return (
-    <div style={{ marginTop: 12 }}>
-      <div className="psec-title">Girar <span className="muted" style={{ fontWeight: 400 }}>· el componente y lo que arrastra detrás (Ctrl+Z deshace)</span></div>
-      <div className="ai-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <label>Eje / plano <select value={axv} onChange={(e) => setAx(e.target.value)}>{opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        {!axv.startsWith('e:') && <label>Por <select value={pivv} onChange={(e) => setPiv(e.target.value as 'ep')}>{F && <option value="ep">ePoint de conexión «{F.name}»</option>}<option value="org">Origen de la pieza</option></select></label>}
+    <div style={{ marginTop: compact ? 6 : 12 }}>
+      <div className="psec-title" title="Gira el componente y lo que arrastra detrás. Ctrl+Z deshace">Girar {!compact && <span className="muted" style={{ fontWeight: 400 }}>· el componente y lo que arrastra detrás (Ctrl+Z deshace)</span>}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '4px 8px', alignItems: 'center' }}>
+        <span>Eje / plano</span><select style={{ width: '100%', minWidth: 0 }} value={axv} onChange={(e) => setAx(e.target.value)}>{opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        {!axv.startsWith('e:') && <><span>Por</span><select style={{ width: '100%', minWidth: 0 }} value={pivv} onChange={(e) => setPiv(e.target.value as 'ep')}>{F && <option value="ep">ePoint de conexión «{F.e.name}»</option>}<option value="org">Origen de la pieza</option></select></>}
       </div>
       <div className="ai-row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
         <div className="seg" style={{ flex: '0 0 auto' }}>{[[1, '+ antihorario'], [-1, '− horario']].map(([v, l]) => <button key={v} className={sg === v ? 'on' : ''} style={{ padding: '4px 8px' }} onClick={() => setSg(v as number)}>{l}</button>)}</div>

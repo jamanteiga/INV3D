@@ -587,6 +587,7 @@ export const isPreInsulated = (d: PartDoc | null | undefined) => !!d && (!!(d as
 export function makeSpiroPart(s: SpiroSpec): PartDoc {
   const d = makeSpiroPart0(s);
   if (PREINS_KINDS.has(s.kind)) (d as { preInsulated?: boolean }).preInsulated = true;
+  (d as { spiroSpec?: SpiroSpec }).spiroSpec = { ...s };
   if (!d.epoints?.length) d.epoints = spiroEnds(s, spiroThickness(s));
   return d;
 }
@@ -839,8 +840,8 @@ function makeInsElbow(s: SpiroSpec): PartDoc {
   ];
   return dd;
 }
-const insEp = (id: string, d: number, point: V3, dir: V3): EPoint => ({ id, name: `Espirotubo Ø${d}`, kind: 'insert', point, dir, radius: d / 2,
-  mouth: { shape: 'round', W: d, H: d, D: d, xdir: [1, 0, 0], male: false, spiral: true } });
+const insEp = (id: string, d: number, point: V3, dir: V3, male = false): EPoint => ({ id, name: `Espirotubo Ø${d}`, kind: 'insert', point, dir, radius: d / 2,
+  mouth: { shape: 'round', W: d, H: d, D: d, xdir: [1, 0, 0], male, spiral: true } });
 const kgs = (m: number) => String(m).replace('.', ',');
 /** Reducción aislada hembra-hembra (DET. 4Ñ-1): zócalo ØD1/Ød1 50 · cono L · zócalo ØD2/Ød2 50 */
 function makeInsReducer(s: SpiroSpec): PartDoc {
@@ -873,7 +874,7 @@ function makeInsCouplingM(s: SpiroSpec): PartDoc {
   const d = doc(s, `ESP-ACOPAIS-M-Ø${d1}`, `Acoplamiento aislado macho Ød1 ${d1} / ØD1 ${D1} · machos ${S} mm · L ${Lt} mm · m ${kgs(m)} kg (DET. 4O-1, TABLE 4O-1)`,
     [['d1', d1, 'Ø nominal'], ['D1', D1, 'Ø exterior aislado']]);
   d.iProperties.material = insPartMat('Acoplamiento macho', d1, D1); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
-  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1]), insEp('ep2', d1, [0, 0, S + J], [0, 0, 1])]; // las camisas de los tubos topan con la del acoplamiento
+  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1], true), insEp('ep2', d1, [0, 0, S + J], [0, 0, 1], true)]; // las camisas de los tubos topan con la del acoplamiento
   return d;
 }
 /** Acoplamiento aislado hembra (DET. 4P-1): camisa ØD1 y tubo Ød1 de longitud L con nervio central; recibe los tubos interiores salientes */
@@ -902,7 +903,7 @@ function makeInsCapM(s: SpiroSpec): PartDoc {
   const d = doc(s, `ESP-TAPAIS-M-Ø${dn}`, `Tapa (end cap) aislada macho Ød ${dn} / ØD ${D} · L ${L} mm · macho ${S} mm · m ${kgs(m)} kg (DET. 4Q-1, TABLE 4Q-1)`,
     [['d', dn, 'Ø nominal'], ['D', D, 'Ø exterior aislado'], ['L', L, 'Longitud (TABLE 4Q-1)']]);
   d.iProperties.material = insPartMat('Tapa macho', dn, D); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
-  d.features = b.f; d.epoints = [insEp('ep1', dn, [0, 0, 2 + Lj], [0, 0, 1])]; // la camisa topa con la del tubo; el macho entra 50 mm
+  d.features = b.f; d.epoints = [insEp('ep1', dn, [0, 0, 2 + Lj], [0, 0, 1], true)]; // la camisa topa con la del tubo; el macho entra 50 mm
   return d;
 }
 /** TABLE 4U-2 · conducto circular estanco (tubo de acero, no espirotubo): [Ød nom, ØD, M kg/m, e, COPIC] */
