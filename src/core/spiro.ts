@@ -719,18 +719,19 @@ export const INS_CPL_M: [number, number, number][] = [[80, 112, 0.2], [100, 132,
 export const INS_CPL_F: [number, number, number, number][] = [[80, 112, 97, 0.29], [100, 132, 97, 0.32], [125, 157, 97, 0.38], [160, 192, 97, 0.47], [180, 200, 97, 0.54], [200, 232, 97, 0.57], [224, 260, 97, 0.72], [250, 280, 139, 1.13], [280, 315, 139, 1.2], [300, 355, 139, 1.27]];
 export const INS_CAP_M: [number, number, number, number][] = [[80, 112, 60, 0.22], [100, 132, 60, 0.26], [125, 157, 60, 0.35], [160, 192, 60, 0.46], [180, 200, 60, 0.54], [200, 232, 60, 0.67], [224, 260, 60, 0.82], [250, 280, 80, 0.96], [280, 315, 80, 1.23], [300, 355, 80, 1.3]];
 export const INS_CAP_F: [number, number, number][] = [[80, 112, 0.23], [100, 132, 0.27], [125, 157, 0.35], [160, 192, 0.48], [180, 200, 0.6], [200, 232, 0.67], [224, 260, 0.78], [250, 280, 1.0], [280, 315, 1.25], [300, 355, 1.36]];
-/** Encaje de los tubos aislados: el tubo interior sobresale 50 mm (hembras: zócalo de 50; machos: 50 de tubo interior saliente) */
+/** Uniones del sistema aislado: tubos y accesorios a tope (camisas a ras); los machos de acoplamientos y tapas (Ød − 1) entran 50 mm en el tubo interior */
 export const INS_SOCK = 50;
 /** Acoplamiento macho: tramo central con camisa entre los dos machos (no acotado en el DET. 4O-1) */
 export const INS_CPL_M_MID = 60;
 const Aann = (o: number, i: number) => (Math.PI / 4) * (o * o - i * i);
 const frustum = (L: number, a: number, b: number) => (Math.PI / 12) * L * (a * a + a * b + b * b);
+const insCapJ = (L: number) => Math.max(8, L - INS_SOCK - 2); // camisa de la tapa macho (z 2 → 2 + Lj); el macho arranca ahí
 const INS_WALL = 1; // pared del tubo interior en los machos (equivalente)
 export const insPartVol = {
   red: (r: (typeof INS_RED)[number]) => (Aann(r[2], r[0]) * INS_SOCK + Aann(r[3], r[1]) * INS_SOCK + frustum(r[4], r[2], r[3]) - frustum(r[4], r[0], r[1])) * 1e-9,
-  cplM: (r: (typeof INS_CPL_M)[number]) => (Aann(r[1], r[0]) * INS_CPL_M_MID + Aann(r[0], r[0] - 2 * INS_WALL) * 2 * INS_SOCK + Aann(r[1] + 6, r[1]) * 4 + 2 * Aann(r[0] + 3, r[0]) * 6) * 1e-9,
+  cplM: (r: (typeof INS_CPL_M)[number]) => (Aann(r[1], r[0] - 1) * INS_CPL_M_MID + Aann(r[0] - 1, r[0] - 1 - 2 * INS_WALL) * (2 * INS_SOCK + INS_CPL_M_MID) + Aann(r[1] + 6, r[1]) * 4 + 2 * Aann(r[0] + 2, r[0] - 1) * 6) * 1e-9,
   cplF: (r: (typeof INS_CPL_F)[number]) => Aann(r[1], r[0]) * r[2] * 1e-9,
-  capM: (r: (typeof INS_CAP_M)[number]) => ((Math.PI / 4) * (r[1] + 4) ** 2 * 2 + Aann(r[1], r[0]) * Math.max(10, r[2] - INS_SOCK - 2) + Aann(r[0], r[0] - 2 * INS_WALL) * INS_SOCK) * 1e-9,
+  capM: (r: (typeof INS_CAP_M)[number]) => ((Math.PI / 4) * (r[1] + 4) ** 2 * 2 + Aann(r[1], r[0] - 1) * insCapJ(r[2]) + Aann(r[0] - 1, r[0] - 1 - 2 * INS_WALL) * (INS_SOCK + 2) + Aann(r[0] + 2, r[0] - 1) * 6) * 1e-9,
   capF: (r: (typeof INS_CAP_F)[number]) => (Aann(r[1] + 1, r[0]) * 1 + Aann(r[1] + 1, r[1]) * 30 + Aann(r[0] + 3, r[0]) * 30) * 1e-9,
 };
 export const insPartMat = (what: string, d: number, D: number, d2?: number) => `${what} aislad${what.endsWith('a') || what.startsWith('Red') ? 'a' : 'o'} Ø${d}${d2 ? `/Ø${d2}` : ''}/${D} (equivalente)`;
@@ -756,7 +757,7 @@ for (const ang of Object.keys(INS_ELBOW).map(Number)) for (const r of INS_ELBOW[
   const name = insElbowMat(ang, r[0], r[1]);
   if (!MATERIALS.some((m) => m.name === name)) MATERIALS.push({ name, density: Math.round(r[3] / insElbowVol(ang, r)), color: '#c9cdd2' });
 }
-const INS_C = 50; // el tubo interior sobresale 50 mm por cada extremo para la unión
+const INS_C = 0; // DET. 4S-1 / 4T-1: tubo interior y camisa a ras en los dos extremos (L = 3000 máx.)
 const insVol = (d: number, D: number, L: number, t: number, to: number) => {
   const A = (a: number, b: number) => (Math.PI / 4) * (a * a - b * b);
   return (A(d + 2 * t, d) * L + A(D, d + 2 * t) * (L - 2 * INS_C)) * 1e-9; // m³ (chapa interior + camisa + lana)
@@ -773,8 +774,8 @@ function makeInsTube(s: SpiroSpec): PartDoc {
   if (!row) throw new Error(`Tubo aislado${acu ? ' acústico' : ''}: Ø${s.D} no está en la tabla (${INS_SPIRO.filter((r) => !acu || r.Ma != null).map((r) => r.d).join(', ')})`);
   const L = Math.min(INS_SPIRO_LMAX, s.L && s.L > 0 ? s.L : INS_SPIRO_LMAX), t = s.t && s.t > 0 ? s.t : tubeT(row.d), to = 0.5, b = new B();
   b.ext('Tubo interior', XY(), [circ(row.d + 2 * t), circ(row.d)], L);
-  b.ext(acu ? 'Lana mineral con velo acústico' : 'Lana mineral', XY(INS_C), [circ(row.D - 2 * to), circ(row.d + 2 * t)], L - 2 * INS_C, 'join');
-  b.ext('Camisa exterior espiral', XY(INS_C), [circ(row.D), circ(row.D - 2 * to)], L - 2 * INS_C, 'join');
+  b.ext(acu ? 'Lana mineral con velo acústico' : 'Lana mineral', XY(), [circ(row.D - 2 * to), circ(row.d + 2 * t)], L, 'join');
+  b.ext('Camisa exterior espiral', XY(), [circ(row.D), circ(row.D - 2 * to)], L, 'join');
   const M = (acu ? row.Ma! : row.M) * (L / INS_SPIRO_LMAX), code = acu ? row.copicA! : row.copic;
   const d = doc(s, `ESP-${acu ? 'ACU' : 'AIS'}-Ø${row.d}/${row.D}-${L}`,
     `Tubo espiral ${acu ? 'aislado acústico' : 'aislado'} Ød ${row.d} / ØD ${row.D} · L ${L} mm (máx. ${INS_SPIRO_LMAX}) · M ${String(Math.round(M * 10) / 10).replace('.', ',')} kg · COPIC ${code} (DET. ${acu ? '4T-1' : '4S-1'})${SPYRO_4A2[row.d] ? ` · tubo interior e ${dec(SPYRO_4A2[row.d].e)} mm, COPIC ${SPYRO_4A2[row.d].copic} (TABLE 4A-2)` : ''}`,
@@ -784,7 +785,7 @@ function makeInsTube(s: SpiroSpec): PartDoc {
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   d.epoints = [1, 2].map((n) => ({ id: `ep${n}`, name: `Espirotubo Ø${row.d}`, kind: 'insert' as const, point: [0, 0, n === 1 ? 0 : r3(L)] as V3, dir: [0, 0, n === 1 ? -1 : 1] as V3, radius: row.d / 2,
     mouth: { shape: 'round' as const, W: row.d, H: row.d, D: row.d, xdir: [1, 0, 0] as V3, male: false, spiral: true } }));
-  (d as PartDoc & { spiral?: { D: number; L: number; z0: number; pitch: number } }).spiral = { D: row.D, L: L - 2 * INS_C, z0: INS_C, pitch: spiralPitch(row.D) };
+  (d as PartDoc & { spiral?: { D: number; L: number; z0: number; pitch: number } }).spiral = { D: row.D, L, z0: 0, pitch: spiralPitch(row.D) };
   return d;
 }
 function insElbowGeom(s: SpiroSpec) {
@@ -823,12 +824,12 @@ function makeInsElbow(s: SpiroSpec): PartDoc {
   dd.iProperties.material = insElbowMat(ang, d, D);
   dd.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
   dd.features = b.f;
-  // bocas en el arranque de cada collar: el tubo interior del tubo aislado (que sobresale 50 mm) entra hasta ahí y las camisas quedan a tope
+  // bocas en las caras de los collares: a tope con el tubo aislado (camisa y tubo interior a ras)
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const mouth = (dir: V3) => ({ shape: 'round' as const, W: d, H: d, D: d, xdir: (Math.abs(dir[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]) as V3, male: false, spiral: true });
   dd.epoints = [
-    { id: 'ep1', name: `Espirotubo Ø${d}`, kind: 'insert', point: [0, 0, Lc], dir: [0, 0, -1], radius: d / 2, mouth: mouth([0, 0, -1]) },
-    { id: 'ep2', name: `Espirotubo Ø${d}`, kind: 'insert', point: C.map(r3) as V3, dir: n.map((x) => r3(x)) as V3, radius: d / 2, mouth: mouth(n) },
+    { id: 'ep1', name: `Espirotubo Ø${d}`, kind: 'insert', point: [0, 0, 0], dir: [0, 0, -1], radius: d / 2, mouth: mouth([0, 0, -1]) },
+    { id: 'ep2', name: `Espirotubo Ø${d}`, kind: 'insert', point: [C[0] + n[0] * Lc, 0, C[2] + n[2] * Lc].map(r3) as V3, dir: n.map((x) => r3(x)) as V3, radius: d / 2, mouth: mouth(n) },
   ];
   return dd;
 }
@@ -852,21 +853,21 @@ function makeInsReducer(s: SpiroSpec): PartDoc {
   const d = doc(s, `ESP-REDAIS-Ø${d1}-Ø${d2}`, `Reducción aislada hembra-hembra Ød1 ${d1} / Ød2 ${d2} · ØD1 ${D1} / ØD2 ${D2} · L ${L} mm · zócalos ${S} mm · m ${kgs(m)} kg (DET. 4Ñ-1, TABLE 4Ñ-1)`,
     [['d1', d1, 'Ø interior entrada'], ['d2', d2, 'Ø interior salida'], ['D1', D1, 'Ø exterior entrada'], ['D2', D2, 'Ø exterior salida'], ['L', L, 'Cono (TABLE 4Ñ-1)']]);
   d.iProperties.material = insPartMat('Reducción', d1, D1, d2); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
-  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1]), insEp('ep2', d2, [0, 0, L + S], [0, 0, 1])];
+  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, 0], [0, 0, -1]), insEp('ep2', d2, [0, 0, L + 2 * S], [0, 0, 1])];
   return d;
 }
 /** Acoplamiento aislado macho (DET. 4O-1): tubo interior Ød1 saliente 50 a cada lado · camisa ØD1 en el centro */
 function makeInsCouplingM(s: SpiroSpec): PartDoc {
   const r = INS_CPL_M.find((x) => x[0] === s.D); if (!r) throw new Error(`Acoplamiento aislado macho: Ød1 ${s.D} fuera de la TABLE 4O-1`);
   const [d1, D1, m] = r, S = INS_SOCK, J = INS_CPL_M_MID, Lt = 2 * S + J, b = new B();
-  b.ext('Tubo interior (machos)', XY(), [circ(d1), circ(d1 - 2 * INS_WALL)], Lt);
-  b.ext('Camisa y aislamiento', XY(S), [circ(D1), circ(d1 - 0.2)], J);
+  b.ext('Tubo interior (machos)', XY(), [circ(d1 - 1), circ(d1 - 1 - 2 * INS_WALL)], Lt);
+  b.ext('Camisa y aislamiento', XY(S), [circ(D1), circ(d1 - 1.2)], J);
   b.ext('Cordón central', XY(S + J / 2 - 2), [circ(D1 + 6), circ(D1 - 2)], 4);
-  for (const z of [8, Lt - 14]) b.ext('Junta EPDM', XY(z), [circ(d1 + 3), circ(d1 - 0.2)], 6);
+  for (const z of [8, Lt - 14]) b.ext('Junta EPDM', XY(z), [circ(d1 + 2), circ(d1 - 1.2)], 6);
   const d = doc(s, `ESP-ACOPAIS-M-Ø${d1}`, `Acoplamiento aislado macho Ød1 ${d1} / ØD1 ${D1} · machos ${S} mm · L ${Lt} mm · m ${kgs(m)} kg (DET. 4O-1, TABLE 4O-1)`,
     [['d1', d1, 'Ø nominal'], ['D1', D1, 'Ø exterior aislado']]);
   d.iProperties.material = insPartMat('Acoplamiento macho', d1, D1); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
-  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, 0], [0, 0, -1]), insEp('ep2', d1, [0, 0, Lt], [0, 0, 1])];
+  d.features = b.f; d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1]), insEp('ep2', d1, [0, 0, S + J], [0, 0, 1])]; // las camisas de los tubos topan con la del acoplamiento
   return d;
 }
 /** Acoplamiento aislado hembra (DET. 4P-1): camisa ØD1 y tubo Ød1 de longitud L con nervio central; recibe los tubos interiores salientes */
@@ -880,7 +881,7 @@ function makeInsCouplingF(s: SpiroSpec): PartDoc {
   d.iProperties.material = insPartMat('Acoplamiento hembra', d1, D1); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
   d.features = b.f;
   const S = Math.min(INS_SOCK, L / 2);
-  d.epoints = [insEp('ep1', d1, [0, 0, S], [0, 0, -1]), insEp('ep2', d1, [0, 0, L - S], [0, 0, 1])];
+  void S; d.epoints = [insEp('ep1', d1, [0, 0, 0], [0, 0, -1]), insEp('ep2', d1, [0, 0, L], [0, 0, 1])];
   return d;
 }
 /** Tapa (end cap) aislada macho (DET. 4Q-1): fondo ØD, camisa con aislamiento y tubo interior Ød saliente 50 mm; longitud total L */
@@ -888,13 +889,14 @@ function makeInsCapM(s: SpiroSpec): PartDoc {
   const r = INS_CAP_M.find((x) => x[0] === s.D); if (!r) throw new Error(`Tapa aislada macho: Ød ${s.D} fuera de la TABLE 4Q-1`);
   const [dn, D, L, m] = r, S = INS_SOCK, b = new B();
   b.ext('Fondo', XY(), [circ(D + 4)], 2);
-  b.ext('Camisa y aislamiento', XY(2), [circ(D), circ(dn - 0.2)], Math.max(10, L - S - 2));
-  b.ext('Tubo interior (macho)', XY(L - S), [circ(dn), circ(dn - 2 * INS_WALL)], S);
-  b.ext('Junta EPDM', XY(L - 14), [circ(dn + 3), circ(dn - 0.2)], 6);
+  const Lj = insCapJ(L);
+  b.ext('Camisa y aislamiento', XY(2), [circ(D), circ(dn - 1.2)], Lj);
+  b.ext('Tubo interior (macho)', XY(Lj), [circ(dn - 1), circ(dn - 1 - 2 * INS_WALL)], S + 2);
+  b.ext('Junta EPDM', XY(L - 14), [circ(dn + 2), circ(dn - 1.2)], 6);
   const d = doc(s, `ESP-TAPAIS-M-Ø${dn}`, `Tapa (end cap) aislada macho Ød ${dn} / ØD ${D} · L ${L} mm · macho ${S} mm · m ${kgs(m)} kg (DET. 4Q-1, TABLE 4Q-1)`,
     [['d', dn, 'Ø nominal'], ['D', D, 'Ø exterior aislado'], ['L', L, 'Longitud (TABLE 4Q-1)']]);
   d.iProperties.material = insPartMat('Tapa macho', dn, D); d.iProperties.stockNumber = ''; d.iProperties.designer = 'Centro de contenido · Espirotubo aislado';
-  d.features = b.f; d.epoints = [insEp('ep1', dn, [0, 0, L], [0, 0, 1])];
+  d.features = b.f; d.epoints = [insEp('ep1', dn, [0, 0, 2 + Lj], [0, 0, 1])]; // la camisa topa con la del tubo; el macho entra 50 mm
   return d;
 }
 /** TABLE 4U-2 · conducto circular estanco (tubo de acero, no espirotubo): [Ød nom, ØD, M kg/m, e, COPIC] */

@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.70.1
+## Versión 0.70.2
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,10 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.70.2**
+- **Tubo espiral aislado corregido según DET. 4S-1 / 4T-1**: tubo interior Ød y camisa ØD **a ras en los dos extremos** (L = 3000 máx.), d, D, M y COPIC de las tablas 4S-1 / 4T-1; espesor e y COPIC del tubo interior de la TABLE 4A-2. Masa = M de la tabla (Ø200 × 3000 → 20,6 kg).
+- **Sistema aislado a tope**: codos, reducción y acoplamiento hembra tienen sus ePoints en las caras extremas (camisas a tope). El **acoplamiento macho** y la **tapa macho** llevan machos Ød − 1 de 50 mm que entran en el tubo interior; su ePoint está en la cara de la camisa. Masas iguales a las tablas 4O-1 / 4Q-1.
 
 **Novedades 0.70.1**
 - **Lista de materiales con el COPIC en «Material»** (ensamblaje, lista de piezas del plano, Excel y CSV): si la pieza tiene código COPIC en eProperties › Nº de existencias sale *COPIC 11281108*; las NWT de catálogo salen *COPIC CAT. ID n* (TABLE 4G-1); el resto, su material. Los COPIC ocultos (codos aislados) no se muestran.
