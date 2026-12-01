@@ -185,8 +185,10 @@ export default function AsmViewport() {
           const tr = tempRot.get(findOcc(s, o.id)?.sub ?? o.id);
           if (tr) { pW = vArr(new THREE.Vector3(...pW).applyMatrix4(tr), 4); dW = vArr(new THREE.Vector3(...dW).transformDirection(tr), 6); }
           const col = s.epConnect?.occ === o.id && s.epConnect.ep === e.id ? '#e03131' : e.isDefault ? '#f08c00' : e.kind === 'insert' ? '#1673d0' : '#2f9a4c';
-          const r = size * 0.011;
+          // tamaño en pantalla (≈ 8 px de diámetro), sin pasar del de antes al alejarse: no tapa la pieza al acercarse
+          const r = 1, rMax = size * 0.011;
           const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true, opacity: 0.95 }));
+          m.onBeforeRender = () => { m.scale.setScalar(Math.min(rMax, V.worldPerPx() * 4)); };
           m.position.set(...pW); m.renderOrder = 9;
           m.userData = { kind: 'ref', ref: epRef(e, o.id), label: `${o.name} · ePoint ${e.name}`, base: 0.95, ep: { occ: o.id, id: e.id, kind: e.kind, name: e.name, pW, dW } };
           const ar = new THREE.ArrowHelper(new THREE.Vector3(...dW), new THREE.Vector3(0, 0, 0), r * 4.5, col, r * 1.6, r * 1.1);

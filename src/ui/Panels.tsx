@@ -60,7 +60,7 @@ import { HOLE_TYPES, THREAD_STDS, threadsOf, threadByName, clearance, cboreFor, 
 import { osCfg, setOsCfg, OS_MODES, OS_NAMES, OS_GLYPH, type OsMode } from './osnap';
 import { viewModelDims, viewGeom } from './DrawingView';
 import { INS_SPIRO, INS_SPIRO_LMAX } from '../core/spiro';
-import { makeSpiroPart, SPIRO_KINDS, SPIRO_GROUPS, SPIRO_D, SPIRO_D2, SPIRO_T, SPIRO_ANGLES, SPIRO_L, tubeT, fitT, spigotL, goresFor, type SpiroKind, type SpiroSpec } from '../core/spiro';
+import { isNwt, NWT_D, NWT_EA, NWT_MAT, nwtRedL, makeSpiroPart, SPIRO_KINDS, SPIRO_GROUPS, SPIRO_D, SPIRO_D2, SPIRO_T, SPIRO_ANGLES, SPIRO_L, tubeT, fitT, spigotL, goresFor, type SpiroKind, type SpiroSpec } from '../core/spiro';
 import { makeHvacPart, HVAC_KINDS, HVAC_GROUPS, OVAL_KINDS, spiralPitch, type HvacKind, type HvacSpec, type DuctShape } from '../core/hvac';
 import { EN_RECT, EN_ROUND, SM_RECT, SM_ROUND, INCH, sheetThickness, ductFriction, FITTING_LOSSES } from '../core/hvacdata';
 import { makePipePart, flangeDims, od, wallOf, PIPE_KINDS, ASME_SIZES, type PipeKind, type PipeSpec, type FlangeStd } from '../core/piping';
@@ -2684,7 +2684,7 @@ function HvacDialog({ hk, shape0, init, edit, onClose }: { hk: string; shape0?: 
 /** Espirotubo comercial: tubo y accesorios con extremos macho, diámetros y espesores de catálogo. */
 /** Equivalencias entre el centro de contenido HVAC y el catálogo de espirotubo */
 const HVAC_TO_SPIRO: Partial<Record<HvacKind, SpiroKind>> = { duct: 'tube', elbow: 'elbow', transition: 'reducer', branch: 'tee', coupling: 'nipple', cap: 'capM', damper: 'damper', support: 'clamp' };
-const SPIRO_TO_HVAC: Partial<Record<SpiroKind, HvacKind>> = { tube: 'duct', elbow: 'elbow', tee: 'branch', tee45: 'branch', cross: 'branch', saddle: 'branch', reducer: 'transition', reducerEcc: 'transition', nipple: 'coupling', capM: 'cap', capF: 'cap', damper: 'damper', clamp: 'support' };
+const SPIRO_TO_HVAC: Partial<Record<SpiroKind, HvacKind>> = { tube: 'duct', elbow: 'elbow', tee: 'branch', tee45: 'branch', cross: 'branch', saddle: 'branch', reducer: 'transition', reducerEcc: 'transition', reducerNwt: 'transition', reducerNwtEcc: 'transition', nipple: 'coupling', capM: 'cap', capF: 'cap', damper: 'damper', clamp: 'support' };
 function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: () => void }) {
   const s = useStore();
   const [kind, setKind] = useState<SpiroKind>((sk in SPIRO_KINDS ? sk : 'tube') as SpiroKind);
@@ -2694,13 +2694,14 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
   const [gasket, setGasket] = useState(true), [tOv, setTOv] = useState(0), [mat, setMat] = useState(HVAC_DUCT_MATS[0]);
   const need2 = SPIRO_D2.includes(kind);
   const insK = kind === 'tubeIns' || kind === 'tubeAcu' || kind === 'capIns';
-  const dList = insK ? INS_SPIRO.filter((r) => kind !== 'tubeAcu' || r.Ma != null).map((r) => r.d) : SPIRO_D;
+  const nwt = isNwt(kind);
+  const dList = insK ? INS_SPIRO.filter((r) => kind !== 'tubeAcu' || r.Ma != null).map((r) => r.d) : nwt ? NWT_D.slice(1) : SPIRO_D;
   const Dv = dList.includes(D) ? D : dList.reduce((a, b) => (Math.abs(b - D) < Math.abs(a - D) ? b : a), dList[0]);
-  const list2 = SPIRO_D.filter((d) => (kind === 'saddle' ? d <= D * 0.8 : kind.startsWith('reducer') ? d < D : d <= D));
+  const list2 = (nwt ? NWT_D : SPIRO_D).filter((d) => (kind === 'saddle' ? d <= D * 0.8 : kind.startsWith('reducer') ? d < D : d <= D));
   const d2 = list2.includes(D2) ? D2 : list2[list2.length - 1] ?? D;
   const spec: SpiroSpec = { kind, D: Dv, D2: need2 ? d2 : undefined, angle, rd, build, gasket, t: tOv || undefined, L: kind === 'tube' ? L : insK ? Math.min(L, INS_SPIRO_LMAX) : Lx || undefined, material: mat };
   const irow = INS_SPIRO.find((r) => r.d === Dv);
-  const tAuto = kind === 'tube' || insK ? tubeT(Dv) : fitT(Dv);
+  const tAuto = kind === 'tube' || insK ? tubeT(Dv) : nwt ? NWT_EA[Dv]?.e ?? fitT(Dv) : fitT(Dv);
   let err = '', info = '';
   try { info = makeSpiroPart(spec).iProperties.description; } catch (e) { err = (e as Error).message; }
   const create = (place: boolean) => {
@@ -2720,12 +2721,13 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
           {SPIRO_GROUPS.map(([g, ks]) => (<div key={g}><div className="cc-cat">{g}</div>{ks.map((k) => <button key={k} className={`cc-item ${k === kind ? 'on' : ''}`} onClick={() => setKind(k)}><span>{SPIRO_KINDS[k]}</span></button>)}</div>))}
         </div>
         <div className="cc-form">
-          <div className="psec-title">{SPIRO_KINDS[kind]} · EN 1506 / EN 12237</div>
+          <div className="psec-title">{SPIRO_KINDS[kind]} · {nwt ? 'NWT · hojas 4B y 4G' : 'EN 1506 / EN 12237'}</div>
           {SPIRO_TO_HVAC[kind] && <Row label="Sección"><Seg value="spiro" onChange={(v) => { if (v !== 'spiro') s.open({ kind: 'hvac', hk: SPIRO_TO_HVAC[kind]!, shape: v as DuctShape }); }} options={[['rect', 'Rectangular'], ['round', 'Circular'], ['oval', 'Oval plano'], ['spiro', 'Espirotubo']]} /></Row>}
-          <Row label={need2 ? (kind === 'saddle' ? 'Ø tubo' : 'Ø principal') : 'Diámetro'}><select value={Dv} onChange={(e) => setD(Number(e.target.value))}>{dList.map((d) => <option key={d} value={d}>Ø {d}{insK ? ` / ØD ${INS_SPIRO.find((r) => r.d === d)!.D}` : ''}</option>)}</select></Row>
+          <Row label={need2 ? (kind === 'saddle' ? 'Ø tubo' : nwt ? 'Ø DN1' : 'Ø principal') : 'Diámetro'}><select value={Dv} onChange={(e) => setD(Number(e.target.value))}>{dList.map((d) => <option key={d} value={d}>Ø {d}{insK ? ` / ØD ${INS_SPIRO.find((r) => r.d === d)!.D}` : ''}</option>)}</select></Row>
           {insK && irow && <Row label="Tabla"><span className="ro">Ød {irow.d} · ØD {irow.D} · {kind === 'capIns' ? 'tapa hembra, collar 30 mm' : `M ${String(kind === 'tubeAcu' ? irow.Ma : irow.M).replace('.', ',')} kg (3 m) · COPIC ${kind === 'tubeAcu' ? irow.copicA : irow.copic}`}</span></Row>}
           {(kind === 'tubeIns' || kind === 'tubeAcu') && <Row label="Longitud"><input type="number" min={200} max={INS_SPIRO_LMAX} step={50} value={Math.min(L, INS_SPIRO_LMAX)} onChange={(e) => setL(Math.min(INS_SPIRO_LMAX, Math.max(200, Number(e.target.value) || INS_SPIRO_LMAX)))} /><span className="ro" style={{ marginLeft: 6 }}>mm (L = {INS_SPIRO_LMAX} máx.)</span></Row>}
-          {need2 && <Row label={kind.startsWith('reducer') ? 'Ø menor' : kind === 'saddle' ? 'Ø toma' : 'Ø derivación'}><select value={d2} onChange={(e) => setD2(Number(e.target.value))}>{list2.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>}
+          {need2 && <Row label={kind.startsWith('reducer') ? (nwt ? 'Ø DN2' : 'Ø menor') : kind === 'saddle' ? 'Ø toma' : 'Ø derivación'}><select value={d2} onChange={(e) => setD2(Number(e.target.value))}>{list2.map((d) => <option key={d} value={d}>Ø {d}</option>)}</select></Row>}
+          {nwt && NWT_EA[Dv] && NWT_EA[d2] && <Row label="TABLE 4B-1 / 4G-2"><span className="ro">L = (Ø{Dv} − Ø{d2}) × 2 = <b>{nwtRedL(Dv, d2)} mm</b> · a DN1 {NWT_EA[Dv].a} · a DN2 {NWT_EA[d2].a} · cordones 10 · e {String(NWT_EA[Dv].e).replace('.', ',')} mm · total {NWT_EA[Dv].a + 20 + nwtRedL(Dv, d2) + NWT_EA[d2].a} mm · {NWT_MAT[kind]!.desc} (TABLE 4G-1 ID {NWT_MAT[kind]!.id}, COPIC CATALOGUE)</span></Row>}
           {kind === 'tube' && <Row label="Longitud"><select value={L} onChange={(e) => setL(Number(e.target.value))}>{SPIRO_L.map((l) => <option key={l} value={l}>{l} mm{l === 3000 ? ' (estándar)' : ''}</option>)}</select></Row>}
           {kind === 'elbow' && (<>
             <Row label="Ángulo"><Seg value={String(angle)} onChange={(v) => setAngle(Number(v))} options={SPIRO_ANGLES.map((a) => [String(a), `${a}°`] as [string, string])} /></Row>
@@ -2740,7 +2742,7 @@ function SpiroDialog({ sk, D0, onClose }: { sk: string; D0?: number; onClose: ()
           </select></Row>}
           <Row label="Material"><select value={mat} onChange={(e) => setMat(e.target.value)}>{HVAC_DUCT_MATS.map((m) => <option key={m}>{m}</option>)}</select></Row>
           {err ? <Err text={err} /> : <div className="pick-info">{info}</div>}
-          <p className="phelp">El tubo se designa por su Ø interior; los accesorios por el Ø exterior del macho (Ø − 1 mm), que entra en el tubo {`(inserción ${spigotL(D)} mm)`}. Espesores comerciales orientativos en acero galvanizado. En el ensamblaje, restringe con <b>Insertar</b> la cara cilíndrica del macho con la del tubo.</p>
+          <p className="phelp">El tubo se designa por su Ø interior; los accesorios por el Ø exterior del macho (Ø − 1 mm), que entra en el tubo {nwt ? `(macho «a» = ${NWT_EA[Dv]?.a ?? '–'} mm según TABLE 4G-2, hasta el cordón)` : `(inserción ${spigotL(D)} mm)`}. Espesores comerciales orientativos en acero galvanizado. En el ensamblaje, restringe con <b>Insertar</b> la cara cilíndrica del macho con la del tubo.</p>
           <div className="modal-btns"><span className="grow" /><button className="btn" onClick={onClose}>Cerrar</button>
             <button className="btn" disabled={!!err} onClick={() => create(false)}>Abrir como pieza</button>
             {s.kind === 'assembly' && <button className="btn primary" disabled={!!err} onClick={() => create(true)}>Colocar</button>}

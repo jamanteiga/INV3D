@@ -436,11 +436,15 @@ export default function PartViewport() {
           if (e.hidden) continue;
           if (e.kind === 'composite') continue;
           const col = e.inactive ? 0x9aa0a6 : e.isDefault ? 0xf08c00 : e.kind === 'insert' ? 0x1673d0 : 0x2f9a4c; // gris = desactivado
-          const sph = new THREE.Mesh(new THREE.SphereGeometry(sz * 0.45, 16, 12), new THREE.MeshBasicMaterial({ color: col, depthTest: false }));
+          // tamaño en pantalla (≈ 9 px de diámetro), sin pasar del de antes al alejarse
+          const sph = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: col, depthTest: false }));
           sph.position.set(...e.point); sph.renderOrder = 6; sph.raycast = () => {}; sph.userData.keep = true;
-          const ar = new THREE.ArrowHelper(new THREE.Vector3(...e.dir).normalize(), new THREE.Vector3(...e.point), sz * 2.6, col, sz * 0.9, sz * 0.5);
+          const ar = new THREE.ArrowHelper(new THREE.Vector3(...e.dir).normalize(), new THREE.Vector3(0, 0, 0), 2.6 / 0.45, col, 0.9 / 0.45, 0.5 / 0.45);
           ar.traverse((o: any) => { if (o.material) { o.material.depthTest = false; o.renderOrder = 6; } o.raycast = () => {}; o.userData.keep = true; });
-          partGroup.add(sph, ar);
+          sph.add(ar);
+          const rMax = sz * 0.45;
+          sph.onBeforeRender = () => { sph.scale.setScalar(Math.min(rMax, V.worldPerPx() * 4.5)); };
+          partGroup.add(sph);
         }
       }
       V.applyVisual(s.mode === 'sketch' ? '' : s.clip, s.wire && s.mode !== 'sketch', [grp]);

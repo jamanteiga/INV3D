@@ -23,23 +23,42 @@ export function spigotL(D: number) { return D <= 250 ? 40 : D <= 630 ? 60 : 80; 
 export type SpiroKind =
   | 'tube' | 'elbow' | 'tee' | 'tee45' | 'cross' | 'saddle' | 'reducer' | 'reducerEcc'
   | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap'
-  | 'tubeIns' | 'tubeAcu' | 'capIns';
+  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc';
 
 export const SPIRO_KINDS: Record<SpiroKind, string> = {
   tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa extremo aislado hembra', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
-  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
+  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
   capM: 'Tapón macho (para tubo)', capF: 'Tapón hembra (para accesorio)', clamp: 'Abrazadera de suspensión', damper: 'Compuerta de regulación', roofcap: 'Sombrerete (terminal de cubierta)',
 };
 export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
   ['Tubo', ['tube', 'tubeIns', 'tubeAcu']],
   ['Codos', ['elbow']],
   ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle']],
-  ['Reducciones', ['reducer', 'reducerEcc']],
+  ['Reducciones', ['reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc']],
   ['Uniones y cierres', ['nipple', 'sleeve', 'capM', 'capF', 'capIns']],
   ['Soportes y terminales', ['clamp', 'damper', 'roofcap']],
 ];
 /** Accesorios con segundo diámetro */
-export const SPIRO_D2: SpiroKind[] = ['tee', 'tee45', 'cross', 'saddle', 'reducer', 'reducerEcc'];
+export const SPIRO_D2: SpiroKind[] = ['tee', 'tee45', 'cross', 'saddle', 'reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc'];
+
+/**
+ * Accesorios NWT (estándar de construcción HVAC, hoja 4G): TABLE 4G-2 · espesor «e» (acero galvanizado) y
+ * longitud del extremo macho «a» por diámetro nominal Ø DN1 / Ø DN2 / Ø DN3.
+ */
+export const NWT_EA: Record<number, { e: number; a: number }> = {
+  80: { e: 0.5, a: 30 }, 100: { e: 0.5, a: 30 }, 125: { e: 0.5, a: 30 }, 160: { e: 0.8, a: 40 }, 180: { e: 0.8, a: 40 },
+  200: { e: 0.8, a: 40 }, 224: { e: 0.8, a: 40 }, 250: { e: 0.8, a: 40 }, 280: { e: 0.8, a: 40 }, 300: { e: 0.8, a: 40 },
+};
+export const NWT_D = Object.keys(NWT_EA).map(Number);
+/** Cordón (nervio) entre el extremo macho y el cono: 10 mm (DET. 4B-1 / 4B-2) */
+export const NWT_BEAD = 10;
+/** TABLE 4G-1 · materiales (ID 2 y 3): designación del catálogo */
+export const NWT_MAT: Partial<Record<SpiroKind, { id: number; desc: string }>> = {
+  reducerNwt: { id: 2, desc: 'REDUCER FOR VENT. DUCT, GALVANISED STEEL' },
+  reducerNwtEcc: { id: 3, desc: 'ECCENTRIC REDUCER FOR VENT. DUCT, GALVANISED STEEL' },
+};
+/** TABLE 4B-1 · longitud del cono: L = (Ø DN1 − Ø DN2) × 2 */
+export const nwtRedL = (D1: number, D2: number) => (D1 - D2) * 2;
 
 export interface SpiroSpec {
   kind: SpiroKind; D: number; D2?: number;
@@ -189,6 +208,44 @@ function makeReducer(s: SpiroSpec, t: number): PartDoc {
   d.features = b.f; return d;
 }
 
+// ---------- Reducciones NWT (DET. 4B-1 concéntrica · DET. 4B-2 excéntrica) ----------
+/** Geometría a lo largo del eje: macho Ø DN1 (a1) · cordón 10 · cono L · cordón 10 · macho Ø DN2 (a2) */
+function nwtRedGeom(s: SpiroSpec) {
+  const D = s.D, D2 = Math.min(s.D2 ?? D, D);
+  if (!NWT_EA[D] || !NWT_EA[D2]) throw new Error(`Diámetro fuera de la TABLE 4G-2 (Ø ${NWT_D.join(', ')})`);
+  if (D2 >= D) throw new Error('La reducción necesita Ø DN2 menor que Ø DN1');
+  const a1 = NWT_EA[D].a, a2 = NWT_EA[D2].a, L = nwtRedL(D, D2), B = NWT_BEAD;
+  const dO = D - 1, d2O = D2 - 1, ecc = s.kind === 'reducerNwtEcc', e = ecc ? (dO - d2O) / 2 : 0;
+  const z1 = a1 + B, z2 = z1 + L, z3 = z2 + B, zt = z3 + a2;
+  return { D, D2, a1, a2, L, dO, d2O, ecc, e, z1, z2, z3, zt };
+}
+function makeNwtReducer(s: SpiroSpec, t: number): PartDoc {
+  const g = nwtRedGeom(s), b = new B();
+  const { D, D2, a1, a2, L, dO, d2O, ecc, e, z1, z2, z3, zt } = g;
+  // macho Ø DN1 + cordón
+  b.ext('Extremo macho DN1', XY(), [circ(dO), circ(dO - 2 * t)], z1);
+  b.ext('Cordón DN1', XY(a1 + 2), [circ(dO + 8), circ(dO - 0.2)], NWT_BEAD - 4);
+  // cono
+  const so = b.sketch('Sección DN1', XY(z1), [circ(dO)]), sb = b.sketch('Sección DN2', XY(z2), [circ(d2O, 0, -e)]);
+  b.f.push({ id: 'lf1', name: 'Cono', type: 'loft', sections: [so, sb], ruled: true, op: 'join' });
+  const si = b.sketch('Interior DN1', XY(z1), [circ(dO - 2 * t)]), sj = b.sketch('Interior DN2', XY(z2), [circ(d2O - 2 * t, 0, -e)]);
+  b.f.push({ id: 'lf2', name: 'Interior cono', type: 'loft', sections: [si, sj], ruled: true, op: 'cut' });
+  // cordón + macho Ø DN2
+  b.ext('Extremo macho DN2', XY(z2), [circ(d2O, 0, -e), circ(d2O - 2 * t, 0, -e)], zt - z2);
+  b.ext('Cordón DN2', XY(z2 + 2), [circ(d2O + 8, 0, -e), circ(d2O - 0.2, 0, -e)], NWT_BEAD - 4);
+  if (s.gasket) {
+    b.ext('Junta EPDM DN1', XY(6), [circ(D + 2), circ(dO - 0.2)], 6);
+    b.ext('Junta EPDM DN2', XY(zt - 12), [circ(D2 + 2, 0, -e), circ(d2O - 0.2, 0, -e)], 6);
+  }
+  const m = NWT_MAT[s.kind]!;
+  const d = doc(s, `NWT-RED${ecc ? 'E' : 'C'}-Ø${D}-Ø${D2}`,
+    `${m.desc} · ${ecc ? 'Reducción excéntrica' : 'Reducción concéntrica'} NWT Ø${D} → Ø${D2} · L = (Ø${D} − Ø${D2})×2 = ${L} mm · a ${a1}/${a2} mm · e ${dec(t)} mm · total ${zt} mm · ${ends(s)} (DET. 4B-${ecc ? 2 : 1})`,
+    [['DN1', D, 'Ø mayor (TABLE 4G-2)'], ['DN2', D2, 'Ø menor (TABLE 4G-2)'], ['L', L, 'Cono = (DN1 − DN2) × 2 (TABLE 4B-1)'], ['a1', a1, 'Macho DN1 (TABLE 4G-2)'], ['a2', a2, 'Macho DN2 (TABLE 4G-2)'], ['e', t, 'Espesor (TABLE 4G-2)']]);
+  d.iProperties.stockNumber = `COPIC CATALOGUE · TABLE 4G-1 ID ${m.id}`;
+  d.iProperties.designer = 'Centro de contenido · Espirotubo NWT';
+  d.features = b.f; return d;
+}
+
 // ---------- Manguitos y tapones ----------
 function makeUnion(s: SpiroSpec, t: number): PartDoc {
   const D = s.D, dO = D - 1, Lm = spigotL(D), b = new B(), k = s.kind;
@@ -275,7 +332,8 @@ function makeRoofcap(s: SpiroSpec, t: number): PartDoc {
   d.features = b.f; return d;
 }
 
-export function spiroThickness(s: SpiroSpec) { return s.t && s.t > 0 ? s.t : s.kind === 'tube' ? tubeT(s.D) : fitT(s.D); }
+export function spiroThickness(s: SpiroSpec) { return s.t && s.t > 0 ? s.t : s.kind === 'tube' ? tubeT(s.D) : isNwt(s.kind) ? (NWT_EA[s.D]?.e ?? fitT(s.D)) : fitT(s.D); }
+export const isNwt = (k: SpiroKind) => k === 'reducerNwt' || k === 'reducerNwtEcc';
 
 export function makeSpiroPart(s: SpiroSpec): PartDoc {
   const d = makeSpiroPart0(s);
@@ -308,6 +366,10 @@ function spiroEnds(s: SpiroSpec, t: number): EPoint[] {
       const D2 = Math.min(s.D2 ?? D, D), dO = D - 1, d2O = D2 - 1, Lm2 = spigotL(D2), Lc = s.L && s.L > 0 ? s.L : Math.max(60, Math.round(D - D2));
       const e = s.kind === 'reducerEcc' ? (dO - d2O) / 2 : 0, z2 = Lm + Lc;
       return [ep(1, D, [0, 0, ins], [0, 0, -1], true), ep(2, D2, [0, -e, z2 + 4], [0, 0, 1], true)];
+    }
+    case 'reducerNwt': case 'reducerNwtEcc': {
+      const g = nwtRedGeom(s);
+      return [ep(1, D, [0, 0, g.a1], [0, 0, -1], true), ep(2, g.D2, [0, -g.e, g.z3], [0, 0, 1], true)];
     }
     case 'nipple': { const L = 2 * Lm + 10; return [ep(1, D, [0, 0, ins], [0, 0, -1], true), ep(2, D, [0, 0, L - ins], [0, 0, 1], true)]; }
     case 'sleeve': { const L = 2 * Lm + 10; return [ep(1, D, [0, 0, 0], [0, 0, -1], false), ep(2, D, [0, 0, L], [0, 0, 1], false)]; }
@@ -397,6 +459,7 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
     case 'tee': case 'tee45': case 'cross': return makeTee(s, t);
     case 'saddle': return makeSaddle(s, t);
     case 'reducer': case 'reducerEcc': return makeReducer(s, t);
+    case 'reducerNwt': case 'reducerNwtEcc': return makeNwtReducer(s, t);
     case 'nipple': case 'sleeve': case 'capM': case 'capF': return makeUnion(s, t);
     case 'clamp': return makeClamp(s);
     case 'damper': return makeDamper(s, t);
