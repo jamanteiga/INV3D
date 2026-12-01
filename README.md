@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.69.0
+## Versión 0.70.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,12 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.70**
+- **TABLE 4A-2 (SPYRODUCT SELECTION TABLE)** aplicada al **tubo espiral** (espesor e: Ø80–200 → 0,5; Ø224–315 → 0,8 mm; COPIC en eProperties › Nº de existencias; designación *SPYRODUCT HELICOIDAL NWT, GALVANISED STEEL*) y al **tubo interior de los tubos aislados y aislados acústicos** (DET. 4S-1 / 4T-1: Ød, ØD, M por 3 m y COPIC, ya según tablas; ahora con el e y el COPIC del tubo interior de 4A-2).
+- **Conducto estanco (soldadura a tope)** — tubo de acero, no espirotubo — en HVAC › Espirotubo › *Estanco · soldadura a tope* (y *Conducto estanco* en la cinta y en Añadir / Crear):
+  - **Conducto circular estanco (TABLE 4U-2)**: Ød 80–180 → ØD 88,9–193,7 × e 3,2–5,4, longitud libre, masa = M kg/m de la tabla, COPIC.
+  - **Codo 90° y 45° radio corto para soldadura a tope (TABLE 4V-2)**: ØD × e, radio a, masa M y COPIC de la tabla.
 
 **Novedades 0.69**
 - **Espirotubo aislado**, en HVAC › Espirotubo › *Aislado · reducción, acoplamientos y tapas*, con medidas y **masa = m de cada tabla**:

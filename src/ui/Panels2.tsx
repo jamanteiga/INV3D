@@ -809,6 +809,10 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
         <div className="cc-grid">
           {([['Tubo aislado', 'tubeIns'], ['Codo aislado', 'elbowIns'], ['Te 90° aislada', 'tee90NwtIns'], ['Reducción aislada', 'reducerIns'], ['Acoplam. macho', 'couplingInsM'], ['Acoplam. hembra', 'couplingInsF'], ['Tapa macho', 'capInsM'], ['Tapa hembra', 'capIns']] as const).map(([l, k]) => <B key={l} l={l} d={{ kind: 'spiro', sk: k, ...(F?.m ? { D: F.m.D } : {}) } as never} />)}
         </div>
+        <div className="plabel">Conducto estanco (soldadura a tope)</div>
+        <div className="cc-grid">
+          {([['Conducto estanco', 'tubeTight'], ['Codo 90° a tope', 'elbowBW90'], ['Codo 45° a tope', 'elbowBW45']] as const).map(([l, k]) => <B key={l} l={l} d={{ kind: 'spiro', sk: k, ...(F?.m ? { D: F.m.D } : {}) } as never} />)}
+        </div>
       </>) : (<>
         {(ps?.norm === 'EN' ? ['EN', 'ASME'] as const : ['ASME', 'EN'] as const).map((n) => (<div key={n}>
           <div className="plabel">Tubería {n === 'ASME' ? 'ASME (B16.5, B16.9, B16.11)' : 'EN (EN 1092-1, EN 10253)'}</div>

@@ -341,6 +341,9 @@ export default function Ribbon() {
               <Small icon="htrans" label="Reducción aislada" onClick={() => s.open({ kind: 'spiro', sk: 'reducerIns' })} title="Reducción aislada hembra-hembra (DET. 4Ñ-1)" />
               <Small icon="hcap" label="Acoplamientos y tapas aisl." onClick={() => s.open({ kind: 'spiro', sk: 'couplingInsM' })} title="Acoplamientos aislados macho / hembra (DET. 4O-1, 4P-1) y tapas aisladas macho / hembra (4Q-1, 4R-1)" />
             </Col>
+            <Col>
+              <Small icon="hduct" label="Conducto estanco" onClick={() => s.open({ kind: 'spiro', sk: 'tubeTight' })} title="Conducto circular estanco de acero (TABLE 4U-2) y codos de 90°/45° radio corto para soldadura a tope (TABLE 4V-2) — no es espirotubo" />
+            </Col>
           </Group>
                     <Group label="Cálculo"><Big icon="hcalc" label="Dimensionar" onClick={() => s.open({ kind: 'ductcalc' })} title="Dimensionado de conductos por pérdida de carga o velocidad (Darcy-Weisbach / Colebrook)" /></Group>
         </>); })()}

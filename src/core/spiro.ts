@@ -14,7 +14,12 @@ export const SPIRO_ANGLES = [15, 30, 45, 60, 90];
 export const SPIRO_L = [500, 1000, 1500, 2000, 3000, 6000];
 
 /** Espesor de tubo habitual de catálogo (acero galvanizado, clase de estanqueidad C) — orientativo */
-export function tubeT(D: number) { return D <= 250 ? 0.5 : D <= 500 ? 0.6 : D <= 800 ? 0.8 : D <= 1000 ? 1.0 : 1.2; }
+/** TABLE 4A-2 · SPYRODUCT SELECTION TABLE: Ø Di → espesor e y COPIC del tubo espiral (también el tubo interior de los aislados) */
+export const SPYRO_4A2: Record<number, { e: number; copic: string }> = {
+  80: { e: 0.5, copic: '11281113' }, 100: { e: 0.5, copic: '11281116' }, 125: { e: 0.5, copic: '11281111' }, 160: { e: 0.5, copic: '11281130' }, 180: { e: 0.5, copic: '11281104' },
+  200: { e: 0.5, copic: '11281118' }, 224: { e: 0.8, copic: '11281117' }, 250: { e: 0.8, copic: '11281108' }, 280: { e: 0.8, copic: '11281134' }, 300: { e: 0.8, copic: '11281114' }, 315: { e: 0.8, copic: '11281133' },
+};
+export function tubeT(D: number) { if (SPYRO_4A2[D]) return SPYRO_4A2[D].e; return D <= 250 ? 0.5 : D <= 500 ? 0.6 : D <= 800 ? 0.8 : D <= 1000 ? 1.0 : 1.2; }
 /** Espesor habitual de accesorios (prensados y de gajos, una galga por encima del tubo) — orientativo */
 export function fitT(D: number) { return D <= 200 ? 0.5 : D <= 400 ? 0.7 : D <= 630 ? 0.8 : D <= 1000 ? 1.0 : 1.25; }
 /** Longitud de inserción del extremo macho */
@@ -23,11 +28,11 @@ export function spigotL(D: number) { return D <= 250 ? 40 : D <= 630 ? 60 : 80; 
 export type SpiroKind =
   | 'tube' | 'elbow' | 'tee' | 'tee45' | 'cross' | 'saddle' | 'reducer' | 'reducerEcc'
   | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap'
-  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone' | 'tee90Nwt' | 'tee90NwtIns' | 'elbowIns' | 'reducerIns' | 'couplingInsM' | 'couplingInsF' | 'capInsM';
+  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone' | 'tee90Nwt' | 'tee90NwtIns' | 'elbowIns' | 'reducerIns' | 'couplingInsM' | 'couplingInsF' | 'capInsM' | 'tubeTight' | 'elbowBW90' | 'elbowBW45';
 
 export const SPIRO_KINDS: Record<SpiroKind, string> = {
   tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa (end cap) aislada hembra (DET. 4R-1)', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
-  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', tee90Nwt: 'Te 90° NWT (DET. 4H-1)', tee90NwtIns: 'Te 90° NWT aislada (DET. 4I-1)', elbowIns: 'Codo aislado 15–90° (DET. 4J…4N)', reducerIns: 'Reducción aislada hembra-hembra (DET. 4Ñ-1)', couplingInsM: 'Acoplamiento aislado macho (DET. 4O-1)', couplingInsF: 'Acoplamiento aislado hembra (DET. 4P-1)', capInsM: 'Tapa (end cap) aislada macho (DET. 4Q-1)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
+  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', tee90Nwt: 'Te 90° NWT (DET. 4H-1)', tee90NwtIns: 'Te 90° NWT aislada (DET. 4I-1)', elbowIns: 'Codo aislado 15–90° (DET. 4J…4N)', reducerIns: 'Reducción aislada hembra-hembra (DET. 4Ñ-1)', couplingInsM: 'Acoplamiento aislado macho (DET. 4O-1)', couplingInsF: 'Acoplamiento aislado hembra (DET. 4P-1)', capInsM: 'Tapa (end cap) aislada macho (DET. 4Q-1)', tubeTight: 'Conducto circular estanco (TABLE 4U-2)', elbowBW90: 'Codo 90° radio corto, soldadura a tope (TABLE 4V-2)', elbowBW45: 'Codo 45° radio corto, soldadura a tope (TABLE 4V-2)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
   capM: 'Tapón macho (para tubo)', capF: 'Tapón hembra (para accesorio)', clamp: 'Abrazadera de suspensión', damper: 'Compuerta de regulación', roofcap: 'Sombrerete (terminal de cubierta)',
 };
 export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
@@ -41,6 +46,7 @@ export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
   ['NWT · reducciones y manguitos (4B, 4C)', ['reducerNwt', 'reducerNwtEcc', 'nippleNwt']],
   ['Aislado · tubo, codos y te (4I–4N)', ['tubeIns', 'tubeAcu', 'elbowIns', 'tee90NwtIns']],
   ['Aislado · reducción, acoplamientos y tapas (4Ñ–4R)', ['reducerIns', 'couplingInsM', 'couplingInsF', 'capInsM', 'capIns']],
+  ['Estanco · soldadura a tope (4U, 4V) — no es espirotubo', ['tubeTight', 'elbowBW90', 'elbowBW45']],
 ];
 /** Accesorios con segundo diámetro */
 export const SPIRO_D2: SpiroKind[] = ['tee', 'tee45', 'cross', 'saddle', 'reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc'];
@@ -771,7 +777,7 @@ function makeInsTube(s: SpiroSpec): PartDoc {
   b.ext('Camisa exterior espiral', XY(INS_C), [circ(row.D), circ(row.D - 2 * to)], L - 2 * INS_C, 'join');
   const M = (acu ? row.Ma! : row.M) * (L / INS_SPIRO_LMAX), code = acu ? row.copicA! : row.copic;
   const d = doc(s, `ESP-${acu ? 'ACU' : 'AIS'}-Ø${row.d}/${row.D}-${L}`,
-    `Tubo espiral ${acu ? 'aislado acústico' : 'aislado'} Ød ${row.d} / ØD ${row.D} · L ${L} mm (máx. ${INS_SPIRO_LMAX}) · M ${String(Math.round(M * 10) / 10).replace('.', ',')} kg · COPIC ${code}`,
+    `Tubo espiral ${acu ? 'aislado acústico' : 'aislado'} Ød ${row.d} / ØD ${row.D} · L ${L} mm (máx. ${INS_SPIRO_LMAX}) · M ${String(Math.round(M * 10) / 10).replace('.', ',')} kg · COPIC ${code} (DET. ${acu ? '4T-1' : '4S-1'})${SPYRO_4A2[row.d] ? ` · tubo interior e ${dec(SPYRO_4A2[row.d].e)} mm, COPIC ${SPYRO_4A2[row.d].copic} (TABLE 4A-2)` : ''}`,
     [['d', row.d, 'Diámetro nominal (interior)'], ['D', row.D, 'Diámetro exterior'], ['L', L, 'Longitud']]);
   d.iProperties.stockNumber = code; d.iProperties.material = insSpiroMat(row.d, row.D, acu);
   d.features = b.f;
@@ -891,6 +897,45 @@ function makeInsCapM(s: SpiroSpec): PartDoc {
   d.features = b.f; d.epoints = [insEp('ep1', dn, [0, 0, L], [0, 0, 1])];
   return d;
 }
+/** TABLE 4U-2 · conducto circular estanco (tubo de acero, no espirotubo): [Ød nom, ØD, M kg/m, e, COPIC] */
+export const TIGHT_TUBE: [number, number, number, number, string][] = [[80, 88.9, 6.81, 3.2, '11168011'], [90, 101.6, 8.76, 3.6, '11168010'], [100, 114.3, 9.9, 3.6, '11168009'], [125, 139.7, 13.5, 4, '11168008'], [150, 168.3, 18.1, 4.5, '11168007'], [180, 193.7, 25, 5.4, '11168006']];
+/** TABLE 4V-2 · codos de radio corto para soldadura a tope: [Ød nom, ØD, M kg, e, a (radio), COPIC] */
+export const BW_ELBOW: Record<90 | 45, [number, number, number, number, number, string][]> = {
+  90: [[80, 88.9, 1.22, 3.2, 114, '24206066'], [100, 114.3, 8.76, 3.6, 152, '24206063'], [125, 139.7, 9.9, 4, 190, '24206061'], [150, 168.3, 13.5, 4.5, 229, '24206059'], [175, 193.7, 18.1, 5.6, 270, '24206058']],
+  45: [[80, 88.9, 1.22, 3.2, 114, '24221R46'], [100, 114.3, 2.36, 3.6, 152, '24221R43'], [125, 139.7, 4.01, 4, 190, '24221R41'], [150, 168.3, 6.53, 4.5, 229, '24221R39'], [175, 193.7, 11, 5.6, 270, '24221R38']],
+};
+export const tightMat = (OD: number) => `Conducto estanco Ø${OD} (equivalente)`;
+export const bwElbowMat = (ang: number, OD: number) => `Codo ${ang}° SW a tope Ø${OD} (equivalente)`;
+{
+  const reg = (name: string, m: number, v: number) => { if (!MATERIALS.some((x) => x.name === name)) MATERIALS.push({ name, density: Math.round(m / v), color: '#8d939b' }); };
+  for (const r of TIGHT_TUBE) reg(tightMat(r[1]), r[2], Aann(r[1], r[1] - 2 * r[3]) * 1000 * 1e-9); // M por metro
+  for (const ang of [90, 45] as const) for (const r of BW_ELBOW[ang]) reg(bwElbowMat(ang, r[1]), r[2], Aann(r[1], r[1] - 2 * r[3]) * r[4] * ((ang * Math.PI) / 180) * 1e-9);
+}
+const tightEp = (id: string, OD: number, point: V3, dir: V3): EPoint => ({ id, name: `Estanco Ø${OD}`, kind: 'insert', point, dir, radius: OD / 2,
+  mouth: { shape: 'round', W: OD, H: OD, D: OD, xdir: Math.abs(dir[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0], male: false } });
+function makeTightTube(s: SpiroSpec): PartDoc {
+  const r = TIGHT_TUBE.find((x) => x[0] === s.D); if (!r) throw new Error(`Conducto estanco: Ød ${s.D} fuera de la TABLE 4U-2`);
+  const [dn, OD, M, e, copic] = r, L = s.L && s.L > 0 ? s.L : 3000, b = new B();
+  b.ext('Tubo', XY(), [circ(OD), circ(OD - 2 * e)], L);
+  const d = doc(s, `EST-TUBO-Ø${OD}x${e}-${L}`, `Conducto circular estanco Ød ${dn} · ØD ${OD} × ${dec(e)} mm · L ${L} mm · M ${dec(M)} kg/m (${dec(Math.round(M * L / 100) / 10)} kg) · extremos para soldadura a tope (TABLE 4U-2)`,
+    [['d', dn, 'Ø nominal'], ['D', OD, 'Ø exterior'], ['e', e, 'Espesor'], ['L', L, 'Longitud']]);
+  d.iProperties.stockNumber = copic; d.iProperties.material = tightMat(OD); d.iProperties.designer = 'Centro de contenido · Conducto estanco';
+  d.features = b.f; d.epoints = [tightEp('ep1', OD, [0, 0, 0], [0, 0, -1]), tightEp('ep2', OD, [0, 0, L], [0, 0, 1])];
+  return d;
+}
+function makeBwElbow(s: SpiroSpec): PartDoc {
+  const ang = s.kind === 'elbowBW45' ? 45 : 90, r = BW_ELBOW[ang].find((x) => x[0] === s.D);
+  if (!r) throw new Error(`Codo ${ang}° a tope: Ød ${s.D} fuera de la TABLE 4V-2`);
+  const [dn, OD, M, e, a, copic] = r, th = (ang * Math.PI) / 180, b = new B();
+  const ax: SkEntity = { id: 'ax', type: 'line', a: [f1(a), '-10'], b: [f1(a), '10'], construction: true };
+  b.rev(`Codo ${ang}°`, XY(), [circ(OD), circ(OD - 2 * e), ax], 'ax', ang);
+  const C: V3 = [a * (1 - Math.cos(th)), 0, a * Math.sin(th)], n: V3 = [Math.sin(th), 0, Math.cos(th)], r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const d = doc(s, `EST-CODO${ang}-Ø${OD}x${e}`, `Codo ${ang}° radio corto para soldadura a tope Ød ${dn} · ØD ${OD} × ${dec(e)} mm · a ${a} mm · M ${dec(M)} kg (TABLE 4V-2)`,
+    [['d', dn, 'Ø nominal'], ['D', OD, 'Ø exterior'], ['e', e, 'Espesor'], ['a', a, 'Radio (TABLE 4V-2)']]);
+  d.iProperties.stockNumber = copic; d.iProperties.material = bwElbowMat(ang, OD); d.iProperties.designer = 'Centro de contenido · Conducto estanco';
+  d.features = b.f; d.epoints = [tightEp('ep1', OD, [0, 0, 0], [0, 0, -1]), tightEp('ep2', OD, C.map(r3) as V3, n.map(r3) as V3)];
+  return d;
+}
 /** Tapa de extremo para tubo aislado, hembra (detalle 4R-1): cierra la lana entre el tubo interior y la camisa, con collar de 30 mm */
 function makeInsCap(s: SpiroSpec): PartDoc {
   const row = INS_SPIRO.find((r) => r.d === s.D); if (!row) throw new Error(`Tapa de tubo aislado: Ø${s.D} no está en la tabla`);
@@ -915,7 +960,8 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
       const L = s.L && s.L > 0 ? s.L : 3000;
       const d = makeHvacPart({ kind: 'duct', std: 'EN', shape: 'round', seam: 'spiral', W: s.D, H: s.D, D: s.D, L, t, ends: 'none', material: s.material });
       d.iProperties.partNumber = `ESP-TUBO-Ø${s.D}-${L}`;
-      d.iProperties.description = `Espirotubo Ø${s.D} · L ${L} mm · chapa ${dec(t)} mm · grapa helicoidal paso ${spiralPitch(s.D)} mm (EN 1506 / EN 12237) · extremos lisos (hembra)`;
+      d.iProperties.description = `${SPYRO_4A2[s.D] ? 'SPYRODUCT HELICOIDAL NWT, GALVANISED STEEL · ' : ''}Espirotubo Ø${s.D} · L ${L} mm · chapa ${dec(t)} mm · grapa helicoidal paso ${spiralPitch(s.D)} mm (EN 1506 / EN 12237${SPYRO_4A2[s.D] ? ', TABLE 4A-2' : ''}) · extremos lisos (hembra)`;
+      if (SPYRO_4A2[s.D]) d.iProperties.stockNumber = SPYRO_4A2[s.D].copic;
       d.iProperties.designer = 'Centro de contenido · Espirotubo';
       return d;
     }
@@ -926,6 +972,8 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
     case 'couplingInsM': return makeInsCouplingM(s);
     case 'couplingInsF': return makeInsCouplingF(s);
     case 'capInsM': return makeInsCapM(s);
+    case 'tubeTight': return makeTightTube(s);
+    case 'elbowBW90': case 'elbowBW45': return makeBwElbow(s);
     case 'elbow': return makeElbow(s, t);
     case 'tee': case 'tee45': case 'cross': return makeTee(s, t);
     case 'saddle': return makeSaddle(s, t);
