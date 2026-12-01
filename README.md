@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.63.0
+## Versión 0.63.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.63.1**
+- Dibujo: **al cambiar la escala de una vista** (Propiedades › Escala o doble clic en la vista) todo lo suyo la sigue: los **globos automáticos se vuelven a colocar** (flecha al centro visible de cada componente y columnas a los lados, sin cruces), y las **cotas, anotaciones, notas, recorte, círculos de detalle y líneas de sección** se escalan desde el centro de la vista. Las vistas proyectadas conservan la alineación con separación proporcional y aplican lo mismo a sus elementos.
 
 **Novedades 0.63** — ayuda interactiva
 - **Tutoriales guiados** (Ayuda › *Tutoriales*): primera pieza (boceto y extrusión), primer tendido HVAC, cortar/dividir/cambiar longitudes, aislar el tendido, plano de fabricación y primer plano de una pieza. Resaltan el botón real o el punto del 3D donde actuar, explican el paso y **avanzan solos** cuando lo haces; *Hacerlo por mí*, *Atrás*, *Saltar* y *Salir*. Trabajan en documentos nuevos.

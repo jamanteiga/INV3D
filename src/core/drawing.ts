@@ -290,3 +290,39 @@ export function nextLabel(views: DView[], extraUsed: string[] = []): string {
   for (const c of 'ABCDEFGHJKLMNPRSTUVWXYZ') if (!used.has(c)) return c;
   return 'Z';
 }
+
+/**
+ * Cambio de escala de una vista: todo lo ligado a ella (cotas, globos y anotaciones, notas, recorte, detalles y
+ * secciones que nacen de ella, y la posición de sus vistas proyectadas) se escala desde su centro por k = nueva/antigua,
+ * para que siga apuntando a la misma geometría. Recorre también las vistas hijas que heredan la escala.
+ */
+export function rescaleViewItems(d: DrawingDoc, viewId: string, k: number, seen = new Set<string>()): string[] {
+  if (!isFinite(k) || k <= 0 || Math.abs(k - 1) < 1e-9 || seen.has(viewId)) return [];
+  seen.add(viewId);
+  const v = d.views.find((x) => x.id === viewId); if (!v) return [];
+  const cx = v.x, cy = v.y;
+  const S = (p: P2d): P2d => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k];
+  const R = (p: P2d): P2d => [p[0] * k, p[1] * k];
+  for (const a of d.anns ?? []) if (a.view === viewId) a.pts = a.pts.map(S);
+  for (const n of d.notes) if (n.view === viewId && !n.fixed) [n.x, n.y] = S([n.x, n.y]);
+  for (const dm of d.dims) if (dm.view === viewId) {
+    dm.a = R(dm.a); dm.b = R(dm.b); if (dm.c) dm.c = R(dm.c); if (dm.r !== undefined) dm.r *= k; dm.offset *= k;
+  }
+  if (v.crop) v.crop = v.crop.map((x) => x * k) as typeof v.crop;
+  const touched = [viewId];
+  for (const c of d.views) {
+    if (c.parent !== viewId) continue;
+    if (c.kind === 'detail' && c.detail) { c.detail = { ...c.detail, c: R(c.detail.c), r: c.detail.r * k }; continue; }
+    if (c.section) c.section = { ...c.section, a: R(c.section.a), b: R(c.section.b), ...(c.section.pts ? { pts: c.section.pts.map(R) } : {}) };
+    if (c.aux) c.aux = { ...c.aux, a: R(c.aux.a) };
+    // las proyectadas conservan la alineación y separación proporcional
+    if (c.kind !== 'detail' && c.kind !== 'iso') {
+      const [nx, ny] = S([c.x, c.y]), dx = nx - c.x, dy = ny - c.y;
+      for (const a of d.anns ?? []) if (a.view === c.id) a.pts = a.pts.map((p) => [p[0] + dx, p[1] + dy] as P2d);
+      for (const n of d.notes) if (n.view === c.id && !n.fixed) { n.x += dx; n.y += dy; }
+      c.x = nx; c.y = ny;
+    }
+    if (c.kind !== 'detail' && !(c as { ownScale?: boolean }).ownScale) touched.push(...rescaleViewItems(d, c.id, k, seen));
+  }
+  return touched;
+}

@@ -1123,11 +1123,12 @@ export const drwActions = {
     });
   },
   /** Globos automáticos: uno por elemento de la lista de piezas, en columnas a ambos lados de la vista */
-  autoBalloons: async () => {
+  autoBalloons: async (viewId?: string, quiet = false) => {
     const s = S();
     const isAsm = (v: DView) => (s.docData(v.source) as { format?: string } | null)?.format === 'inv3d.assembly' && v.kind !== 'detail' && v.kind !== 'flat';
-    const sv = selView();
-    const v = sv && isAsm(sv) ? sv : s.drw.views.find((x) => x.id === s.drw.bom?.view && isAsm(x)) ?? s.drw.views.find(isAsm);
+    const sv = viewId ? s.drw.views.find((x) => x.id === viewId) ?? null : selView();
+    const v = sv && isAsm(sv) ? sv : viewId ? undefined : s.drw.views.find((x) => x.id === s.drw.bom?.view && isAsm(x)) ?? s.drw.views.find(isAsm);
+    if (!v && quiet) return;
     if (!v) return s.notify('Los globos automáticos necesitan una vista de un ensamblaje', 'error');
     const pr = getProjection(s, v); if (!pr) return;
     const pd = await pr;
@@ -1188,7 +1189,7 @@ export const drwActions = {
       d.anns = [...(d.anns ?? []).filter((a) => !(a.kind === 'balloon' && a.view === v.id)), ...anns];
       if (!d.bom) d.bom = { view: v.id, x: 0, y: 0 };
     });
-    s.notify(`${anns.length} globos colocados · la lista de piezas usa la misma numeración`);
+    if (!quiet) s.notify(`${anns.length} globos colocados · la lista de piezas usa la misma numeración`);
   },
   toggleBom: () => {
     const s = S();
@@ -1364,3 +1365,15 @@ function linked(occ: string): string[] {
 
 /** Componentes que se mueven con «occ» al girarlo o moverlo desde su ePoint (él y lo que arrastra detrás) */
 export function epGroup(occ: string): string[] { const j = foranJoint(occ); return j ? subtree(occ, j) : linked(occ); }
+
+/**
+ * Tras cambiar la escala de vistas: los globos automáticos (con directriz) de esas vistas se vuelven a colocar
+ * con la nueva escala (puntas en el centro visible de cada componente y columnas a los lados, sin cruces).
+ * Los globos sin directriz y los demás elementos ya se han escalado con la vista.
+ */
+export async function relayoutBalloons(viewIds: string[]): Promise<void> {
+  for (const id of viewIds) {
+    const has = (S().drw.anns ?? []).some((a) => a.kind === 'balloon' && a.view === id && !a.noLeader);
+    if (has) await drwActions.autoBalloons(id, true);
+  }
+}

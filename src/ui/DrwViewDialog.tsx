@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../core/store';
-import { SCALES, scaleLabel, VIEW_NAMES, type DView, type ViewDir } from '../core/drawing';
-import { drwActions } from './actions';
+import { SCALES, rescaleViewItems, scaleLabel, VIEW_NAMES, type DView, type ViewDir } from '../core/drawing';
+import { drwActions, relayoutBalloons } from './actions';
 import { Modal } from './Panels';
 
 const KIND: Record<string, string> = { base: 'Vista base', proj: 'Vista proyectada', iso: 'Vista isométrica', section: 'Sección', detail: 'Detalle', aux: 'Vista auxiliar', flat: 'Desarrollo' };
@@ -32,17 +32,21 @@ export default function DrwViewDialog({ id, onClose }: { id: string; onClose: ()
   const accept = () => {
     if (custom && !customVal) { s.notify('Escala no válida: escribe por ejemplo 1:7,5 o 3:1', 'error'); return; }
     const sc = scaleNow;
+    let touched: string[] = [];
     s.commitDrw((d) => {
       const t = d.views.find((x) => x.id === v.id); if (!t) return;
       const old = t.scale;
       Object.assign(t, { ...v, x: t.x, y: t.y, scale: sc, ownScale: parent && kind !== 'detail' ? !!v.ownScale : undefined });
       if (old !== sc) {
+        // cotas, globos, notas, recortes y vistas hijas se escalan con ella (siguen apuntando a la misma geometría)
+        touched = rescaleViewItems(d, t.id, sc / old);
         // las vistas que dependen de esta siguen su escala
         const walk = (pid: string, scale: number) => { for (const c of d.views) if (c.parent === pid && c.kind !== 'detail' && !c.ownScale) { c.scale = scale; walk(c.id, scale); } };
         walk(t.id, sc);
         if (!t.parent) d.title.scale = scaleLabel(sc);
       }
     });
+    void relayoutBalloons(touched);
     onClose();
   };
 

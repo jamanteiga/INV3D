@@ -1,4 +1,4 @@
-import { removeViews } from '../core/drawing';
+import { removeViews, rescaleViewItems } from '../core/drawing';
 import { restoreDlg } from './dragdlg';
 import { hvacFlatResult, hvacSpecOf } from '../core/hvacflat';
 import { epFrame as epFrameOf } from './hvacroute';
@@ -46,7 +46,7 @@ import { bendTextPos } from '../core/sheet';
 import { parseMesh, toB64, fitLabel } from '../core/meshfit';
 import { REC_STYLES, REC_THK, recR, recK, K_DEFAULT } from '../core/sheetrec';
 import { writeDxf } from '../core/dxf';
-import { asmActions, drwActions, partActions } from './actions';
+import { asmActions, drwActions, partActions, relayoutBalloons } from './actions';
 import { bomRows, bomCsv, bomPartsOnly, bomTotal, type BomRow } from './bom';
 import { downloadXlsx, type Sheet } from '../core/xlsx';
 import { ILOGIC_RULE } from './ilogic';
@@ -1346,11 +1346,15 @@ function DrwPanel() {
   const dim = d.dims.find((x) => x.id === s.selItem);
   const note = d.notes.find((x) => x.id === s.selItem);
   const ann = (d.anns ?? []).find((x) => x.id === s.selItem);
-  const upV = (p: Record<string, unknown>) => s.commitDrw((dd) => {
-    const t = dd.views.find((x) => x.id === v!.id)!; Object.assign(t, p);
-    if ('scale' in p) for (const c of dd.views) if (c.parent === t.id && c.kind !== 'detail' && !c.ownScale) c.scale = t.scale;
-    if ('scale' in p && !t.parent) dd.title.scale = scaleLabel(t.scale);
-  });
+  const upV = (p: Record<string, unknown>) => {
+    let touched: string[] = [];
+    s.commitDrw((dd) => {
+      const t = dd.views.find((x) => x.id === v!.id)!; const old = t.scale; Object.assign(t, p);
+      if ('scale' in p) { touched = rescaleViewItems(dd, t.id, t.scale / old); for (const c of dd.views) if (c.parent === t.id && c.kind !== 'detail' && !c.ownScale) c.scale = t.scale; }
+      if ('scale' in p && !t.parent) dd.title.scale = scaleLabel(t.scale);
+    });
+    void relayoutBalloons(touched);
+  };
   const upA = (p: Record<string, unknown>) => s.commitDrw((dd) => { Object.assign((dd.anns ?? []).find((x) => x.id === ann!.id)!, p); });
   const t = d.title;
   const tab = (d.tables ?? []).find((x) => x.id === s.selItem);
