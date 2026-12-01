@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.65.0
+## Versión 0.66.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,13 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.66**
+- **Derivaciones 45° NWT para espirotubo** (HVAC › Espirotubo › Derivaciones):
+  - **Derivación 45° NWT con reducción (DET. 4E-2)**: tronco recto Ø DN1 y derivación Ø DN3 (TABLE 4G-1 ID 11 *BRANCHS 45° NWT, GALVANISED STEEL*).
+  - **Derivación 45° cónica NWT con reducción (DET. 4E-3)**: tronco cónico excéntrico Ø DN1 → Ø DN2 con la generatriz plana del lado de la derivación, y derivación Ø DN3 (TABLE 4G-1 ID 13 *45° T BRANCH NWT, GALVANISED STEEL*).
+  - **TABLE 4E-1**: **L2 = Ø DN3 × 1,4 + 60** (tronco entre cordones, derivación centrada) y **L3 = 0,7·Ø DN1 + 0,5·Ø DN3 + 30** (del eje del tronco al cordón de la derivación); **Ø DN1 ≥ Ø DN3**; DN1, DN2, DN3, **e** y **a** según **TABLE 4G-2**. Machos con cordón de 10 mm en las tres bocas, junta EPDM opcional, ePoints en los cordones.
+  - **Nota de la hoja 4E**: cuando la derivación es reducida, el cuadro recuerda que se puede usar una **te 45° igual + la reducción de la hoja 4B**, con un botón que crea las dos piezas (en el ensamblaje coloca la derivación y deja la reducción NWT lista para ponerla en su boca).
 
 **Novedades 0.65**
 - **Codos NWT para espirotubo** (HVAC › Espirotubo › Codos › *Codo NWT 15–90° (DET. 4D)*): **15° (DET. 4D-1), 30° (4D-2), 45° (4D-3), 60° (4D-4)** con **R = Ø DN1**, **90° radio largo (4D-6) R1 = 1,5 × Ø DN1** (por defecto) y **90° radio corto (4D-5) R = Ø DN1** (solo cuando no cabe el largo). Curva prensada con macho **a** y cordón en cada extremo, **e** y **a** según **TABLE 4G-2**, junta EPDM opcional. Designación **TABLE 4G-1** ID 5 a 10 (*15° ELBOW R=DN1 FOR VENT. DUCT, GALVANISED STEEL*… *90° ELBOW R=1.5DN1…*, COPIC CATALOGUE). Parámetros DN1, R/R1, a y e; ePoints en los cordones.

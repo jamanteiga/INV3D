@@ -23,17 +23,17 @@ export function spigotL(D: number) { return D <= 250 ? 40 : D <= 630 ? 60 : 80; 
 export type SpiroKind =
   | 'tube' | 'elbow' | 'tee' | 'tee45' | 'cross' | 'saddle' | 'reducer' | 'reducerEcc'
   | 'nipple' | 'sleeve' | 'capM' | 'capF' | 'clamp' | 'damper' | 'roofcap'
-  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt';
+  | 'tubeIns' | 'tubeAcu' | 'capIns' | 'reducerNwt' | 'reducerNwtEcc' | 'nippleNwt' | 'elbowNwt' | 'branchNwt' | 'branchNwtCone';
 
 export const SPIRO_KINDS: Record<SpiroKind, string> = {
   tube: 'Tubo espiral', tubeIns: 'Tubo espiral aislado (térmico)', tubeAcu: 'Tubo espiral aislado acústico', capIns: 'Tapa extremo aislado hembra', elbow: 'Codo', tee: 'Te 90°', tee45: 'Te 45° (injerto)', cross: 'Cruz 90°', saddle: 'Toma de silla (injerto sobre tubo)',
-  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
+  reducer: 'Reducción concéntrica', reducerEcc: 'Reducción excéntrica', reducerNwt: 'Reducción concéntrica NWT (DET. 4B-1)', reducerNwtEcc: 'Reducción excéntrica NWT (DET. 4B-2)', nippleNwt: 'Manguito NWT (DET. 4C-1)', elbowNwt: 'Codo NWT 15–90° (DET. 4D)', branchNwt: 'Derivación 45° NWT con reducción (DET. 4E-2)', branchNwtCone: 'Derivación 45° cónica NWT con reducción (DET. 4E-3)', nipple: 'Manguito macho (unión tubo-tubo)', sleeve: 'Manguito hembra (unión accesorio-accesorio)',
   capM: 'Tapón macho (para tubo)', capF: 'Tapón hembra (para accesorio)', clamp: 'Abrazadera de suspensión', damper: 'Compuerta de regulación', roofcap: 'Sombrerete (terminal de cubierta)',
 };
 export const SPIRO_GROUPS: [string, SpiroKind[]][] = [
   ['Tubo', ['tube', 'tubeIns', 'tubeAcu']],
   ['Codos', ['elbow', 'elbowNwt']],
-  ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle']],
+  ['Derivaciones', ['tee', 'tee45', 'cross', 'saddle', 'branchNwt', 'branchNwtCone']],
   ['Reducciones', ['reducer', 'reducerEcc', 'reducerNwt', 'reducerNwtEcc']],
   ['Uniones y cierres', ['nipple', 'nippleNwt', 'sleeve', 'capM', 'capF', 'capIns']],
   ['Soportes y terminales', ['clamp', 'damper', 'roofcap']],
@@ -57,6 +57,8 @@ export const NWT_MAT: Partial<Record<SpiroKind, { id: number; desc: string }>> =
   reducerNwt: { id: 2, desc: 'REDUCER FOR VENT. DUCT, GALVANISED STEEL' },
   reducerNwtEcc: { id: 3, desc: 'ECCENTRIC REDUCER FOR VENT. DUCT, GALVANISED STEEL' },
   nippleNwt: { id: 4, desc: 'COUPLING FOR VENTILATION DUCT, GALVANISED STEEL' },
+  branchNwt: { id: 11, desc: 'BRANCHS 45° NWT, GALVANISED STEEL' },
+  branchNwtCone: { id: 13, desc: '45° T BRANCH NWT, GALVANISED STEEL' },
 };
 /** Codos NWT (DET. 4D-1…4D-6, TABLE 4D-1): R = Ø DN1 (15°, 30°, 45°, 60° y 90° radio corto) · R1 = 1,5 × Ø DN1 (90° radio largo);
  *  designación y nº de TABLE 4G-1 */
@@ -67,11 +69,18 @@ export function nwtElbowInfo(angle: number, long: boolean) {
   const [id, det] = tbl[angle] ?? tbl[90];
   return { id, det, rd: 1, desc: `${angle}° ELBOW R=DN1 FOR VENT. DUCT, GALVANISED STEEL`, name: angle === 90 ? 'Codo 90° radio corto NWT' : `Codo ${angle}° NWT` };
 }
+/** TABLE 4E-1 · derivaciones 45° NWT: L3 = 0,7·DN1 + 0,5·DN3 + 30 (eje del tronco → cordón de la derivación) · L2 = 1,4·DN3 + 60 (entre cordones) · DN1 ≥ DN3 */
+export const nwtBranchL3 = (D1: number, D3: number) => Math.round(0.7 * D1 + 0.5 * D3 + 30);
+export const nwtBranchL2 = (D3: number) => Math.round(1.4 * D3 + 60);
+/** Nota de la hoja 4E: alternativa a la derivación reducida */
+export const NWT_BRANCH_NOTE = 'Hoja 4E: también se puede usar una te 45° (derivación igual) combinada con la reducción de la hoja 4B, en lugar de la derivación reducida a 45°.';
 /** TABLE 4B-1 · longitud del cono: L = (Ø DN1 − Ø DN2) × 2 */
 export const nwtRedL = (D1: number, D2: number) => (D1 - D2) * 2;
 
 export interface SpiroSpec {
   kind: SpiroKind; D: number; D2?: number;
+  /** Derivaciones NWT: Ø DN3 de la derivación (D2 = Ø DN2 de salida del tronco en la cónica) */
+  D3?: number;
   /** espesor de chapa; 0 / ausente = comercial */
   t?: number;
   L?: number; angle?: number;
@@ -286,6 +295,55 @@ function makeNwtElbow(s: SpiroSpec, t: number): PartDoc {
   d.features = b.f; return d;
 }
 
+// ---------- Derivaciones 45° NWT (DET. 4E-2 recta · DET. 4E-3 cónica excéntrica con la generatriz plana del lado de la derivación) ----------
+function nwtBranchGeom(s: SpiroSpec) {
+  const cone = s.kind === 'branchNwtCone', D1 = s.D, D2 = cone ? Math.min(s.D2 ?? D1, D1) : D1, D3 = Math.min(s.D3 ?? s.D2 ?? D1, D1);
+  for (const d of [D1, D2, D3]) if (!NWT_EA[d]) throw new Error(`Diámetro fuera de la TABLE 4G-2 (Ø ${NWT_D.join(', ')})`);
+  if (D3 > D1) throw new Error('TABLE 4E-1: Ø DN1 ≥ Ø DN3');
+  const a1 = NWT_EA[D1].a, a2 = NWT_EA[D2].a, a3 = NWT_EA[D3].a, L2 = nwtBranchL2(D3), L3 = nwtBranchL3(D1, D3), B = NWT_BEAD;
+  const dO = D1 - 1, d2O = D2 - 1, d3O = D3 - 1, e = (dO - d2O) / 2; // desplazamiento del Ø DN2 (lado contrario a la derivación)
+  const z1 = a1 + B, z2 = z1 + L2, zt = z2 + B + a2, zc = z1 + L2 / 2;
+  const al = Math.PI / 4, n: V3 = [Math.sin(al), 0, Math.cos(al)], o: V3 = [0, 0, zc - dO / 2]; // el eje corta la generatriz superior en el centro de L2
+  return { cone, D1, D2, D3, a1, a2, a3, L2, L3, dO, d2O, d3O, e, z1, z2, zt, zc, n, o };
+}
+function makeNwtBranch(s: SpiroSpec, t: number): PartDoc {
+  const g = nwtBranchGeom(s), b = new B();
+  const { cone, D1, D2, D3, a1, a2, a3, L2, L3, dO, d2O, d3O, e, z1, z2, zt, n, o } = g;
+  const dI = dO - 2 * t, d2I = d2O - 2 * t, d3I = d3O - 2 * t, Lb = L3 + NWT_BEAD + a3;
+  // macizos exteriores
+  b.ext('Macho DN1', XY(), [circ(dO)], z1);
+  if (cone) { const s1 = b.sketch('Sección DN1', XY(z1), [circ(dO)]), s2 = b.sketch('Sección DN2', XY(z2), [circ(d2O, -e, 0)]); b.f.push({ id: 'lfo', name: 'Tronco cónico', type: 'loft', sections: [s1, s2], ruled: true, op: 'join' }); }
+  else b.ext('Tronco', XY(z1), [circ(dO)], L2);
+  b.ext('Macho DN2', XY(z2), [circ(d2O, -e, 0)], zt - z2);
+  b.ext('Derivación 45°', custom(o, n, [0, 1, 0], 'Derivación'), [circ(d3O)], Lb);
+  // vaciados
+  b.ext('Interior macho DN1', XY(-1), [circ(dI)], z1 + 1, 'cut');
+  if (cone) { const s1 = b.sketch('Interior DN1', XY(z1), [circ(dI)]), s2 = b.sketch('Interior DN2', XY(z2), [circ(d2I, -e, 0)]); b.f.push({ id: 'lfi', name: 'Interior tronco', type: 'loft', sections: [s1, s2], ruled: true, op: 'cut' }); }
+  else b.ext('Interior tronco', XY(z1 - 0.5), [circ(dI)], L2 + 1, 'cut');
+  b.ext('Interior macho DN2', XY(z2 - 0.5), [circ(d2I, -e, 0)], zt - z2 + 1.5, 'cut');
+  b.ext('Interior derivación', custom(o, n, [0, 1, 0], 'Derivación'), [circ(d3I)], Lb + 1, 'cut');
+  // cordones y juntas
+  b.ext('Cordón DN1', XY(a1 + 2), [circ(dO + 8), circ(dO - 0.2)], NWT_BEAD - 4);
+  b.ext('Cordón DN2', XY(z2 + 2), [circ(d2O + 8, -e, 0), circ(d2O - 0.2, -e, 0)], NWT_BEAD - 4);
+  const pB: V3 = [o[0] + n[0] * (L3 + 2), 0, o[2] + n[2] * (L3 + 2)];
+  b.ext('Cordón DN3', custom(pB, n, [0, 1, 0], 'Cordón DN3'), [circ(d3O + 8), circ(d3O - 0.2)], NWT_BEAD - 4);
+  if (s.gasket) {
+    b.ext('Junta EPDM DN1', XY(6), [circ(D1 + 2), circ(dO - 0.2)], 6);
+    b.ext('Junta EPDM DN2', XY(zt - 12), [circ(D2 + 2, -e, 0), circ(d2O - 0.2, -e, 0)], 6);
+    const pj: V3 = [o[0] + n[0] * (Lb - 12), 0, o[2] + n[2] * (Lb - 12)];
+    b.ext('Junta EPDM DN3', custom(pj, n, [0, 1, 0], 'Junta DN3'), [circ(D3 + 2), circ(d3O - 0.2)], 6);
+  }
+  const m = NWT_MAT[s.kind]!;
+  const red = cone ? `Ø${D1} → Ø${D2} · derivación Ø${D3}` : `Ø${D1} · derivación Ø${D3}`;
+  const d = doc(s, `NWT-DER45${cone ? 'C' : ''}-Ø${D1}${cone ? `-Ø${D2}` : ''}-Ø${D3}`,
+    `${m.desc} · Derivación 45°${cone ? ' cónica' : ''} NWT ${red} · L2 = 1,4·Ø${D3} + 60 = ${L2} mm · L3 = 0,7·Ø${D1} + 0,5·Ø${D3} + 30 = ${L3} mm · a ${a1}/${a2}/${a3} mm · e ${dec(t)} mm · ${ends(s)} (DET. 4E-${cone ? 3 : 2})`,
+    [['DN1', D1, 'Ø entrada (TABLE 4G-2)'], ...(cone ? [['DN2', D2, 'Ø salida del tronco (TABLE 4G-2)'] as [string, number, string]] : []), ['DN3', D3, 'Ø derivación (TABLE 4G-2), DN1 ≥ DN3'],
+      ['L2', L2, 'L2 = Ø DN3 × 1,4 + 60 (TABLE 4E-1)'], ['L3', L3, 'L3 = 0,7·Ø DN1 + 0,5·Ø DN3 + 30 (TABLE 4E-1)'], ['a', a1, 'Macho (TABLE 4G-2)'], ['e', t, 'Espesor (TABLE 4G-2)']]);
+  d.iProperties.stockNumber = `COPIC CATALOGUE · TABLE 4G-1 ID ${m.id}`;
+  d.iProperties.designer = 'Centro de contenido · Espirotubo NWT';
+  d.features = b.f; return d;
+}
+
 // ---------- Manguito NWT (DET. 4C-1): macho a · cordón 10 · macho a (TABLE 4C-1 → TABLE 4G-2) ----------
 function makeNwtNipple(s: SpiroSpec, t: number): PartDoc {
   const D = s.D; if (!NWT_EA[D]) throw new Error(`Diámetro fuera de la TABLE 4G-2 (Ø ${NWT_D.join(', ')})`);
@@ -391,7 +449,7 @@ function makeRoofcap(s: SpiroSpec, t: number): PartDoc {
 }
 
 export function spiroThickness(s: SpiroSpec) { return s.t && s.t > 0 ? s.t : s.kind === 'tube' ? tubeT(s.D) : isNwt(s.kind) ? (NWT_EA[s.D]?.e ?? fitT(s.D)) : fitT(s.D); }
-export const isNwt = (k: SpiroKind) => k === 'reducerNwt' || k === 'reducerNwtEcc' || k === 'nippleNwt' || k === 'elbowNwt';
+export const isNwt = (k: SpiroKind) => k === 'reducerNwt' || k === 'reducerNwtEcc' || k === 'nippleNwt' || k === 'elbowNwt' || k === 'branchNwt' || k === 'branchNwtCone';
 
 export function makeSpiroPart(s: SpiroSpec): PartDoc {
   const d = makeSpiroPart0(s);
@@ -424,6 +482,11 @@ function spiroEnds(s: SpiroSpec, t: number): EPoint[] {
       const D2 = Math.min(s.D2 ?? D, D), dO = D - 1, d2O = D2 - 1, Lm2 = spigotL(D2), Lc = s.L && s.L > 0 ? s.L : Math.max(60, Math.round(D - D2));
       const e = s.kind === 'reducerEcc' ? (dO - d2O) / 2 : 0, z2 = Lm + Lc;
       return [ep(1, D, [0, 0, ins], [0, 0, -1], true), ep(2, D2, [0, -e, z2 + 4], [0, 0, 1], true)];
+    }
+    case 'branchNwt': case 'branchNwtCone': {
+      const g = nwtBranchGeom(s), L = g.L3 + NWT_BEAD;
+      return [ep(1, g.D1, [0, 0, g.a1], [0, 0, -1], true), ep(2, g.D2, [-g.e, 0, g.z2 + NWT_BEAD], [0, 0, 1], true),
+        ep(3, g.D3, [g.o[0] + g.n[0] * L, 0, g.o[2] + g.n[2] * L], g.n, true)];
     }
     case 'elbowNwt': { const g = nwtElbowGeom(s); return [ep(1, D, [0, 0, g.a], [0, 0, -1], true), ep(2, D, g.C, g.n, true)]; }
     case 'nippleNwt': { const a = NWT_EA[D]?.a ?? 40; return [ep(1, D, [0, 0, a], [0, 0, -1], true), ep(2, D, [0, 0, a + NWT_BEAD], [0, 0, 1], true)]; }
@@ -522,6 +585,7 @@ function makeSpiroPart0(s: SpiroSpec): PartDoc {
     case 'reducerNwt': case 'reducerNwtEcc': return makeNwtReducer(s, t);
     case 'nippleNwt': return makeNwtNipple(s, t);
     case 'elbowNwt': return makeNwtElbow(s, t);
+    case 'branchNwt': case 'branchNwtCone': return makeNwtBranch(s, t);
     case 'nipple': case 'sleeve': case 'capM': case 'capF': return makeUnion(s, t);
     case 'clamp': return makeClamp(s);
     case 'damper': return makeDamper(s, t);
