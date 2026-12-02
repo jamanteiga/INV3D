@@ -25,6 +25,7 @@ const FabDialog = lazy(() => import('./FabDialog'));
 const SegUnitsDialog = lazy(() => import('./SegUnitsDialog'));
 const InsulateDialog = lazy(() => import('./InsulateDialog'));
 const SpiroTakeoff = lazy(() => import('./SpiroTakeoff'));
+const SpiroTee = lazy(() => import('./SpiroTee'));
 const DynHelp = lazy(() => import('./DynHelp'));
 import { HelpBtn } from './HelpBtn';
 import { useStore, activeSketch } from '../core/store';
@@ -1698,10 +1699,15 @@ function RouteToDialog({ occ, ep, onClose }: { occ: string; ep: string; onClose:
   const F = epFrameOf(occ, ep);
   const def = F ? [F.P.x + F.D.x * 2000, F.P.y + F.D.y * 2000, F.P.z + F.D.z * 2000].map((v) => String(Math.round(v))) : ['0', '0', '0'];
   const [xyz, setXyz] = useState<string[]>(def);
-  const go = () => { const p = xyz.map((v) => parseFloat(v.replace(',', '.')) || 0) as [number, number, number]; onClose(); void import('./routeto').then((m) => m.routeTo(occ, ep, { point: p })); };
+  const [elb, setElb] = useState<'90' | '45'>(() => { try { return localStorage.getItem('inv3d.routeElbow') === '45' ? '45' : '90'; } catch { return '90'; } });
+  const setE = (v: '90' | '45') => { setElb(v); try { localStorage.setItem('inv3d.routeElbow', v); } catch { /* */ } void import('./routeto').then((m) => m.setRouteElbow(Number(v) as 45)); };
+  useEffect(() => { void import('./routeto').then((m) => m.setRouteElbow(Number(elb) as 45)); }, []);
+  const go = () => { const p = xyz.map((v) => parseFloat(v.replace(',', '.')) || 0) as [number, number, number]; onClose(); void import('./routeto').then((m) => { m.setRouteElbow(Number(elb) as 45); return m.routeTo(occ, ep, { point: p }); }); };
   return (
     <Modal title="Tender hasta…" onClose={onClose}>
-      <p className="phelp">Desde <b>{F?.name ?? ep}</b> en ({F ? [F.P.x, F.P.y, F.P.z].map((v) => Math.round(v)).join(', ') : '?'}) mirando a {F ? ['X', 'Y', 'Z'][[Math.abs(F.D.x), Math.abs(F.D.y), Math.abs(F.D.z)].indexOf(Math.max(Math.abs(F.D.x), Math.abs(F.D.y), Math.abs(F.D.z)))] : '?'}. Se generan tramos rectos y codos de 90° ortogonales; las longitudes descuentan lo que ocupa cada codo y los tramos largos se dividen según Opciones (máx. {s.settings.segMaxL ?? 1500} mm / {s.settings.segMaxKg ?? 80} kg).</p>
+      <p className="phelp">Desde <b>{F?.name ?? ep}</b> en ({F ? [F.P.x, F.P.y, F.P.z].map((v) => Math.round(v)).join(', ') : '?'}) mirando a {F ? ['X', 'Y', 'Z'][[Math.abs(F.D.x), Math.abs(F.D.y), Math.abs(F.D.z)].indexOf(Math.max(Math.abs(F.D.x), Math.abs(F.D.y), Math.abs(F.D.z)))] : '?'}. Se generan tramos rectos y codos (de 90° o, con «45°», esquinas achaflanadas con dos codos de 45°); las longitudes descuentan lo que ocupa cada codo y los tramos largos se dividen según Opciones (máx. {s.settings.segMaxL ?? 1500} mm / {s.settings.segMaxKg ?? 80} kg).</p>
+      <Row label="Codos"><Seg value={elb} onChange={setE} options={[['90', '90° (ortogonal)'], ['45', '45° (esquinas achaflanadas)']]} /></Row>
+      {elb === '45' && <p className="phelp">Cada esquina se resuelve con dos codos de 45° y un tramo inclinado tan largo como permitan los tramos; si no cabe, esa esquina va con codo de 90°.</p>}
       <div className="plabel">Punto de destino (mm)</div>
       <div className="fp-xyz">{(['X', 'Y', 'Z'] as const).map((L, i) => <label key={L}>{L} <input value={xyz[i]} onChange={(e) => { const v = [...xyz]; v[i] = e.target.value; setXyz(v); }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') go(); }} /></label>)}</div>
       <div className="modal-btns">
@@ -3547,6 +3553,7 @@ export function Modals() {
     case 'meshfit': return <MeshFitDialog onClose={close} />;
     case 'flat': return <FlatDialog key={(d as { pid?: string }).pid ?? ''} pid={(d as { pid?: string }).pid} onClose={close} />;
     case 'asmcalc': return <Suspense fallback={null}><AsmCalcDialog onClose={close} /></Suspense>;
+    case 'spirotee': return <Suspense fallback={null}><SpiroTee occ={(d as { occ: string }).occ} d0={(d as { d0: number }).d0} onClose={close} /></Suspense>;
     case 'spirotake': return <Suspense fallback={null}><SpiroTakeoff onClose={close} /></Suspense>;
     case 'insulate': return <Suspense fallback={null}><InsulateDialog onClose={close} scope={(d as { scope?: string[] }).scope} /></Suspense>;
     case 'segunits': return <Suspense fallback={null}><SegUnitsDialog onClose={close} /></Suspense>;

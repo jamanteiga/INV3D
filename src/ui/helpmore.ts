@@ -187,6 +187,7 @@ Clic derecho sobre una **boca libre** › **Tender hasta…**
 - Destino: un **punto X, Y, Z** o **otra boca** (*Elegir boca de destino…*; queda unida a ella).
 - Genera **rectos y codos de 90° ortogonales**; las longitudes descuentan lo que ocupa cada codo.
 - Los rectos largos se **dividen** según los máximos (1500 mm / 80 kg).
+- **Codos: 90° / 45°**: con 45° cada esquina se resuelve con dos codos de 45° y un tramo inclinado tan largo como permitan los tramos (si no cabe, esa esquina va a 90°). Vale para conductos, tubería y espirotubo.
 - **Desde un espirotubo** (EN, NWT o aislado) o un **conducto estanco** tiende con piezas de **ese sistema**: tubos de hasta 3000 mm (6000 mm en estanco), codos del sistema (espiral 1·D, NWT 1,5·DN1, aislado DET. 4J-1, a tope TABLE 4V-2) y los **manguitos o acoplamientos** necesarios, con sus longitudes descontadas: la boca final queda justo en el destino.
 ` },
   { id: 'cut', group: 'HVAC', title: 'Cortar, dividir y longitud del tramo', body: `
@@ -375,11 +376,13 @@ Pestaña **Medir › Medir** (pieza y ensamblaje): clic en vértices, aristas o 
 **HVAC › Ingeniería › Medición espirotubo** (ensamblaje).
 - **Tubos en metros** por sistema y Ø, con el desglose de tubos (p. ej. *2 × 3000 + 1 × 1500 mm*).
 - **Accesorios por unidades**, cada partida con su **COPIC**: código de 8 cifras, *CAT. ID n* (NWT de catálogo, TABLE 4G-1) o *(oculto)* en los codos aislados.
-- **Resumen**: metros por Ø, nº de accesorios y de **manguitos / acoplamientos**, **juntas EPDM** de labio por Ø (una por extremo macho con junta) y **masa total** del modelo.
+- **Resumen**: metros por Ø, nº de accesorios y de **manguitos / acoplamientos**, **abrazaderas con varilla** (HVAC › Ingeniería › Soportes), **juntas EPDM** de labio por Ø (una por extremo macho con junta) y **masa total** del modelo.
 - **Exportar Excel** (hojas *Medición* y *Resumen*) y **Exportar BC3** (FIEBDC-3: un capítulo por sistema, una partida por COPIC).
 - Se actualiza solo al cambiar el ensamblaje.
 ` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.74
+- Espirotubo: **cambiar Ø del ramal** con reducción, **convertir el ramal** a EN / NWT / aislado, **insertar derivación** en mitad de un tubo, **abrazaderas** automáticas y **Tender hasta con codos de 45°**.
 ## 0.73
 - **Doble clic en espirotubo** abre su generador para editarlo; [[spirotake|Medición de espirotubo]] por COPIC con Excel y BC3.
 ## 0.72
@@ -440,7 +443,7 @@ export const TIPS: Record<string, string> = {
   spironwt: 'e y a salen de la TABLE 4G-2; el 90° de radio largo (1,5·DN1) es el de por defecto.',
   spiroins: 'Tubo y camisa a ras; entre dos bocas hembra se pone solo el acoplamiento aislado macho.',
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
-  spirotake: 'Metros de tubo por Ø y accesorios por COPIC; exporta a Excel o BC3.',
+  spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   whatsnew: 'Lo último: editar espirotubo con doble clic, medición por COPIC y Girar en Propiedades.',
   insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido. Las piezas preaisladas se omiten.',
   calc: 'Define el caudal de cada terminal (clic derecho › Caudal de diseño…) y pulsa Calcular.',

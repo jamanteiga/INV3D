@@ -440,6 +440,7 @@ export function changeSection(occ: string, sec: { W?: number; H?: number; D?: nu
 }
 export function changeSectionPrompt(occ: string) {
   const o = S().asm.occurrences.find((x) => x.id === occ); const sp = o && specOf(o.part);
+  if (o && (S().docData(o.part) as { spiroSpec?: unknown } | null)?.spiroSpec) { void import('./spiroops').then((m) => m.changeSpiroDPrompt(occ)); return; }
   if (!sp) { S().notify('Cambiar sección: el componente no es una pieza HVAC generada', 'error'); return; }
   const v = prompt(sp.shape === 'round' ? `Nuevo diámetro (actual Ø${sp.D})` : `Nueva sección W×H (actual ${sp.W}×${sp.H})`, sp.shape === 'round' ? String(sp.D) : `${sp.W}x${sp.H}`);
   if (!v) return;

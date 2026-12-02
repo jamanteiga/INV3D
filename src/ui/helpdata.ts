@@ -108,7 +108,7 @@ Pestaña **HVAC** (norma EN/UNE o SMACNA).
 - **Tendido › Añadir**: clic en una boca libre y elige la pieza; toma la sección de la boca y queda unida (Recursivo para seguir).
 - Clic derecho sobre un tramo recto: **Cortar aquí** (bridas + junta), *Cortar a…*, **Insertar en línea aquí…**, *Dividir en tramos*, **Longitud del tramo…**, **Paso por mamparo** (estanco o A-60).
 ![Clic derecho sobre un tramo recto](ctx.webp)
-- Clic derecho sobre una boca libre: **Tender hasta…** un punto o otra boca (rectos y codos de 90°; desde un espirotubo, con piezas de su sistema), **Insertar plantilla**.
+- Clic derecho sobre una boca libre: **Tender hasta…** un punto o otra boca (codos de 90° o esquinas achaflanadas a 45°; desde un espirotubo, con piezas de su sistema), **Insertar plantilla**.
 - **Tramos máximos** (por defecto 1500 mm / 80 kg con bridas y juntas): división automática por la longitud que cumple; **HVAC › Tendido › Máximos y unidades** (por ensamblaje), por proyecto en Proyectos (.fdp) › Opciones o en Archivo › Opciones.
 - Aislamiento, cálculo y soportes: [[eng|Ingeniería]]. Espiral: [[spiro|Espirotubo]].
 - **Unidades de montaje**: clic derecho › *Unidad de montaje ▸* para elegir piezas con el ratón; se ajustan solas a los máximos.
@@ -125,6 +125,11 @@ Pestaña **HVAC** (norma EN/UNE o SMACNA).
 - Tubo = extremos **hembra**; accesorios = **macho**. Al colocar desde el centro de contenido, **Añadir** o la inserción espacial: hembra con hembra → se pone solo el **manguito macho**; macho con macho → **manguito hembra**. Si los Ø no casan sale un aviso (pon una reducción).
 - Los espirotubos **no se dividen con bridas**: van en longitudes de catálogo y se unen con manguitos.
 - **Tender hasta…** desde una boca de espirotubo tiende con tubos (≤ 3000 mm), codos del sistema y los manguitos necesarios, descontando sus longitudes.
+## Operaciones de ramal
+- **Cambiar Ø del ramal** (clic derecho › *Ramal ▸ Cambiar Ø del ramal (con reducción)…*): cambia el Ø de todas las piezas del ramal y pone la **reducción** (EN, NWT o aislada) en la unión con la pieza anterior, con el manguito si hace falta.
+- **Convertir el ramal a** *Espirotubo EN 1506 / NWT / aislado* (clic derecho › *Ramal ▸*): sustituye cada pieza por su equivalente (codos, tes, reducciones, tapas), quita los manguitos que sobran y pone los que faltan. Lo que no tiene equivalente se indica.
+- **Insertar derivación aquí…** (clic derecho sobre un tubo de espirotubo): elige te 90° o 45° (NWT: te 4H-1 o derivación 4E-2; aislado: te aislada), Ø de la derivación, posición y hacia dónde sale; el tubo se parte en dos y lo de detrás no se mueve.
+- **Soportes** (HVAC › Ingeniería › Soportes): en los tubos de espirotubo pone **abrazadera con varilla** sobre el Ø exterior (camisa en los aislados); salen en la *Medición espirotubo*.
 ## Editar y medir
 - **Doble clic** sobre una pieza de espirotubo: se abre su generador con sus valores (**Editar · pieza**); **Actualizar pieza** la regenera en su sitio y mantiene las uniones. También tiene la sección **Girar**.
 - **HVAC › Ingeniería › Medición espirotubo**: metros de tubo por Ø, accesorios, COPIC, juntas y masas, con Excel y BC3. Ver [[spirotake|Medición de espirotubo]].

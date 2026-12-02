@@ -7,6 +7,7 @@ import { q as qq, xfPoint, type Xform } from '../core/asm';
 import { makeHvacPart, autoT, type HvacSpec } from '../core/hvac';
 import { ductFriction, FITTING_LOSSES } from '../core/hvacdata';
 import { xfOf, epGroup } from './actions';
+import { spiroSupportItems } from './spiroops';
 
 const S = () => useStore.getState();
 type HPart = PartDoc & { hvacSpec?: HvacSpec };
@@ -121,7 +122,8 @@ export function calcAssembly(): AsmCalc {
 export function addSupports(spacing = 2500, rod = 500, scope?: string[]) {
   const s = S(); const out: { pid: string; xf: Xform; name: string }[] = [];
   removeTagged('support', scope);
-  const runs = s.asm.occurrences.filter((o) => (!scope || scope.includes(o.id)) && specOf(o.part)?.kind === 'duct');
+  const isSp = (pid: string) => !!(s.docData(pid) as { spiroSpec?: unknown } | null)?.spiroSpec;
+  const runs = s.asm.occurrences.filter((o) => (!scope || scope.includes(o.id)) && specOf(o.part)?.kind === 'duct' && !isSp(o.part));
   let skipped = 0;
   for (const o of runs) {
     const sp = specOf(o.part)!; const X = xfOf(o.id);
@@ -142,8 +144,16 @@ export function addSupports(spacing = 2500, rod = 500, scope?: string[]) {
       out.push({ pid, xf: { pos: xfPoint(X, [0, 0, z]) as V3, quat }, name: `${nameOf(pid)}` });
     }
   }
+  // espirotubo (EN, NWT, aislado y estanco): abrazadera con varilla sobre el Ø exterior (camisa en los aislados)
+  const sp = spiroSupportItems(spacing, rod, scope); skipped += sp.skipped; let nSp = 0;
+  for (const it of sp.items) {
+    const up: V3 = it.vert ? (Math.abs(it.ax[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]) : [0, 0, 1];
+    const upP = v3.norm(v3.sub(up, v3.mul(it.ax, v3.dot(up, it.ax))) as V3) as V3; const xw = v3.norm(v3.cross(upP, it.ax) as V3) as V3;
+    const pid = partFor(makeHvacPart({ kind: 'support', std: 'EN', shape: 'round', W: it.D, H: it.D, D: it.D, L: it.vert ? 300 : rod, ends: 'none', material: 'Acero galvanizado DX51D+Z275' } as HvacSpec));
+    out.push({ pid, xf: { pos: it.pos, quat: quatFromBasis(xw, upP, it.ax) }, name: nameOf(pid) }); nSp++;
+  }
   s.commitAsm((a) => { const cnt = new Map<string, number>(); for (const it of out) { const c = (cnt.get(it.pid) ?? 0) + 1; cnt.set(it.pid, c); a.occurrences.push({ id: uid('o'), name: `${it.name}:${c}`, part: it.pid, xf: it.xf, grounded: true, tag: 'support' } as typeof a.occurrences[number]); } });
-  s.notify(`${out.length} soporte(s) cada ≈${spacing} mm (verticales: ménsula a pared cada ≈${Math.max(spacing, 3000)} mm)${skipped ? ` · ${skipped} tramo(s) inclinado(s) sin soporte` : ''}`);
+  s.notify(`${out.length} soporte(s)${nSp ? ` (${nSp} abrazaderas de espirotubo)` : ''} cada ≈${spacing} mm (verticales: ménsula a pared cada ≈${Math.max(spacing, 3000)} mm)${skipped ? ` · ${skipped} tramo(s) inclinado(s) sin soporte` : ''}`);
 }
 // ---------- aislamiento ----------
 /** Espesor mínimo RITE IT 1.2.4.2.1 (λ = 0,04 W/m·K) */

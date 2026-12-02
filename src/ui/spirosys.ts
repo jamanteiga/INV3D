@@ -63,7 +63,7 @@ export function elbowDoc(sys: SpSys, D: number, angle = 90): PartDoc {
 
 const TUBES = new Set<string>(['tube', 'tubeIns', 'tubeAcu', 'tubeTight']);
 export interface TakeRow { sys: SpSys; kind: string; type: string; desc: string; D: string; copic: string; unit: 'm' | 'ud'; qty: number; n: number; kg: number; lens?: Map<number, number> }
-export interface Takeoff { rows: TakeRow[]; gaskets: { D: number; n: number }[]; byD: { sys: SpSys; D: number; m: number }[]; kg: number }
+export interface Takeoff { rows: TakeRow[]; gaskets: { D: number; n: number }[]; byD: { sys: SpSys; D: number; m: number }[]; kg: number; supports: { D: number; n: number; rod: number }[] }
 
 /** COPIC de la pieza (código de 8, catálogo NWT «CAT. ID n», oculto o ninguno) */
 export function copicOf(pd: PartDoc, kind: string): string {
@@ -76,7 +76,13 @@ export function copicOf(pd: PartDoc, kind: string): string {
 export function spiroTakeoff(s: State = useStore.getState()): Takeoff {
   const map = new Map<string, TakeRow>(); const gk = new Map<number, number>(); const byD = new Map<string, { sys: SpSys; D: number; m: number }>();
   let kgT = 0;
+  const sup = new Map<string, { D: number; n: number; rod: number }>();
   for (const o of s.asm.occurrences) {
+    if ((o as { tag?: string }).tag === 'support' && !o.suppressed) {
+      const hs = (s.docData(o.part) as { hvacSpec?: { shape: string; D: number; L: number } } | null)?.hvacSpec;
+      if (hs?.shape === 'round') { const k = `${hs.D}|${hs.L}`; const x = sup.get(k) ?? sup.set(k, { D: hs.D, n: 0, rod: hs.L }).get(k)!; x.n++; }
+      continue;
+    }
     if (o.suppressed || (o as { tag?: string }).tag) continue;
     const pd = s.docData(o.part) as PartDoc | null; if (!pd || !('features' in pd)) continue;
     const sp = spiroSpecOf(pd), sys = sysOf(pd); if (!sp?.kind || !sys) continue;
@@ -101,6 +107,6 @@ export function spiroTakeoff(s: State = useStore.getState()): Takeoff {
   }
   const ord: SpSys[] = ['en', 'nwt', 'ins', 'tight'];
   const rows = [...map.values()].sort((a, b) => ord.indexOf(a.sys) - ord.indexOf(b.sys) || (b.unit === 'm' ? 1 : 0) - (a.unit === 'm' ? 1 : 0) || a.type.localeCompare(b.type) || a.D.localeCompare(b.D, undefined, { numeric: true }));
-  return { rows, gaskets: [...gk.entries()].sort((a, b) => a[0] - b[0]).map(([D, n]) => ({ D, n })), byD: [...byD.values()].sort((a, b) => ord.indexOf(a.sys) - ord.indexOf(b.sys) || a.D - b.D), kg: kgT };
+  return { supports: [...sup.values()].sort((a, b) => a.D - b.D), rows, gaskets: [...gk.entries()].sort((a, b) => a[0] - b[0]).map(([D, n]) => ({ D, n })), byD: [...byD.values()].sort((a, b) => ord.indexOf(a.sys) - ord.indexOf(b.sys) || a.D - b.D), kg: kgT };
 }
 export const lensTxt = (r: TakeRow) => (r.lens ? [...r.lens.entries()].sort((a, b) => b[0] - a[0]).map(([L, n]) => `${n} × ${L}`).join(' + ') : '');

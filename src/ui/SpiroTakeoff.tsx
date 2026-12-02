@@ -20,7 +20,7 @@ export default function SpiroTakeoff({ onClose }: { onClose: () => void }) {
       ...T.rows.map((r) => [SYS_T[r.sys], r.type, r.desc, r.D, r.copic || '—', r.unit, +r.qty.toFixed(r.unit === 'm' ? 2 : 0), r.n, lensTxt(r), +r.kg.toFixed(2)]),
       [], ['', '', '', '', '', '', '', '', 'Masa total', +T.kg.toFixed(2)]] },
     { name: 'Resumen', rows: [['Sistema', 'Ø', 'Metros de tubo'], ...T.byD.map((b) => [SYS_T[b.sys], b.D, +b.m.toFixed(2)]), [], ['Accesorios (ud)', nAcc], ['Manguitos / acoplamientos (ud)', nMang],
-      ['Juntas EPDM de labio (ud)', T.gaskets.reduce((a, g) => a + g.n, 0)], ...T.gaskets.map((g) => [`  Junta Ø${g.D}`, g.n]), ['Masa total (kg)', +T.kg.toFixed(2)]] },
+      ['Juntas EPDM de labio (ud)', T.gaskets.reduce((a, g) => a + g.n, 0)], ...T.gaskets.map((g) => [`  Junta Ø${g.D}`, g.n]), ['Abrazaderas con varilla (ud)', T.supports.reduce((a, x) => a + x.n, 0)], ...T.supports.map((x) => [`  Abrazadera Ø${x.D} · varilla ${x.rod} mm`, x.n]), ['Masa total (kg)', +T.kg.toFixed(2)]] },
   ], `${base}-espirotubo`);
   return (
     <Modal title="Medición de espirotubo por COPIC" onClose={onClose} wide>
@@ -34,6 +34,7 @@ export default function SpiroTakeoff({ onClose }: { onClose: () => void }) {
         <table className="bom-table"><tbody>
           {T.byD.map((b, i) => <tr key={i}><td>{SYS_T[b.sys]} Ø{b.D}</td><td style={{ textAlign: 'right' }}>{f(b.m)} m</td></tr>)}
           <tr><td>Accesorios</td><td style={{ textAlign: 'right' }}>{nAcc} ud (manguitos / acoplamientos {nMang})</td></tr>
+          {T.supports.length > 0 && <tr><td>Abrazaderas con varilla</td><td style={{ textAlign: 'right' }}>{T.supports.map((x) => `Ø${x.D} (varilla ${x.rod}): ${x.n}`).join(' · ')}</td></tr>}
           <tr><td>Juntas EPDM de labio</td><td style={{ textAlign: 'right' }}>{T.gaskets.length ? T.gaskets.map((g) => `Ø${g.D}: ${g.n}`).join(' · ') : '—'}</td></tr>
           <tr><td><b>Masa total</b></td><td style={{ textAlign: 'right' }}><b>{f(T.kg, 1)} kg</b></td></tr>
         </tbody></table>
@@ -62,6 +63,11 @@ function bc3(T: Takeoff, base: string) {
       L.push(`~T|${c}|${r.desc}${r.copic ? ` · COPIC ${r.copic}` : ''}${r.lens ? ` · tubos ${lensTxt(r)} mm` : ''}. Suministro y montaje, incluso parte proporcional de uniones y soportes.|`);
       dec.push(`${c}\\1\\${r.unit === 'm' ? r.qty.toFixed(2) : r.qty}\\`);
     }
+    L.push(`~D|${ch}|${dec.join('')}|`);
+  }
+  if (T.supports.length) {
+    const ch = 'ESPSOP#'; chaps.push(`${ch}\\1\\1\\`); L.push(`~C|${ch}||Soportes de espirotubo|0|${dt}|0|`); const dec: string[] = [];
+    T.supports.forEach((x, i) => { const c = `ESPSOP${String(i + 1).padStart(3, '0')}`; L.push(`~C|${c}|ud|Abrazadera Ø${x.D} con varilla ${x.rod} mm|0|${dt}|0|`); dec.push(`${c}\\1\\${x.n}\\`); });
     L.push(`~D|${ch}|${dec.join('')}|`);
   }
   L.push(`~D|${root}|${chaps.join('')}|`);

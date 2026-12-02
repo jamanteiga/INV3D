@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.73.2
+## Versión 0.74.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,13 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.74** — operaciones de ramal en espirotubo
+- **Cambiar Ø del ramal** (clic derecho › *Ramal ▸ Cambiar Ø del ramal (con reducción)…*): cambia el Ø de las piezas del ramal (tubos, codos, tes, manguitos…) y pone la **reducción** EN, NWT o aislada en la unión con la pieza anterior, con el manguito si las bocas son del mismo género.
+- **Convertir el ramal** a *espirotubo EN 1506*, *NWT* o *aislado* (clic derecho › *Ramal ▸*): cada pieza se sustituye por su equivalente (codo → codo NWT 1,5·DN1 o codo aislado, te → te 4H-1 o te aislada, reducción → 4B o 4Ñ, tapas…), se quitan los manguitos que sobran y se ponen los que faltan (acoplamientos aislados en el aislado). Lo que no tiene equivalente (o tubos > 3000 mm al pasar a aislado) se indica.
+- **Insertar derivación aquí…** (clic derecho sobre un tubo de espirotubo): te 90° o 45° (NWT: te 4H-1 o derivación 4E-2; aislado: te aislada 4I-1), Ø de la derivación, posición y dirección de salida. El tubo se parte en dos y lo de detrás queda en su sitio.
+- **Soportes de espirotubo** (HVAC › Ingeniería › Soportes): **abrazadera con varilla** en los tubos de espirotubo, sobre el Ø exterior (camisa en los aislados); en la *Medición espirotubo* (resumen, Excel y BC3).
+- **Tender hasta con codos de 45°** (cuadro *Tender hasta…* › Codos: 90° / 45°): cada esquina se achaflana con dos codos de 45° y un tramo inclinado; vale para conductos, tubería y espirotubo.
 
 **Novedades 0.73.2**
 - Eliminadas las referencias a marcas comerciales de CAD de la aplicación, la ayuda, el asistente IA, la descripción de la página y este documento. El modo de inserción paramétrica se guarda ahora como `param`.

@@ -176,6 +176,13 @@ export function pipeDocFor(sp: Partial<PipeSpec>, F: Frame | null) {
   return makePipePart(spec);
 }
 export { setTurn };
+/** Giro hacia una dirección mundial cualquiera (la que mejor coincide de arriba / abajo / izquierda / derecha) */
+export function setTurnV(F: NonNullable<ReturnType<typeof R.epFrame>>, W: THREE.Vector3) {
+  R.useRoute.setState({ roll: 0 });
+  let best: 'up' | 'down' | 'left' | 'right' = 'right', bd = -2;
+  for (const d of ['up', 'down', 'left', 'right'] as const) { const T = R.turnDir(F as never, d, 0); const v = T.dot(W); if (v > bd) { bd = v; best = d; } }
+  R.useRoute.setState({ dir: best });
+}
 
 /** Revisión rápida del ensamblaje */
 export function checkAssembly() {

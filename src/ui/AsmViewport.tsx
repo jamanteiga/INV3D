@@ -4,6 +4,10 @@ import { updateCog } from './cog';
 import ClipBar from './ClipBar';
 import MeasurePanel from './MeasurePanel';
 import { useRoute, mouthWorld, mouthOf, epFrame, portsOf } from './hvacroute';
+import type * as SpOps from './spiroops';
+let spOps: typeof SpOps | null = null; void import('./spiroops').then((m) => { spOps = m; });
+const isSpiroOcc = (id: string) => { const s = useStore.getState(); const o = s.asm.occurrences.find((x) => x.id === id); return !!o && !!(s.docData(o.part) as { spiroSpec?: unknown } | null)?.spiroSpec; };
+const isSpiroTubeOcc = (id: string) => !!spOps?.isSpiroTube(id);
 import { useMeasure, measureOverlay, measureCompute, measureAdd, measureReset, edgeEnt, faceEnt, vertexEnt, nearestVertex, type MEnt } from './measure';
 import { insertPoint, partEPoints, activeEPoints, epRef, epJoint, type EPoint } from '../core/epoints';
 import { setJointEPoint } from './jointep';
@@ -1235,7 +1239,11 @@ function AsmCtxMenu({ ctx, close }: { ctx: { x: number; y: number; ref: FaceRef;
       {orig.map((o) => <button key={o.key} onClick={() => start(isAxis ? 'mate' : 'flush', {}, { ref: o.ref, label: `Ensamblaje · ${o.label}` })}>{isAxis ? 'Coaxial con' : 'Al ras con'} {o.label} del ensamblaje</button>)}
       {!isAxis && (s.asm.workPlanes ?? []).map((w) => <button key={w.id} onClick={() => start('flush', {}, { ref: workPlaneRef(w), label: w.name })}>Al ras con {w.name}</button>)}
       {isAxis && (s.asm.workAxes ?? []).map((w) => <button key={w.id} onClick={() => start('mate', {}, { ref: workAxisRef(w), label: w.name })}>Coaxial con {w.name}</button>)}
-      {occ && isStraightDuct(occ.id) && (() => { const d0 = Math.round(distAlong(occ.id, ctx.pW)); const cf = segCfg(); return (<><hr />
+      {occ && isSpiroTubeOcc(occ.id) && (() => { const d0 = Math.round(spOps?.distAlongSpiro(occ.id, ctx.pW) ?? 0); return (<><hr />
+        <div className="ctx-sub">Tubo de espirotubo · punto a {d0} mm de su entrada</div>
+        <button title="Parte el tubo en el punto pulsado e inserta una te o derivación con su Ø; lo de detrás no se mueve" onClick={() => { close(); s.open({ kind: 'spirotee', occ: occ.id, d0 } as never); }}>Insertar derivación aquí…</button>
+      </>); })()}
+      {occ && isStraightDuct(occ.id) && !isSpiroTubeOcc(occ.id) && (() => { const d0 = Math.round(distAlong(occ.id, ctx.pW)); const cf = segCfg(); return (<><hr />
         <div className="ctx-sub">Tramo recto · punto a {d0} mm de su entrada</div>
         <button title={`Corta el conducto en el punto pulsado: dos tramos con bridas ${cf.joint === 'tdc' ? 'TDC' : 'de marco angular'} en el corte y junta de ${cf.g} mm`} onClick={() => { close(); cutDuct(occ.id, d0); }}>Cortar aquí (bridas + junta)</button>
         <button title="Paso por mamparo o cubierta en el punto pulsado: manguito con holgura 10 mm y chapa de refuerzo" onClick={() => { close(); void import('./asmextra').then((m) => m.addPenetration(occ.id, d0, 0)); }}>Paso por mamparo aquí (estanco)</button>
@@ -1261,7 +1269,9 @@ function AsmCtxMenu({ ctx, close }: { ctx: { x: number; y: number; ref: FaceRef;
         <button className={brOpen ? 'on' : ''} title="El componente y todo lo que arrastra detrás" onClick={() => setBrOpen(!brOpen)}>Ramal {brOpen ? '▾' : '▸'}</button>
         {brOpen && (<div className="ctx-indent">
           <button onClick={() => { close(); const g = epGroup(occ.id); useStore.setState({ selItem: occ.id, selGroup: g }); s.notify(`Ramal: ${g.length} componente(s) resaltados`); }}>Seleccionar ramal</button>
-          <button onClick={() => { close(); void import('./hvacops').then((m) => m.changeSectionPrompt(occ.id)); }}>Cambiar sección del ramal…</button>
+          <button onClick={() => { close(); void import('./hvacops').then((m) => m.changeSectionPrompt(occ.id)); }}>{isSpiroOcc(occ.id) ? 'Cambiar Ø del ramal (con reducción)…' : 'Cambiar sección del ramal…'}</button>
+          {isSpiroOcc(occ.id) && (<><div className="ctx-sub">Convertir el ramal a</div>
+            {([['en', 'Espirotubo EN 1506'], ['nwt', 'Espirotubo NWT'], ['ins', 'Espirotubo aislado']] as const).map(([k, l]) => <button key={k} title="Sustituye cada pieza por su equivalente del sistema y pone o quita los manguitos / acoplamientos" onClick={() => { close(); void import('./spiroops').then((m) => m.convertBranch(occ.id, k)); }}>· {l}</button>)}</>)}
           <button onClick={() => { close(); const v = prompt('Copiar el ramal desplazado (mm): dx, dy, dz', '0, 1000, 0'); if (v) { const d = v.split(/[;,\s]+/).map((x) => parseFloat(x.replace(',', '.')) || 0); void import('./hvacops').then((m) => m.copyBranch(occ.id, [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0])); } }}>Copiar ramal…</button>
           <button onClick={() => { close(); const v = prompt('Sistema del ramal (p. ej. Impulsión, Retorno, Extracción; vacío = quitar)', occ.system ?? 'Impulsión'); if (v != null) setSystem(occ.id, v.trim()); }}>Asignar sistema…</button>
           <button onClick={() => { close(); const v = prompt('Soportes en el ramal: separación (mm)', '2500'); const d = v ? parseFloat(v.replace(',', '.')) : NaN; if (d > 200) addSupports(d, 500, epGroup(occ.id)); }}>Soportes en el ramal…</button>
