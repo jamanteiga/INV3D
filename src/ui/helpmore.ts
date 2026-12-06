@@ -381,6 +381,8 @@ Pestaña **Medir › Medir** (pieza y ensamblaje): clic en vértices, aristas o 
 - Se actualiza solo al cambiar el ensamblaje.
 ` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.74.1
+- **Tríada de orientación** X/Y/Z en la esquina inferior izquierda del 3D.
 ## 0.74
 - Espirotubo: **cambiar Ø del ramal** con reducción, **convertir el ramal** a EN / NWT / aislado, **insertar derivación** en mitad de un tubo, **abrazaderas** automáticas y **Tender hasta con codos de 45°**.
 ## 0.73

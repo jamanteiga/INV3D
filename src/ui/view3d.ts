@@ -75,8 +75,9 @@ export class View3D {
     this.triad.add(axis([1, 0, 0], 0xd0443e), axis([0, 1, 0], 0x3fa34d), axis([0, 0, 1], 0x3d6fd6));
     this.triad.renderOrder = 5;
     this.scene.add(this.triad);
+    this.buildCornerTriad();
     this.scene.add(this.capGroup);
-    this.unsubClip = useStore.subscribe((st, pv) => { if (st.clipTool !== pv.clipTool) this.refreshClip(); });
+    this.unsubClip = useStore.subscribe((st, pv) => { if (st.clipTool !== pv.clipTool) this.refreshClip(); if (st.hud !== pv.hud) this.request(); });
     this.ro = new ResizeObserver((ents) => {
       const e = ents[0] as ResizeObserverEntry & { devicePixelContentBoxSize?: ReadonlyArray<ResizeObserverSize> };
       const d = e?.devicePixelContentBoxSize?.[0];
@@ -98,9 +99,42 @@ export class View3D {
       this.triad.scale.setScalar(this.worldPerPx() * 1.6);
       this.onFrame();
       this.renderer.render(this.scene, this.camera);
+      if (useStore.getState().hud.cornerTriad !== false) this.renderCornerTriad();
       this.cube?.sync();
     };
     loop();
+  }
+
+  // ---- Tríada de orientación en la esquina inferior izquierda (sigue al giro de la vista) ----
+  private axScene = new THREE.Scene();
+  private axCam = new THREE.OrthographicCamera(-1.35, 1.35, 1.35, -1.35, -10, 10);
+  private buildCornerTriad() {
+    const mk = (dir: V3, color: number, label: string) => {
+      const g = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color, depthTest: true });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.78, 12), m); shaft.position.y = 0.39;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 16), m); tip.position.y = 0.9;
+      g.add(shaft, tip); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tv(dir));
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d')!;
+      c.font = 'bold 46px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,0.75)'; c.strokeText(label, 32, 34); c.fillStyle = `#${color.toString(16).padStart(6, '0')}`; c.fillText(label, 32, 34);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true }));
+      sp.scale.setScalar(0.42); sp.position.copy(tv(dir).multiplyScalar(1.18)); sp.renderOrder = 10;
+      this.axScene.add(g, sp);
+    };
+    mk([1, 0, 0], 0xd0443e, 'X'); mk([0, 1, 0], 0x3fa34d, 'Y'); mk([0, 0, 1], 0x3d6fd6, 'Z');
+    this.axScene.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0x8a93a3 })));
+  }
+  private renderCornerTriad() {
+    const r = this.renderer, k = this.buf[0] / Math.max(1, this.el.clientWidth);
+    const size = Math.round(104 * k), m = Math.round(6 * k);
+    this.axCam.quaternion.copy(this.camera.quaternion);
+    this.axCam.position.set(0, 0, 5).applyQuaternion(this.camera.quaternion);
+    this.axCam.up.copy(this.camera.up);
+    const ac = r.autoClear; r.autoClear = false; r.clearDepth();
+    r.setScissorTest(true); r.setViewport(m, m, size, size); r.setScissor(m, m, size, size);
+    r.render(this.axScene, this.axCam);
+    r.setScissorTest(false); r.setViewport(0, 0, this.buf[0], this.buf[1]); r.autoClear = ac;
   }
 
   /** Velocidad de zoom con la rueda, común a todas las vistas 3D (Opciones › General) */

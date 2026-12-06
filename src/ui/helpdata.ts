@@ -16,6 +16,7 @@ INV3D es un CAD paramétrico 3D libre que funciona en el navegador, con entornos
 - **Cinta** arriba (pestañas según el documento), **Archivo** a la izquierda de las pestañas.
 - **Árbol del modelo** a la izquierda; **Propiedades** a la derecha.
 - **Barra de vista** sobre el área gráfica: zoom, vista anterior, sección, orientación, estilo de visualización, mostrar/ocultar.
+- **Tríada de orientación** en la esquina inferior izquierda del 3D: ejes X (rojo), Y (verde) y Z (azul) que giran con la vista, para saber en todo momento hacia dónde miras. Se oculta en la barra de vista › Ocultar/mostrar › *Tríada de orientación (esquina)*.
 - Pestañas de documentos abajo; ✕ en la esquina del área gráfica cierra el documento.
 ## Guardar
 - **Ctrl+S** guarda; **Archivo › Guardar como** para elegir nombre. Con **carpeta de trabajo** (Chrome/Edge) se guarda directamente en ella.

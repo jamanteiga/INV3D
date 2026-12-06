@@ -68,7 +68,7 @@ export function manualMpos(ct: ClipTool, mn: number[], mx: number[], X: number) 
 export interface HudState {
   style: 'shaded' | 'hlr' | 'hlv';
   clipOff: number; clipFlip: boolean;
-  origin: boolean; sketches: boolean; triad: boolean; cube: boolean;
+  origin: boolean; sketches: boolean; triad: boolean; cube: boolean; cornerTriad?: boolean;
   /** mostrar el centro de gravedad (CDG) */
   cog?: boolean;
   /** ocultar las anotaciones 3D */

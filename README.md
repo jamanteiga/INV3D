@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.74.0
+## Versión 0.74.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.74.1**
+- **Tríada de orientación** en la esquina inferior izquierda del área 3D (pieza, chapa y ensamblaje): ejes **X** rojo, **Y** verde y **Z** azul con flechas y letras, que giran con la vista para saber en todo momento hacia dónde se mira. Se puede ocultar en la barra de vista › Ocultar/mostrar › *Tríada de orientación (esquina)*; el triedro del origen sigue aparte (*Triedro de ejes en el origen*).
 
 **Novedades 0.74** — operaciones de ramal en espirotubo
 - **Cambiar Ø del ramal** (clic derecho › *Ramal ▸ Cambiar Ø del ramal (con reducción)…*): cambia el Ø de las piezas del ramal (tubos, codos, tes, manguitos…) y pone la **reducción** EN, NWT o aislada en la unión con la pieza anterior, con el manguito si las bocas son del mismo género.
