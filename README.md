@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.74.1
+## Versión 0.75.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,12 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.75** — enlace con la app HVAC
+- **Componentes desde HVAC** (módulo 6 · Componentes › botón **Exportar a INV3D** en cada ficha con vista 3D):
+  - **Espirotubo** EN/NWT, **aislado** y **estanco** (tubo, codos, derivaciones 45° y cónicas, te 90° normal y aislada, reducciones, acoplamientos, tapones) llegan como **piezas paramétricas** del generador de espirotubo, con bocas (ePoints), COPIC y masa de tabla. La Ød3 de la TABLE 4H-1 de HVAC (valor exterior) se pasa a la nominal de la 4I-1.
+  - El resto (bridas, juntas, dampers, terminales, difusores, transiciones, válvulas, penetraciones…) llega con la **geometría de la ficha** reconstruida como sólido (placas con taladros, tubos, cilindros, revoluciones, troncos, solevaciones, codos rectangulares; codo por gajos con el generador). No se importan el conducto de muestra ni el mamparo de contexto; lo no reconstruible se indica.
+  - Si INV3D está abierto en otra pestaña del mismo sitio se inserta en el **documento activo** (en un ensamblaje se coloca unido a la boca libre seleccionada; si no, pieza nueva). Si no está abierto, HVAC lo abre con el componente (`#hvac=` en la dirección).
 
 **Novedades 0.74.1**
 - **Tríada de orientación** en la esquina inferior izquierda del área 3D (pieza, chapa y ensamblaje): ejes **X** rojo, **Y** verde y **Z** azul con flechas y letras, que giran con la vista para saber en todo momento hacia dónde se mira. Se puede ocultar en la barra de vista › Ocultar/mostrar › *Tríada de orientación (esquina)*; el triedro del origen sigue aparte (*Triedro de ejes en el origen*).

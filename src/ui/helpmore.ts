@@ -380,7 +380,16 @@ Pestaña **Medir › Medir** (pieza y ensamblaje): clic en vértices, aristas o 
 - **Exportar Excel** (hojas *Medición* y *Resumen*) y **Exportar BC3** (FIEBDC-3: un capítulo por sistema, una partida por COPIC).
 - Se actualiza solo al cambiar el ensamblaje.
 ` },
+  { id: 'hvaclink', group: 'Archivos', title: 'Componentes desde la app HVAC', body: `
+La app **HVAC** (módulo 6 · Componentes) tiene en cada ficha con *Ver 3D* el botón **Exportar a INV3D**.
+- **Espirotubo** EN/NWT, **aislado** y **estanco** (tubos, codos, derivaciones, te 90°, reducciones, acoplamientos y tapones) llegan como **piezas paramétricas** del generador de espirotubo, con sus bocas (ePoints), su COPIC y masa de tabla; se editan con doble clic como las creadas aquí.
+- El resto (bridas, juntas, dampers, terminales, difusores, transiciones, válvulas, penetraciones…) llega con la **geometría de la ficha** reconstruida como sólido (placas, tubos, cilindros, revoluciones, troncos y solevaciones). El conducto de muestra y el mamparo que la ficha dibuja de contexto no se importan; lo que no se puede reconstruir (álabes, derivaciones con cuello, codos de dos radios) se indica en el aviso.
+- **Dónde aparece**: si INV3D ya está abierto en otra pestaña del mismo navegador, se inserta en el **documento activo** — en un ensamblaje se coloca (con la inserción espacial, unido a la boca libre seleccionada); en una pieza o un dibujo se abre como **pieza nueva** sin guardar. Si INV3D no está abierto, HVAC lo abre en una pestaña nueva con el componente.
+- No hay que configurar nada: las dos apps están en el mismo sitio (jamanteiga.github.io). Con varias pestañas de INV3D abiertas lo recibe la última que se usó.
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.75
+- **Componentes desde la app HVAC**: botón *Exportar a INV3D* en las fichas del módulo 6. Ver [[hvaclink|Componentes desde la app HVAC]].
 ## 0.74.1
 - **Tríada de orientación** X/Y/Z en la esquina inferior izquierda del 3D.
 ## 0.74
@@ -446,6 +455,7 @@ export const TIPS: Record<string, string> = {
   spiroins: 'Tubo y camisa a ras; entre dos bocas hembra se pone solo el acoplamiento aislado macho.',
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
+  hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
   whatsnew: 'Lo último: editar espirotubo con doble clic, medición por COPIC y Girar en Propiedades.',
   insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido. Las piezas preaisladas se omiten.',
   calc: 'Define el caudal de cada terminal (clic derecho › Caudal de diseño…) y pulsa Calcular.',
