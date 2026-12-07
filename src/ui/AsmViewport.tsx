@@ -16,15 +16,16 @@ import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { useStore, type State } from '../core/store';
 import { makeEval } from '../core/expr';
-import { docParams, planeFrame, toWorld, entityOutline, consumedSketches, resolveWorkPlanes, v3, MATERIALS, type V3, type PartDoc } from '../core/doc';
-import { xfPoint, xfInvPoint, xfInvDir, solveAssembly, ORIGIN_REFS, workPlaneRef, workAxisRef, ASM_REF, type Xform, type AsmDoc, type FaceRef, type JointType } from '../core/asm';
+import { uid, docParams, planeFrame, toWorld, entityOutline, consumedSketches, resolveWorkPlanes, v3, MATERIALS, type V3, type PartDoc } from '../core/doc';
+import { xfPoint, xfInvPoint, xfInvDir, solveAssembly, ORIGIN_REFS, workPlaneRef, workAxisRef, ASM_REF, chainSegs, pathLength, type Xform, type AsmDoc, type FaceRef, type JointType } from '../core/asm';
+const fmtN = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
 import { asmActions, foranJoint, epOfOcc, epGroup } from './actions';
 import { isStraightDuct, distAlong, cutDuct, segmentDuct, setDuctLength, segCfg, unitOf, unitInfo, setUnit, fitUnit, deleteUnit } from './hvacops';
 import UnitBar from './UnitBar';
 import { spiralOf, spiralPts } from '../core/spiralviz';
 import { STATUS_NAMES, STATUS_COLORS, setStatus } from './asmcalc';
 import { calcColor, useAsmCalc, setSystem, addSupports, addInsulation, riteMin } from './asmcalc';
-import { normalizeAsm, compose, type FlatOcc } from '../core/subasm';
+import { normalizeAsm, compose, relXf, type FlatOcc } from '../core/subasm';
 import { docGetter } from '../core/store';
 import type { MeshData } from '../core/cadClient';
 import { View3D, css, tv, vArr, planarFaceAt, faceVertices } from './view3d';
@@ -321,7 +322,8 @@ export default function AsmViewport() {
       try {
         const a = structuredClone(s.asm);
         if (d.type === 'sym' && !d.c) return false;
-        a.joints.push({ id: '__prev', name: '', type: d.type, a: d.a, b: d.b, c: d.type === 'sym' ? d.c : undefined, offset: d.offset, angle: d.angle, aligned: d.type === 'insert' ? !!d.aligned : undefined, lock: d.lock, min: d.min, max: d.max });
+        if (d.type === 'width' && !(d.c && d.d)) return false;
+        a.joints.push({ id: '__prev', name: '', type: d.type, a: d.a, b: d.b, c: d.type === 'sym' || d.type === 'width' ? d.c : undefined, d: d.type === 'width' ? d.d : undefined, offset: d.offset, angle: d.angle, aligned: d.type === 'insert' ? !!d.aligned : undefined, lock: d.lock, min: d.min, max: d.max });
         const evv = (x: string) => { try { return makeEval([])(x); } catch { return NaN; } };
         const r = solveAssembly(normalizeAsm(a, docGetter(s), evv), evv);
         for (const m of pickables) {
@@ -350,6 +352,15 @@ export default function AsmViewport() {
     const explodeOf = (s: State, id: string): V3 => v3.mul(s.asm.explode[(findOcc(s, id)?.sub ?? id)] ?? [0, 0, 0], s.mode === 'present' ? s.explodeT : 0);
 
     /** Giros temporales de «Rotar» (matriz en mundo que se antepone a la posición resuelta) */
+    const diagCache = new Map<string, number>();
+    let lodTold = false;
+    /** Diagonal de la caja de una pieza (mm), para el nivel de detalle */
+    const partDiag = (m: MeshData | null | undefined, key: string) => {
+      if (!m) return Infinity; const k = key + ':' + m.vertices.length; const c = diagCache.get(k); if (c != null) return c;
+      let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < m.vertices.length; i += 3) for (let a = 0; a < 3; a++) { const v = m.vertices[i + a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; }
+      const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); diagCache.set(k, d); return d;
+    };
     const build = (s: State) => {
       V.clearGroup(modelGroup);
       pickables = [];
@@ -359,7 +370,7 @@ export default function AsmViewport() {
         const add = (kind: string, id: string, m: MeshData | undefined | null, color: string, matrix: THREE.Matrix4 | null) => {
           if (!m || !m.triangles.length) return;
           const sel = (!!s.selItem && (s.selItem === id || (kind === 'occ' && topOf(s, id) === s.selItem))) || (kind === 'occ' && !!s.selGroup?.includes(topOf(s, id)));
-          const { grp, mesh } = V.meshFromData(m, color, { edges: s.showEdges, emissive: sel ? css('--accent') : undefined });
+          const { grp, mesh } = V.meshFromData(m, color, { edges: s.showEdges && (!s.hud.lod || s.hud.lodEdges === true || sel), emissive: sel ? css('--accent') : undefined });
           if (matrix) { grp.matrixAutoUpdate = false; grp.matrix.copy(matrix); }
           mesh.userData = { kind, id };
           modelGroup.add(grp);
@@ -369,8 +380,18 @@ export default function AsmViewport() {
           box.union(mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrixWorld));
         };
         ghost = null; ghostXf = null;
+        let lodHidden = 0;
+        if (!s.hud.lod && !lodTold && occs(s).length > 300) { lodTold = true; setTimeout(() => useStore.getState().notify(`Ensamblaje con ${occs(s).length} piezas: para mover la vista con fluidez activa Barra de vista › Ocultar/mostrar › Modo ensamblaje grande`), 0); }
+        const lodMin = s.hud.lod ? s.hud.lodMin ?? 50 : 0;
+        queueMicrotask(() => {
+          let el = host.current?.querySelector('.lod-badge') as HTMLDivElement | null;
+          if (!s.hud.lod) { el?.remove(); return; }
+          if (!el && host.current) { el = document.createElement('div'); el.className = 'lod-badge'; host.current.appendChild(el); }
+          if (el) el.textContent = `Ensamblaje grande · ${lodHidden} pieza${lodHidden === 1 ? '' : 's'} pequeña${lodHidden === 1 ? '' : 's'} oculta${lodHidden === 1 ? '' : 's'} (< ${lodMin} mm)`;
+        });
         for (const o of occs(s)) {
           if (o.suppressed || o.hidden) continue;
+          if (lodMin > 0 && s.selItem !== topOf(s, o.id) && !s.placing && partDiag(r.parts[o.part]?.mesh, o.part) < lodMin) { lodHidden++; continue; }
           const doc = s.docData(o.part) as PartDoc | null;
           const color = calcColor(o.sub ?? o.id) ?? MATERIALS.find((x) => x.name === doc?.iProperties.material)?.color ?? '#c3c8cf';
           const xf = r.xf[o.id] ?? o.xf;
@@ -391,7 +412,7 @@ export default function AsmViewport() {
           const mx = tr ? tr.clone().multiply(xfMatrix(xf, explodeOf(s, o.id))) : xfMatrix(xf, explodeOf(s, o.id));
           add('occ', o.id, meshOf('occ', o.id), color, mx);
           // espirotubo: grapa helicoidal dibujada como líneas
-          const hsp = spiralOf(s.docData(o.part) as PartDoc | null);
+          const hsp = s.hud.lod ? null : spiralOf(s.docData(o.part) as PartDoc | null);
           if (hsp && iv == null) for (const pts of spiralPts(hsp)) {
             const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(...q))), new THREE.LineBasicMaterial({ color: 0x5a6270 }));
             ln.matrixAutoUpdate = false; ln.matrix.copy(mx); ln.raycast = () => {}; modelGroup.add(ln); ln.updateMatrixWorld(true);
@@ -466,7 +487,8 @@ export default function AsmViewport() {
     };
 
     // ---------- Selección ----------
-    const hitAt = (ev: MouseEvent) => V.ray(ev).intersectObjects(pickables, false)[0];
+    let pickExclude: string | null = null;
+    const hitAt = (ev: MouseEvent) => V.ray(ev).intersectObjects(pickExclude ? pickables.filter((m) => !(m.userData.kind === 'occ' && topOf(useStore.getState(), m.userData.id) === pickExclude)) : pickables, false)[0];
     const faceFromHit = (hit: THREE.Intersection): PickedFace | null => {
       const { kind, id } = hit.object.userData as { kind: string; id: string };
       if (kind !== 'occ' && kind !== 'member') return null;
@@ -506,7 +528,8 @@ export default function AsmViewport() {
     };
     /** Geometría para restringir bajo el cursor: cara/eje de componente o plano/eje de referencia (el más cercano). */
     const pickRef = (ev: MouseEvent): { ref: FaceRef; pW: V3; label: string; ep?: { occ: string; id: string } } | null => {
-      const h = hitAt(ev), r = refAt(ev);
+      const h = hitAt(ev); let r = refAt(ev);
+      if (r && pickExclude && r.object.userData.ref?.occ && topOf(useStore.getState(), r.object.userData.ref.occ) === pickExclude) r = undefined as never;
       // los ePoints se dibujan por encima de todo: tienen prioridad
       if (r?.object.userData.ep) { const e = r.object.userData.ep; return { ref: r.object.userData.ref, pW: e.pW, label: r.object.userData.label, ep: { occ: e.occ, id: e.id } }; }
       // las caras de las piezas tienen prioridad sobre los planos de origen (que las atraviesan); los ejes, si están delante
@@ -530,6 +553,46 @@ export default function AsmViewport() {
         if (d < bd) { bd = d; best = c; }
       }
       return best;
+    };
+    /** Trayectoria bajo el cursor: arista de un componente (con las contiguas tangentes) o líneas de esqueleto encadenadas. */
+    const pickPath = (ev: MouseEvent): { ref: FaceRef; pW: V3; label: string } | null => {
+      const s = useStore.getState();
+      const objs = pickables.filter((o) => o.userData.kind === 'occ' && o.visible !== false);
+      for (const o of objs) {
+        const m = meshOf('occ', o.userData.id); if (!m) continue;
+        const eh = V.nearestEdge(ev, m, o.matrixWorld, objs, 8); if (!eh) continue;
+        const grp = (g: number) => { const e = m.edgeGroups[g], out: number[] = []; for (let i = e.start; i < e.start + e.count; i++) out.push(m.lines[i * 3], m.lines[i * 3 + 1], m.lines[i * 3 + 2]); return chainSegs(out); };
+        const ends = (sg: number[]) => ({ a: [sg[0], sg[1], sg[2]] as V3, b: sg.slice(-3) as V3, da: v3.norm([sg[3] - sg[0], sg[4] - sg[1], sg[5] - sg[2]]), db: v3.norm([sg[sg.length - 3] - sg[sg.length - 6], sg[sg.length - 2] - sg[sg.length - 5], sg[sg.length - 1] - sg[sg.length - 4]]) });
+        let chain = grp(eh.group); const used = new Set([eh.group]);
+        // cadena tangente: añade aristas que continúan por un extremo sin quiebro (< 25°)
+        for (let pass = 0; pass < 200; pass++) {
+          const E = ends(chain); let added = false;
+          for (let g = 0; g < m.edgeGroups.length && !added; g++) {
+            if (used.has(g)) continue; const sg = grp(g); if (sg.length < 6) continue; const F = ends(sg);
+            const near = (p: V3, q: V3) => v3.len(v3.sub(p, q)) < 0.01, ok = (u: V3, w: V3) => v3.dot(u, w) > 0.9;
+            const rev = (x: number[]) => { const o2: number[] = []; for (let i = x.length - 3; i >= 0; i -= 3) o2.push(x[i], x[i + 1], x[i + 2]); return o2; };
+            if (near(E.b, F.a) && ok(E.db, F.da)) { chain = [...chain, ...sg]; added = true; }
+            else if (near(E.b, F.b) && ok(E.db, v3.mul(F.db, -1))) { chain = [...chain, ...rev(sg)]; added = true; }
+            else if (near(E.a, F.b) && ok(E.da, F.db)) { chain = [...sg, ...chain]; added = true; }
+            else if (near(E.a, F.a) && ok(E.da, v3.mul(F.da, -1))) { chain = [...rev(sg), ...chain]; added = true; }
+            if (added) used.add(g);
+          }
+          if (!added) break;
+        }
+        const pW = vArr(tv([chain[0], chain[1], chain[2]] as V3).applyMatrix4(o.matrixWorld));
+        const nm = findOcc(s, o.userData.id)?.name ?? '';
+        return { ref: { occ: o.userData.id, point: [chain[0], chain[1], chain[2]], normal: [0, 0, 1], kind: 'plane', seg: chain.map((x) => Math.round(x * 1e3) / 1e3) }, pW, label: `${nm} · trayectoria (${used.size} arista${used.size > 1 ? 's' : ''}, ${fmtN(pathLength(chain))} mm)` };
+      }
+      const c = nearestCand(ev);
+      if (c && c.key.startsWith('sk:')) {
+        const all: number[] = []; const lines = s.asm.skeleton; const seen = new Set<string>(); const start = lines.find((l) => `sk:${l.id}` === c.key);
+        if (!start) return null;
+        const stack = [start];
+        while (stack.length) { const l = stack.pop()!; if (seen.has(l.id)) continue; seen.add(l.id); all.push(...l.a, ...l.b); for (const k of lines) if (!seen.has(k.id) && [k.a, k.b].some((p) => [l.a, l.b].some((q2) => v3.len(v3.sub(p, q2)) < 0.01))) stack.push(k); }
+        const chain = chainSegs(all);
+        return { ref: { occ: ASM_REF, point: [chain[0], chain[1], chain[2]], normal: [0, 0, 1], kind: 'plane', seg: chain }, pW: [chain[0], chain[1], chain[2]], label: `Esqueleto · trayectoria (${seen.size} líneas, ${fmtN(pathLength(chain))} mm)` };
+      }
+      return null;
     };
     /** Punto de enganche: vértices de mallas visibles y extremos de líneas candidatas. */
     const snapPoint = (ev: MouseEvent): V3 | null => {
@@ -703,23 +766,36 @@ export default function AsmViewport() {
     }, true);
     // Arrastre libre: clic izquierdo mantenido sobre un componente no fijo lo mueve en el plano de la vista;
     // al soltar se vuelven a resolver las restricciones (se mueve solo en sus grados de libertad libres).
-    let drag: { id: string; grp: THREE.Object3D; grps: { g: THREE.Object3D; m: THREE.Matrix4 }[]; plane: THREE.Plane; start: THREE.Vector3; xf: Xform; moved: boolean } | null = null;
+    let drag: { id: string; grp: THREE.Object3D; grps: { g: THREE.Object3D; m: THREE.Matrix4 }[]; plane: THREE.Plane; start: THREE.Vector3; xf: Xform; moved: boolean; smart?: { ref: FaceRef; label: string } } | null = null;
+    /** Pose nueva tras arrastrar: componente o pieza móvil de un subensamblaje flexible («padre/hijo») */
+    const setDragXf = (a: AsmDoc, id: string, x: Xform) => {
+      const t = a.occurrences.find((o) => o.id === id); if (t) { t.xf = x; return; }
+      const i = id.indexOf('/'), P = a.occurrences.find((o) => o.id === id.slice(0, i)); if (!P) return;
+      const px = useStore.getState().asmResult?.xf[P.id] ?? P.xf; (P.flexXf ??= {})[id.slice(i + 1)] = relXf(px, x);
+    };
+    /** Restricción inteligente (Alt + arrastrar): tipo según la geometría de origen y destino */
+    const smartType = (a: FaceRef, b: FaceRef): JointType => (a.kind === 'axis') !== (b.kind === 'axis') ? 'tangent' : 'mate';
+    const SMART_NAMES: Record<string, string> = { mate: 'Coincidir', tangent: 'Tangente' };
     host.current!.addEventListener('pointerdown', (ev) => {
       const s = useStore.getState();
       if (ev.button !== 0 || s.tool || s.mode === 'present' || V.picking || s.asmRotate) return;
       const hit = hitAt(ev);
       if (!hit || hit.object.userData.kind !== 'occ') return;
       const top = topOf(s, hit.object.userData.id);
-      const o = s.asm.occurrences.find((x) => x.id === top);
+      const o = s.asm.occurrences.find((x) => x.id === top) ?? (findOcc(s, top)?.flexOf ? findOcc(s, top) : undefined);
       if (!o || o.grounded || o.mirrorOf || o.patternOf) return;
       // totalmente restringido (0 GDL): no se arrastra (se mueve con clic derecho › Girar / Mover desde el ePoint)
-      if ((s.asmDof?.[top] ?? 6) === 0) return;
+      if ((s.asmDof?.[top] ?? 6) === 0) { if (ev.altKey) s.notify('Alt + arrastrar: el componente ya no tiene grados de libertad libres', 'error'); return; }
+      // Alt + arrastrar: restricción inteligente desde la cara pulsada
+      let smart: { ref: FaceRef; label: string } | undefined;
+      if (ev.altKey) { const pk = pickRef(ev); if (pk && pk.ref.occ !== ASM_REF && topOf(s, pk.ref.occ) === top) smart = { ref: pk.ref, label: pk.label }; ev.preventDefault(); }
       // solo se arrastra el componente ya seleccionado: así el arrastre sobre una pieza libre sigue girando la vista
-      if (s.selItem !== top) return;
+      if (s.selItem !== top && !smart) return;
       V.controls.enabled = false;
       const dir = camera.getWorldDirection(new THREE.Vector3());
       const grps = pickables.filter((m) => m.userData.kind === 'occ' && topOf(s, m.userData.id) === top).map((m) => ({ g: m.parent!, m: m.parent!.matrix.clone() }));
-      drag = { id: o.id, grp: hit.object.parent!, grps, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(dir, hit.point), start: hit.point.clone(), xf: s.asmResult?.xf[o.id] ?? o.xf, moved: false };
+      drag = { id: o.id, grp: hit.object.parent!, grps, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(dir, hit.point), start: hit.point.clone(), xf: s.asmResult?.xf[o.id] ?? o.xf, moved: false, smart };
+      if (smart) { useStore.setState({ selItem: top }); setHint(`Alt + arrastrar desde ${smart.label}: suelta sobre una cara, eje o plano de otro componente`); }
     }, { capture: true });
     window.addEventListener('pointermove', (ev) => {
       if (!drag || !downAt) return;
@@ -730,6 +806,10 @@ export default function AsmViewport() {
       const T = new THREE.Matrix4().makeTranslation(d.x, d.y, d.z);
       for (const { g, m } of drag.grps) { g.matrix.copy(m).premultiply(T); g.matrixWorldNeedsUpdate = true; }
       cvs.style.cursor = 'move';
+      if (drag.smart) {
+        pickExclude = drag.id; const pk = pickRef(ev); pickExclude = null;
+        setHint(pk ? `Soltar: ${SMART_NAMES[smartType(pk.ref, drag.smart.ref)]} · ${drag.smart.label} → ${pk.label}` : `Alt + arrastrar desde ${drag.smart.label}: suelta sobre una cara, eje o plano de otro componente`);
+      }
       V.request();
     });
     const endDrag = (ev: PointerEvent) => {
@@ -738,7 +818,17 @@ export default function AsmViewport() {
       cvs.style.cursor = 'default';
       const p = V.ray(ev).ray.intersectPlane(dd.plane, new THREE.Vector3());
       const d = p ? p.sub(dd.start) : new THREE.Vector3();
-      useStore.getState().commitAsm((a) => { const t = a.occurrences.find((x) => x.id === dd.id); if (t) t.xf = { pos: vArr(tv(dd.xf.pos).add(d), 4), quat: [...dd.xf.quat] }; });
+      if (dd.smart) {
+        pickExclude = dd.id; const pk = pickRef(ev); pickExclude = null; setHint('');
+        if (!pk) { for (const { g, m } of dd.grps) { g.matrix.copy(m); g.matrixWorldNeedsUpdate = true; } V.request(); useStore.getState().notify('Alt + arrastrar: suelta sobre una cara, eje o plano de otro componente'); return true; }
+        const st = useStore.getState(), type = smartType(pk.ref, dd.smart.ref), n = st.asm.joints.length + 1;
+        const jn = { id: uid('j'), name: `Unión${n}`, type, a: pk.ref, b: dd.smart.ref, offset: '0 mm', angle: '0 deg' };
+        st.commitAsm((a) => { setDragXf(a, dd.id, { pos: vArr(tv(dd.xf.pos).add(d), 4), quat: [...dd.xf.quat] }); a.joints.push(jn as never); });
+        const evv = (x: string) => { try { return makeEval([])(x); } catch { return NaN; } }; const err = solveAssembly(normalizeAsm(useStore.getState().asm, docGetter(useStore.getState()), evv), evv).errors[jn.id];
+        st.notify(err ? `${jn.name}: ${err}` : `${jn.name} (${SMART_NAMES[type]}) · ${dd.smart.label} → ${pk.label}`, err ? 'error' : undefined);
+        return true;
+      }
+      useStore.getState().commitAsm((a) => setDragXf(a, dd.id, { pos: vArr(tv(dd.xf.pos).add(d), 4), quat: [...dd.xf.quat] }));
       void asmActions.checkCollision(dd.id);
       return true;
     };
@@ -826,6 +916,12 @@ export default function AsmViewport() {
         if (ep) setJointEPoint(ep.occ, ep.id); else s.notify('Haz clic en un ePoint (o elígelo en la lista del diálogo)', 'error');
         return;
       }
+      if (s.tool === 'asmFace' && dlg?.kind === 'joint' && d?.type === 'path' && (dlg.step ?? 0) === 0) {
+        const pth = pickPath(ev);
+        if (!pth) { s.notify('Trayectoria: haz clic en una arista de un componente o en una línea de esqueleto', 'error'); return; }
+        useStore.setState({ dialog: { ...dlg, draft: { ...d, a: pth.ref, aW: pth.pW, aL: pth.label }, step: 1 } });
+        return;
+      }
       if (s.tool === 'asmFace' && (dlg?.kind === 'joint' || dlg?.kind === 'asmwp')) {
         const pk = pickRef(ev);
         if (!pk) { s.notify('Selecciona una cara o eje de un componente, o un plano/eje de origen', 'error'); return; }
@@ -836,6 +932,25 @@ export default function AsmViewport() {
           return;
         }
         const ref = pk.ref, step = dlg.step ?? 0;
+        if (d.type === 'width') {
+          if (ref.kind === 'axis') { s.notify('Anchura: elige caras planas (o planos)', 'error'); return; }
+          const slot = (['a', 'c', 'b', 'd'] as const)[Math.min(step, 3)];
+          if (slot === 'c' && ref.occ !== d.a?.occ) { s.notify('La segunda cara debe ser del mismo componente que la primera', 'error'); return; }
+          if (slot === 'b' && ref.occ === d.a?.occ) { s.notify('Ahora dos caras del otro componente', 'error'); return; }
+          if (slot === 'd' && ref.occ !== d.b?.occ) { s.notify('La cuarta cara debe ser del mismo componente que la tercera', 'error'); return; }
+          useStore.setState({ dialog: { ...dlg, draft: { ...d, [slot]: ref, [`${slot}L`]: pk.label, ...(slot === 'a' ? { aW: pk.pW } : {}) }, step: (step + 1) % 4 } });
+          return;
+        }
+        if (d.type === 'cam' && step === 0) {
+          const h = hitAt(ev); const f = h ? faceFromHit(h) : null;
+          if (!h || !f || f.ownerKind !== 'occ') { s.notify('Leva: haz clic en la superficie de la leva', 'error'); return; }
+          const m = meshOf('occ', f.owner)!; const pf = planarFaceAt(m, h.faceIndex!)!;
+          const vs = faceVertices(m, pf.group), stp = Math.max(1, Math.ceil(vs.length / 1500)), pts: number[] = [];
+          for (let i = 0; i < vs.length; i += stp) pts.push(Math.round(vs[i].x * 1e3) / 1e3, Math.round(vs[i].y * 1e3) / 1e3, Math.round(vs[i].z * 1e3) / 1e3);
+          const nm = findOcc(s, f.owner)?.name ?? '';
+          useStore.setState({ dialog: { ...dlg, draft: { ...d, a: { occ: f.owner, point: f.pointL, normal: f.normalL, kind: 'plane', pts }, aW: f.pointW, aL: `${nm} · superficie de leva (${pts.length / 3} puntos)` }, step: 1 } });
+          return;
+        }
         // pieza seleccionada antes de R: la primera geometría es de esa pieza
         const pre = (d as { pre?: string }).pre;
         if (step === 0 && pre && ref.occ !== pre && topOf(s, ref.occ) !== pre) { s.notify(`Primera geometría: una cara, eje o ePoint de ${findOcc(s, pre)?.name ?? 'la pieza seleccionada'}`, 'error'); return; }

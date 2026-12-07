@@ -115,6 +115,12 @@ export default function HeadsUp({ kind }: { kind: 'part' | 'asm' }) {
             <label className="hu-row"><input type="checkbox" checked={!!hud.cog} onChange={(e) => setHud({ cog: e.target.checked })} /> Centro de gravedad (CDG)</label>
             <label className="hu-row"><input type="checkbox" checked={hud.cube} onChange={(e) => setHud({ cube: e.target.checked })} /> Cubo de vistas</label>
             <label className="hu-row"><input type="checkbox" checked={s.showEdges} disabled={s.wire || hud.style !== 'shaded'} onChange={(e) => s.set({ showEdges: e.target.checked })} /> Aristas</label>
+            {kind === 'asm' && (<>
+              <div className="hu-ttl">Ensamblaje grande</div>
+              <label className="hu-row" title="Nivel de detalle: oculta las piezas pequeñas, las aristas y la grapa del espirotubo para mover la vista con fluidez"><input type="checkbox" data-testid="lod" checked={!!hud.lod} onChange={(e) => setHud({ lod: e.target.checked })} /> Modo ensamblaje grande</label>
+              {hud.lod && <label className="hu-row">Ocultar piezas menores de <input type="number" className="num-in" style={{ width: 64 }} value={hud.lodMin ?? 50} min={0} onChange={(e) => setHud({ lodMin: Math.max(0, Number(e.target.value) || 0) })} onKeyDown={(e) => e.stopPropagation()} /> mm</label>}
+              {hud.lod && <label className="hu-row"><input type="checkbox" checked={hud.lodEdges === true} onChange={(e) => setHud({ lodEdges: e.target.checked })} /> Mantener aristas</label>}
+            </>)}
           </div>
         )}
       </div>

@@ -10,7 +10,7 @@ import { updateAnchors } from './epanchor';
 import { refreshEpRefs } from './epoints';
 import { solve, applySolution, checkNew } from './sketch';
 import { newAsm, solveAssembly, applyAssociative, type AsmDoc, type Xform } from './asm';
-import { normalizeAsm, expandAsm, hasSubs } from './subasm';
+import { normalizeAsm, expandAsm, hasSubs, relXf } from './subasm';
 import { type SheetSize, newDrawing, type DrawingDoc } from './drawing';
 import { cad, type RegenResult, type AsmResult, type MeshData } from './cadClient';
 import { DEFAULT_SETTINGS, type AppSettings, type UserLibs, type RecentItem } from './persist';
@@ -69,6 +69,8 @@ export interface HudState {
   style: 'shaded' | 'hlr' | 'hlv';
   clipOff: number; clipFlip: boolean;
   origin: boolean; sketches: boolean; triad: boolean; cube: boolean; cornerTriad?: boolean;
+  /** Ensamblaje grande: ocultar piezas pequeñas (diagonal < lodMin mm), sin aristas, sin detalles */
+  lod?: boolean; lodMin?: number; lodEdges?: boolean;
   /** mostrar el centro de gravedad (CDG) */
   cog?: boolean;
   /** ocultar las anotaciones 3D */
@@ -562,9 +564,11 @@ export const useStore = create<State>((set, get) => ({
     const next = clone(asm);
     fn(next);
     // Restricciones: se resuelven aquí y se guardan las posiciones resultantes
-    if (next.joints.some((j) => !j.suppressed)) {
+    if (next.joints.some((j) => !j.suppressed) || next.occurrences.some((o) => o.flexible)) {
       const r = solveAssembly(normalizeAsm(next, docGetter(get()), (x) => { try { return makeEval([])(x); } catch { return NaN; } }), (x) => { try { return makeEval([])(x); } catch { return NaN; } });
       for (const o of next.occurrences) if (r.xf[o.id] && !o.grounded) o.xf = { pos: r.xf[o.id].pos.map((v) => Number(v.toFixed(6))) as V3, quat: r.xf[o.id].quat.map((v) => Number(v.toFixed(9))) as [number, number, number, number] };
+      // subensamblajes flexibles: poses de sus piezas móviles relativas al subensamblaje
+      for (const o of next.occurrences) if (o.flexible) for (const [k, v] of Object.entries(r.xf)) if (k.startsWith(o.id + '/')) { const rel = relXf(r.xf[o.id] ?? o.xf, v); (o.flexXf ??= {})[k.slice(o.id.length + 1)] = { pos: rel.pos.map((x) => Number(x.toFixed(6))) as V3, quat: rel.quat.map((x) => Number(x.toFixed(9))) as [number, number, number, number] }; }
     }
     if (next.patterns?.length || next.occurrences.some((o) => o.mirrorOf)) applyAssociative(next, (x) => { try { return makeEval([])(x); } catch { return NaN; } }, uid);
     for (const h of asmPostHooks) { try { h(next); } catch (e) { console.warn('asm hook', e); } }

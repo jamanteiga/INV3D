@@ -56,7 +56,7 @@ import { ILOGIC_RULE } from './ilogic';
 import { CONTENT } from '../core/content';
 import { FASTENER_SIZES, planFix, fsize, type FStd, type FixKind } from '../core/fasteners';
 export interface FastDraft { std?: FStd; kind?: FixKind; size?: string; grip?: string; gasket?: boolean; gasketT?: string; headWasher?: boolean; all?: boolean; flange?: string; gasketName?: string; holes?: { p: [number, number, number]; d: [number, number, number]; grip: number; gap?: number; occ?: string }[] }
-import { JOINT_NAMES, JOINT_DOF, MOTION_NAMES, motionBase } from '../core/asm';
+import { JOINT_NAMES, JOINT_DOF, MOTION_NAMES, motionBase, pathLength } from '../core/asm';
 import { activeView, View3D } from './view3d';
 import { COMMANDS, CTX_NAMES, comboOf, keysOf, conflicts, type Ctx } from './commands';
 import { HOLE_TYPES, THREAD_STDS, threadsOf, threadByName, clearance, cboreFor, csinkFor, FASTENERS, SCREW_SIZES, FIT_NAMES, type ThreadStd, type Fastener, type Fit } from '../core/holes';
@@ -914,7 +914,7 @@ function JointDialog() {
   const s = useStore();
   const d = s.dialog as { kind: 'joint'; draft: any; step?: number };
   const j = d.draft;
-  const ok = j.a && j.b && (j.type !== 'sym' || j.c);
+  const ok = j.a && j.b && (j.type !== 'sym' || j.c) && (j.type !== 'width' || (j.c && j.d));
   const occName = (id?: string) => (id === ASM_REF ? 'Ensamblaje' : s.asm.occurrences.find((o) => o.id === id)?.name ?? '—');
   const kindName = (r: any) => (r?.kind === 'axis' ? (r.radius ? `eje Ø${fmt((r.radius ?? 0) * 2, 2)}` : 'eje') : 'cara');
   const lab = (r: any, l?: string) => (r ? l ?? `${occName(r.occ)} · ${kindName(r)}` : '');
@@ -950,6 +950,9 @@ function JointDialog() {
     cyl: 'Cilíndrica: B gira y se desplaza a lo largo del eje de A (pistón, eje en casquillo).',
     planar: 'Planar: B se mueve apoyado en la cara de A (2 traslaciones + giro).',
     ball: 'Bola: los orígenes coinciden y B gira libremente (rótula).',
+    width: 'Anchura (centrar): dos caras de un componente y dos del otro; los planos medios coinciden (pieza centrada en una ranura, entre dos pestañas…). El desfase separa los planos medios.',
+    cam: 'Leva: 1) la superficie de la leva (cualquier cara curva), 2) el seguidor: rodillo (cara cilíndrica, con su radio) o seguidor plano. El seguidor queda siempre en contacto; combínala con una unión de rotación en la leva y una corredera en el seguidor.',
+    path: 'Trayectoria: 1) una arista de un componente (se toman las contiguas tangentes) o una línea de esqueleto (se toman las unidas), 2) el punto de B que la sigue (centro de una cara, eje o ePoint). Con «Conducir» la posición se fija en mm desde el inicio.',
   };
   const applyJoint = () => {
     if (j.a.occ === j.b.occ) { s.notify('Elige geometría de dos componentes distintos', 'error'); return false; }
@@ -970,11 +973,23 @@ function JointDialog() {
     if (j.type === 'flush' && (j.a.kind === 'axis' || j.b.kind === 'axis')) { s.notify('Al ras se aplica a caras planas', 'error'); return false; }
     const fixed = (id: string) => id === ASM_REF || !!s.asm.occurrences.find((o) => o.id === id)?.grounded;
     const ga = fixed(j.a.occ), gb = fixed(j.b.occ);
+    if (j.type === 'width' || j.type === 'cam' || j.type === 'path') {
+      if (ga && gb && (j.type !== 'width' || (fixed(j.c.occ) && fixed(j.d.occ)))) { s.notify('Las dos geometrías son fijas: libera un componente para que pueda moverse', 'error'); return false; }
+      if (j.type === 'cam' && !j.a.pts) { s.notify('Leva: elige primero la superficie de la leva', 'error'); return false; }
+      if (j.type === 'path' && !j.a.seg) { s.notify('Trayectoria: elige primero una arista o línea de esqueleto', 'error'); return false; }
+      const joint: Joint = { id: j.id, name: j.name, type: j.type, a: j.a, b: j.b, c: j.type === 'width' ? j.c : undefined, d: j.type === 'width' ? j.d : undefined, offset: j.offset, angle: j.angle, lock: j.type === 'path' && j.lock ? true : undefined };
+      s.commitAsm((a) => { a.joints.push(joint); });
+      const ev1 = (x: string) => { try { return makeEval([])(x); } catch { return NaN; } };
+      const err = solveAssembly(normalizeAsm(useStore.getState().asm, docGetter(useStore.getState()), ev1), ev1).errors[joint.id];
+      if (err) s.notify(`${joint.name}: ${err}`, 'error'); else s.notify(`${joint.name} (${JOINT_NAMES[joint.type]}) aplicada`);
+      return true;
+    }
     if (ga && gb) { s.notify('Las dos geometrías son fijas (componentes fijos u origen del ensamblaje): libera un componente para que pueda moverse', 'error'); return false; }
     if (j.type === 'sym' && j.c?.kind === 'axis') { s.notify('El plano de simetría debe ser plano', 'error'); return false; }
     // Se mueve siempre el componente libre: si B está fijo se intercambian A y B
     const [A, B] = gb && !ga ? [j.b, j.a] : [j.a, j.b];
-    const joint: Joint = { id: j.id, name: j.name, type: j.type, a: A, b: B, c: j.type === 'sym' ? j.c : undefined, offset: j.offset, angle: j.angle, aligned: j.type === 'insert' ? !!j.aligned : undefined, lock: j.lock || undefined, min: j.min || undefined, max: j.max || undefined };
+    const useLim = (j.type === 'rot' || j.type === 'slider') || (j.lim && (j.type === 'mate' || j.type === 'flush' || j.type === 'angle'));
+    const joint: Joint = { id: j.id, name: j.name, type: j.type, a: A, b: B, c: j.type === 'sym' ? j.c : undefined, offset: j.offset, angle: j.angle, aligned: j.type === 'insert' ? !!j.aligned : undefined, lock: j.lock || undefined, min: useLim ? j.min || undefined : undefined, max: useLim ? j.max || undefined : undefined };
     s.commitAsm((a) => { a.joints.push(joint); });
     const err = solveAssembly(normalizeAsm(useStore.getState().asm, docGetter(useStore.getState()), (x) => { try { return makeEval([])(x); } catch { return NaN; } }), (x) => { try { return makeEval([])(x); } catch { return NaN; } }).errors[joint.id];
     if (err) s.notify(`${joint.name}: ${err}`, 'error'); else s.notify(`${joint.name} (${JOINT_NAMES[joint.type] ?? joint.type}) aplicada`);
@@ -988,6 +1003,12 @@ function JointDialog() {
           <button key={t} className={`jt ${j.type === t && !j.epMode ? 'on' : ''}`} onClick={() => (j.epMode ? useStore.setState({ dialog: { ...d, draft: { ...j, epMode: false, type: t, a: undefined, b: undefined, aL: undefined, bL: undefined }, step: 0 } as never }) : s.updateDraft({ type: t }))}><Icon name={ic} size={20} />{l}</button>
         ))}
       </div>
+      <div className="plabel">Avanzadas</div>
+      <div className="jt-grid">
+        {([['width', 'Anchura', 'c_symmetric'], ['cam', 'Leva', 'circle'], ['path', 'Trayectoria', 'sweep']] as const).map(([t, l, ic]) => (
+          <button key={t} data-jt={t} className={`jt ${j.type === t && !j.epMode ? 'on' : ''}`} onClick={() => useStore.setState({ dialog: { ...d, draft: { ...j, epMode: false, type: t, a: undefined, b: undefined, c: undefined, d: undefined, aL: undefined, bL: undefined, cL: undefined, dL: undefined, aW: undefined }, step: 0 } as never })}><Icon name={ic} size={20} />{l}</button>
+        ))}
+      </div>
       <div className="plabel">ePoints</div>
       <div className="jt-grid">
         <button className={`jt ${j.epMode ? 'on' : ''}`} title="Une un ePoint de un componente con un ePoint de otro (coincidir o insertar según su tipo)" onClick={() => useStore.setState({ dialog: { ...d, draft: { ...j, epMode: true, a: undefined, b: undefined, aL: undefined, bL: undefined, aW: undefined, bW: undefined, type: 'mate' }, step: 0 } as never })}><Icon name="epoint" size={20} />ePoint – ePoint</button>
@@ -999,11 +1020,14 @@ function JointDialog() {
         ))}
       </div>
       {JOINT_DOF[j.type as keyof typeof JOINT_DOF] && <div className="pick-info">Movimiento libre: <b>{JOINT_DOF[j.type as keyof typeof JOINT_DOF]}</b></div>}
+      {j.type === 'width' && !j.epMode ? <Steps current={d.step ?? 0} items={[
+        [`1: ${j.a ? lab(j.a, j.aL) : 'cara 1 del componente A'}`, !!j.a], [`2: ${j.c ? lab(j.c, j.cL) : 'cara 2 del componente A'}`, !!j.c],
+        [`3: ${j.b ? lab(j.b, j.bL) : 'cara 1 del componente B'}`, !!j.b], [`4: ${j.d ? lab(j.d, j.dL) : 'cara 2 del componente B'}`, !!j.d]]} /> :
       <Steps current={d.step ?? 0} items={[
-        [`1: ${j.a ? lab(j.a, j.aL) : j.epMode ? 'ePoint de un componente' : 'cara, eje o plano'}`, !!j.a],
+        [`1: ${j.a ? lab(j.a, j.aL) : j.epMode ? 'ePoint de un componente' : j.type === 'cam' ? 'superficie de la leva' : j.type === 'path' ? 'arista o línea de esqueleto' : 'cara, eje o plano'}`, !!j.a],
         [`2: ${j.b ? lab(j.b, j.bL) : j.epMode ? 'ePoint de otro componente' : 'cara, eje o plano'}`, !!j.b],
         ...(j.type === 'sym' ? [[`Plano de simetría: ${j.c ? lab(j.c, j.cL) : 'elegir'}`, !!j.c] as [string, boolean]] : []),
-      ]} />
+      ]} />}
       {j.epMode ? (<>
         {(['a', 'b'] as const).map((sl, i) => (
           <Row key={sl} label={`ePoint ${i + 1}`}>
@@ -1014,7 +1038,19 @@ function JointDialog() {
             </select>
           </Row>))}
       </>) : <div className="ref-row"><RefSel slot={(d.step ?? 0) === 0 ? 'a' : (d.step ?? 0) === 1 ? 'b' : 'c'} planesOnly={(d.step ?? 0) === 2} /></div>}
-      {j.type !== 'angle' && j.type !== 'perp' && j.type !== 'sym' && j.type !== 'rot' && j.type !== 'ball' && j.type !== 'cyl' && <Row label="Desfase"><Expr value={j.offset} onCommit={(v) => s.updateDraft({ offset: v })} /></Row>}
+      {j.type !== 'angle' && j.type !== 'perp' && j.type !== 'sym' && j.type !== 'rot' && j.type !== 'ball' && j.type !== 'cyl' && j.type !== 'path' && !(j.lim && (j.type === 'mate' || j.type === 'flush')) && <Row label="Desfase"><Expr value={j.offset} onCommit={(v) => s.updateDraft({ offset: v })} /></Row>}
+      {(j.type === 'mate' || j.type === 'flush' || j.type === 'angle') && !j.epMode && (<>
+        <label className="check" title="La distancia (o el ángulo) queda libre entre un mínimo y un máximo: se puede arrastrar dentro de ese recorrido"><input type="checkbox" checked={!!j.lim} onChange={(e) => s.updateDraft({ lim: e.target.checked })} />Límites de recorrido</label>
+        {j.lim && (<>
+          <Row label="Mínimo"><input value={j.min ?? ''} placeholder={j.type === 'angle' ? 'p. ej. 0 deg' : 'p. ej. 0 mm'} onChange={(e) => s.updateDraft({ min: e.target.value || undefined })} onKeyDown={(e) => e.stopPropagation()} /></Row>
+          <Row label="Máximo"><input value={j.max ?? ''} placeholder={j.type === 'angle' ? 'p. ej. 90 deg' : 'p. ej. 50 mm'} onChange={(e) => s.updateDraft({ max: e.target.value || undefined })} onKeyDown={(e) => e.stopPropagation()} /></Row>
+        </>)}
+      </>)}
+      {j.type === 'path' && (<>
+        <label className="check"><input type="checkbox" checked={!!j.lock} onChange={(e) => s.updateDraft({ lock: e.target.checked })} />Conducir: fijar la posición en la trayectoria</label>
+        {j.lock && <Row label="Posición (desde el inicio)"><Expr value={j.offset || '0 mm'} onCommit={(v) => s.updateDraft({ offset: v })} /></Row>}
+        {j.a?.seg && <div className="pick-info">Longitud de la trayectoria: {fmt(pathLength(j.a.seg), 1)} mm</div>}
+      </>)}
       {(j.type === 'rot' || j.type === 'slider') && (<>
         <label className="check"><input type="checkbox" checked={!!j.lock} onChange={(e) => s.updateDraft({ lock: e.target.checked })} />Bloquear {j.type === 'rot' ? 'ángulo' : 'posición'}</label>
         {j.lock && j.type === 'rot' && <Row label="Ángulo"><Expr value={j.angle || '0 deg'} unit="deg" onCommit={(v) => s.updateDraft({ angle: v })} /></Row>}
@@ -1024,11 +1060,11 @@ function JointDialog() {
           <Row label="Límite máx."><input value={j.max ?? ''} placeholder={j.type === 'rot' ? 'p. ej. 90 deg' : 'p. ej. 100 mm'} onChange={(e) => s.updateDraft({ max: e.target.value || undefined })} onKeyDown={(e) => e.stopPropagation()} /></Row>
         </>)}
       </>)}
-      {j.type === 'angle' && <Row label="Ángulo"><Expr value={j.angle} unit="deg" onCommit={(v) => s.updateDraft({ angle: v })} /></Row>}
+      {j.type === 'angle' && !j.lim && <Row label="Ángulo"><Expr value={j.angle} unit="deg" onCommit={(v) => s.updateDraft({ angle: v })} /></Row>}
       {j.type === 'insert' && <Row label="Solución"><Seg value={j.aligned ? 'al' : 'op'} onChange={(v) => s.updateDraft({ aligned: v === 'al' })} options={[['al', 'Alineada'], ['op', 'Opuesta']]} /></Row>}
       <p className="phelp">{j.epMode ? 'ePoint – ePoint: elige un ePoint de cada pieza (en las listas o clic en los ePoints del visor). Dos de inserción se insertan (ejes alineados y bocas coincidentes); en otro caso coinciden punto y dirección. Se mueve el componente libre.' : help[j.type]}</p>
       {ok && <p className="phelp">Vista previa en el visor. <b>Aplicar</b> crea la restricción y deja el comando abierto para la siguiente.</p>}
-      <Btns okDisabled={!ok} onOk={() => { if (applyJoint()) s.closeDialog(); }} onPlus={ok ? () => { if (applyJoint()) { const n = useStore.getState().asm.joints.length + 1; useStore.setState({ dialog: { ...d, draft: { ...j, id: uid('j'), name: `Unión${n}`, a: undefined, b: undefined, c: undefined, aW: undefined, bW: undefined, aL: undefined, bL: undefined, cL: undefined }, step: 0 }, tool: 'asmFace' }); } } : undefined} onCancel={s.closeDialog} />
+      <Btns okDisabled={!ok} onOk={() => { if (applyJoint()) s.closeDialog(); }} onPlus={ok ? () => { if (applyJoint()) { const n = useStore.getState().asm.joints.length + 1; useStore.setState({ dialog: { ...d, draft: { ...j, id: uid('j'), name: `Unión${n}`, a: undefined, b: undefined, c: undefined, d: undefined, aW: undefined, bW: undefined, aL: undefined, bL: undefined, cL: undefined, dL: undefined }, step: 0 }, tool: 'asmFace' }); } } : undefined} onCancel={s.closeDialog} />
     </div>
   );
 }
@@ -3059,16 +3095,16 @@ function PipingDialog({ pk: pk0, norm: norm0, init, edit, onClose }: { pk: strin
 
 function DriveDialog({ onClose }: { onClose: () => void }) {
   const s = useStore();
-  const joints = s.asm.joints.filter((j) => j.type === 'rot' || j.type === 'slider');
+  const joints = s.asm.joints.filter((j) => j.type === 'rot' || j.type === 'slider' || j.type === 'path');
   const [jid, setJid] = useState(joints.find((j) => j.id === s.selItem)?.id ?? joints[0]?.id ?? '');
   const j = joints.find((x) => x.id === jid);
-  const [from, setFrom] = useState(0), [to, setTo] = useState(j?.type === 'slider' ? 50 : 360), [steps, setSteps] = useState(60);
+  const [from, setFrom] = useState(0), [to, setTo] = useState(j?.type === 'slider' ? 50 : j?.type === 'path' && j.a.seg ? Math.round(pathLength(j.a.seg)) : 360), [steps, setSteps] = useState(60);
   const [busy, setBusy] = useState(false);
   return (
     <Modal title="Conducir unión" onClose={onClose}>
-      {!joints.length ? <p className="phelp">Crea antes una unión de rotación o corredera (Ensamblar › Unión).</p> : (<>
+      {!joints.length ? <p className="phelp">Crea antes una unión de rotación o corredera, o una restricción de trayectoria (Ensamblar › Restringir / Unión).</p> : (<>
         <Row label="Unión"><select value={jid} onChange={(e) => setJid(e.target.value)}>{joints.map((x) => <option key={x.id} value={x.id}>{x.name} ({JOINT_NAMES[x.type]})</option>)}</select></Row>
-        <Row label="Desde"><input type="number" value={from} onChange={(e) => setFrom(Number(e.target.value))} /><span className="ro" style={{ marginLeft: 6 }}>{j?.type === 'rot' ? '°' : 'mm'}</span></Row>
+        <Row label="Desde"><input type="number" value={from} onChange={(e) => setFrom(Number(e.target.value))} /><span className="ro" style={{ marginLeft: 6 }}>{j?.type === 'rot' ? '°' : 'mm'}{j?.type === 'path' && j.a.seg ? ` (trayectoria de ${fmt(pathLength(j.a.seg), 0)} mm)` : ''}</span></Row>
         <Row label="Hasta"><input type="number" value={to} onChange={(e) => setTo(Number(e.target.value))} /></Row>
         <Row label="Pasos"><input type="number" value={steps} min={2} max={720} onChange={(e) => setSteps(Math.max(2, Number(e.target.value)))} /></Row>
         <p className="phelp">Mueve el mecanismo resolviendo todas las restricciones en cada paso. Al terminar vuelve a la posición inicial.</p>

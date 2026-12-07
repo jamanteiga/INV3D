@@ -33,25 +33,33 @@ export interface Occurrence {
   patternOf?: string;
   /** Generado automáticamente (id de la red de conductos o tuberías) */
   gen?: string;
+  /** Subensamblaje flexible: sus piezas no fijas se mueven según sus restricciones internas */
+  flexible?: boolean;
+  /** Poses de las piezas móviles del subensamblaje flexible, relativas a él */
+  flexXf?: Record<string, Xform>;
 }
 /** Patrón de componentes asociativo: los elementos se recolocan al mover el padre o cambiar los parámetros. */
 export interface CompPattern { id: string; name: string; parent: string; p: Record<string, string>; members: string[]; suppressed?: boolean }
 
 /** Referencia geométrica de un componente, en coordenadas locales de la pieza:
  *  cara plana (punto + normal) o eje de una cara cilíndrica (punto del eje + dirección + radio). */
-export interface FaceRef { occ: string; point: V3; normal: V3; kind?: 'plane' | 'axis'; radius?: number; convex?: boolean; /** dirección de referencia X y centro de la cara (uniones) */ xdir?: V3; center?: V3 }
+export interface FaceRef { occ: string; point: V3; normal: V3; kind?: 'plane' | 'axis'; radius?: number; convex?: boolean; /** dirección de referencia X y centro de la cara (uniones) */ xdir?: V3; center?: V3;
+  /** Trayectoria: segmentos (pares de puntos x,y,z) en coordenadas locales */ seg?: number[];
+  /** Leva: puntos muestreados de la superficie de leva (x,y,z) en coordenadas locales */ pts?: number[] }
 
 /** Coincidir, al ras, rígida, ángulo, tangente e insertar. */
-export type JointType = 'mate' | 'flush' | 'rigid' | 'angle' | 'tangent' | 'insert' | 'perp' | 'sym' | 'rot' | 'slider' | 'cyl' | 'planar' | 'ball';
+export type JointType = 'mate' | 'flush' | 'rigid' | 'angle' | 'tangent' | 'insert' | 'perp' | 'sym' | 'rot' | 'slider' | 'cyl' | 'planar' | 'ball' | 'width' | 'cam' | 'path';
 export const JOINT_NAMES: Record<JointType, string> = { mate: 'Coincidir', flush: 'Al ras', rigid: 'Rígida', angle: 'Ángulo', tangent: 'Tangente', insert: 'Insertar', perp: 'Perpendicular', sym: 'Simetría',
-  rot: 'Unión de rotación', slider: 'Unión corredera', cyl: 'Unión cilíndrica', planar: 'Unión planar', ball: 'Unión de bola' };
+  width: 'Anchura (centrar)', cam: 'Leva', path: 'Trayectoria', rot: 'Unión de rotación', slider: 'Unión corredera', cyl: 'Unión cilíndrica', planar: 'Unión planar', ball: 'Unión de bola' };
 /** Uniones (orígenes con eje): grados de libertad que dejan libres */
 export const JOINT_DOF: Partial<Record<JointType, string>> = { rot: '1 giro', slider: '1 traslación', cyl: '1 giro + 1 traslación', planar: '2 traslaciones + 1 giro', ball: '3 giros', rigid: 'ninguno' };
 export interface Joint {
   id: string; name: string; type: JointType;
   a: FaceRef; b: FaceRef;
-  /** Simetría: plano de simetría */
+  /** Simetría: plano de simetría; Anchura: segunda cara del componente A */
   c?: FaceRef;
+  /** Anchura: segunda cara del componente B */
+  d?: FaceRef;
   offset: string; angle: string;
   /** Insertar: ejes en el mismo sentido (alineada) en lugar de opuestos */
   aligned?: boolean;
@@ -59,7 +67,8 @@ export interface Joint {
   lock?: boolean;
   /** Giro (°) sobre el eje de la unión respecto a la posición encajada (con lock) */
   spin?: number;
-  /** Límites de recorrido (rotación en grados, corredera en mm) */
+  /** Límites de recorrido (rotación en grados, corredera en mm; coincidir/al ras: distancia; ángulo: grados).
+   *  En trayectoria con lock: posición (mm desde el inicio). */
   min?: string; max?: string;
   suppressed?: boolean;
   /** Creada al conectar ePoints (ids en A y B y nombre) */
@@ -261,7 +270,7 @@ export function solveJoints(asm: AsmDoc, ev: (s: string) => number): { xf: Recor
     try {
       const pa = xfPoint(A, j.a.point), na = v3.norm(xfDir(A, j.a.normal));
       const nbW = v3.norm(xfDir(B, j.b.normal));
-      if (j.type === 'angle' || j.type === 'tangent' || j.type === 'perp' || j.type === 'sym') continue; // los resuelve el método numérico
+      if (j.type === 'angle' || j.type === 'tangent' || j.type === 'perp' || j.type === 'sym' || j.type === 'width' || j.type === 'cam' || j.type === 'path') continue; // los resuelve el método numérico
       const pac = xfPoint(A, j.a.center ?? j.a.point);
       if (j.type === 'ball') { xf[j.b.occ] = { pos: v3.add(B.pos, v3.sub(pac, xfPoint(B, j.b.center ?? j.b.point))), quat: B.quat }; continue; }
       if (j.type === 'rot' || j.type === 'slider' || j.type === 'cyl' || j.type === 'planar') {
@@ -289,7 +298,9 @@ export function solveJoints(asm: AsmDoc, ev: (s: string) => number): { xf: Recor
         if (axes && j.type === 'mate') { const w = v3.sub(pb, pa); shift = v3.mul(v3.sub(w, v3.mul(na, v3.dot(w, na))), -1); }
       } else {
         // Solo se impone la distancia normal entre planos; el componente conserva su posición en el plano.
-        const dist = v3.dot(v3.sub(pb, pa), na) - off;
+        const d0 = v3.dot(v3.sub(pb, pa), na);
+        let dist = d0 - off;
+        if (j.min || j.max) { const lo = j.min ? ev(j.min) : -Infinity, hi = j.max ? ev(j.max) : Infinity; dist = d0 > hi ? d0 - hi : d0 < lo ? d0 - lo : 0; }
         shift = v3.mul(na, -dist);
       }
       xf[j.b.occ] = { pos: v3.add(nb.pos, shift), quat: newQuat };
@@ -353,22 +364,99 @@ const sub3 = v3.sub, dot3 = v3.dot, cross3 = v3.cross;
 const UNION = new Set<JointType>(['rot', 'slider', 'cyl', 'planar', 'ball']);
 /** Brazo (mm) con el que se pesa el bloqueo de giro de las bocas: comparable a los residuos de posición (bien condicionado para los GDL) */
 const LOCK_L = 500;
-export function jointResiduals(j: Joint, A: Xform, B: Xform, ev: (s: string) => number, C?: Xform): number[] {
+/** Punto de la polilínea (segmentos) más cercano a L */
+export function nearestOnSeg(sg: number[], L: V3): V3 {
+  let best: V3 = [sg[0], sg[1], sg[2]], bd = Infinity;
+  for (let i = 0; i + 5 < sg.length; i += 6) {
+    const a: V3 = [sg[i], sg[i + 1], sg[i + 2]], b: V3 = [sg[i + 3], sg[i + 4], sg[i + 5]], d = v3.sub(b, a), l2 = v3.dot(d, d);
+    const t = l2 > 1e-12 ? Math.max(0, Math.min(1, v3.dot(v3.sub(L, a), d) / l2)) : 0, p = v3.add(a, v3.mul(d, t)), dd = v3.len(v3.sub(L, p));
+    if (dd < bd) { bd = dd; best = p; }
+  }
+  return best;
+}
+/** Longitud de una trayectoria y punto a la distancia s desde su inicio (segmentos encadenados en orden) */
+export const pathLength = (sg: number[]) => { let L = 0; for (let i = 0; i + 5 < sg.length; i += 6) L += Math.hypot(sg[i + 3] - sg[i], sg[i + 4] - sg[i + 1], sg[i + 5] - sg[i + 2]); return L; };
+export function pathPointAt(sg: number[], s: number): V3 {
+  let acc = 0;
+  for (let i = 0; i + 5 < sg.length; i += 6) {
+    const l = Math.hypot(sg[i + 3] - sg[i], sg[i + 4] - sg[i + 1], sg[i + 5] - sg[i + 2]);
+    if (acc + l >= s || i + 11 >= sg.length) { const t = l > 1e-12 ? Math.max(0, Math.min(1, (s - acc) / l)) : 0; return [sg[i] + (sg[i + 3] - sg[i]) * t, sg[i + 1] + (sg[i + 4] - sg[i + 1]) * t, sg[i + 2] + (sg[i + 5] - sg[i + 2]) * t]; }
+    acc += l;
+  }
+  return [sg[0], sg[1], sg[2]];
+}
+/** Posición (mm desde el inicio) del punto de la trayectoria más cercano a L */
+export function pathParam(sg: number[], L: V3): number {
+  let acc = 0, best = 0, bd = Infinity;
+  for (let i = 0; i + 5 < sg.length; i += 6) {
+    const a: V3 = [sg[i], sg[i + 1], sg[i + 2]], b: V3 = [sg[i + 3], sg[i + 4], sg[i + 5]], d = v3.sub(b, a), l2 = v3.dot(d, d), l = Math.sqrt(l2);
+    const t = l2 > 1e-12 ? Math.max(0, Math.min(1, v3.dot(v3.sub(L, a), d) / l2)) : 0, dd = v3.len(v3.sub(L, v3.add(a, v3.mul(d, t))));
+    if (dd < bd) { bd = dd; best = acc + t * l; }
+    acc += l;
+  }
+  return best;
+}
+/** Ordena segmentos sueltos en una cadena continua (por extremos coincidentes) */
+export function chainSegs(sg: number[], tol = 0.01): number[] {
+  const segs: [V3, V3][] = [];
+  for (let i = 0; i + 5 < sg.length; i += 6) segs.push([[sg[i], sg[i + 1], sg[i + 2]], [sg[i + 3], sg[i + 4], sg[i + 5]]]);
+  if (segs.length < 2) return sg;
+  const eq = (a: V3, b: V3) => v3.len(v3.sub(a, b)) < tol;
+  const deg = (p: V3) => segs.filter(([a, b]) => eq(a, p) || eq(b, p)).length;
+  let start = segs.findIndex(([a]) => deg(a) === 1); if (start < 0) start = 0;
+  const used = new Set<number>([start]); const out: [V3, V3][] = [segs[start]];
+  if (deg(segs[start][0]) !== 1 && deg(segs[start][1]) === 1) out[0] = [segs[start][1], segs[start][0]];
+  for (;;) {
+    const end = out[out.length - 1][1];
+    const k = segs.findIndex((s, i) => !used.has(i) && (eq(s[0], end) || eq(s[1], end)));
+    if (k < 0) break; used.add(k); out.push(eq(segs[k][0], end) ? segs[k] : [segs[k][1], segs[k][0]]);
+  }
+  return out.flatMap(([a, b]) => [...a, ...b]);
+}
+export function jointResiduals(j: Joint, A: Xform, B: Xform, ev: (s: string) => number, C?: Xform, D?: Xform): number[] {
   const u = UNION.has(j.type);
   const pa = xfPoint(A, u ? j.a.center ?? j.a.point : j.a.point), na = v3.norm(xfDir(A, j.a.normal));
   const pb = xfPoint(B, u ? j.b.center ?? j.b.point : j.b.point), nb = v3.norm(xfDir(B, j.b.normal));
   const off = ev(j.offset || '0') || 0;
   const ka = j.a.kind ?? 'plane', kb = j.b.kind ?? 'plane';
   const perp = (w: V3, d: V3) => sub3(w, v3.mul(d, dot3(w, d)));
+  // distancia con límites: libre dentro de [mín, máx]; sin límites, igual al desfase
+  const band = (dist: number, o: number) => { if (!j.min && !j.max) return dist - o; const lo = j.min ? ev(j.min) : -Infinity, hi = j.max ? ev(j.max) : Infinity; return dist > hi ? dist - hi : dist < lo ? dist - lo : 0; };
   switch (j.type) {
     case 'mate': {
-      if (ka === 'plane' && kb === 'plane') return [...v3.add(na, nb), dot3(sub3(pb, pa), na) - off];
+      if (ka === 'plane' && kb === 'plane') return [...v3.add(na, nb), band(dot3(sub3(pb, pa), na), off)];
       if (ka === 'axis' && kb === 'axis') return [...cross3(na, nb), ...perp(sub3(pb, pa), na)];
       // eje sobre plano
       const [P, N, Q, D] = ka === 'plane' ? [pa, na, pb, nb] : [pb, nb, pa, na];
       return [dot3(N, D), dot3(sub3(Q, P), N) - off];
     }
-    case 'flush': return [...sub3(na, nb), dot3(sub3(pb, pa), na) - off];
+    case 'flush': return [...sub3(na, nb), band(dot3(sub3(pb, pa), na), off)];
+    case 'width': {
+      if (!j.c || !j.d || !C || !D) return [];
+      const pc = xfPoint(C, j.c.point), pd = xfPoint(D, j.d.point), nd = v3.norm(xfDir(D, j.d.normal));
+      const mA = v3.mul(v3.add(pa, pc), 0.5), mB = v3.mul(v3.add(pb, pd), 0.5);
+      // planos medios paralelos y coincidentes (el desfase separa los planos medios)
+      return [...cross3(na, nb), ...cross3(na, nd), dot3(sub3(mB, mA), na) - off];
+    }
+    case 'path': {
+      const sg = j.a.seg; if (!sg || sg.length < 6) return [];
+      const P = xfPoint(B, j.b.center ?? j.b.point);
+      const at = j.lock ? pathPointAt(sg, ev(j.offset || '0') || 0) : null;
+      const T = at ? xfPoint(A, at) : (() => { const L = xfInvPoint(A, P); return xfPoint(A, nearestOnSeg(sg, L)); })();
+      return [...sub3(P, T)];
+    }
+    case 'cam': {
+      const pts = j.a.pts; if (!pts || pts.length < 3) return [];
+      // follower de B: rodillo (eje + radio) o plano; superficie de leva de A muestreada
+      let best = Infinity;
+      if (kb === 'axis') {
+        const r = j.b.radius ?? 0;
+        for (let i = 0; i < pts.length; i += 3) { const w = sub3(xfPoint(A, [pts[i], pts[i + 1], pts[i + 2]]), pb); const dd = v3.len(perp(w, nb)); if (dd < best) best = dd; }
+        return [best - r - off];
+      }
+      for (let i = 0; i < pts.length; i += 3) { const dd = dot3(sub3(xfPoint(A, [pts[i], pts[i + 1], pts[i + 2]]), pb), nb); if (dd < best) best = dd; }
+      return [best - off];
+    }
     case 'perp': return [dot3(na, nb)];
     case 'sym': {
       if (!j.c || !C) return [];
@@ -390,7 +478,11 @@ export function jointResiduals(j: Joint, A: Xform, B: Xform, ev: (s: string) => 
       return out;
     }
     case 'rigid': return [...v3.add(na, nb), ...sub3(pb, v3.add(pa, v3.mul(na, off)))];
-    case 'angle': return [dot3(na, nb) - Math.cos(((ev(j.angle || '0') || 0) * Math.PI) / 180)];
+    case 'angle': {
+      if (j.min || j.max) { const lo = j.min ? ev(j.min) : -Infinity, hi = j.max ? ev(j.max) : Infinity, a = (Math.acos(Math.max(-1, Math.min(1, dot3(na, nb)))) * 180) / Math.PI;
+        return [((a > hi ? a - hi : a < lo ? a - lo : 0) * Math.PI) / 180]; }
+      return [dot3(na, nb) - Math.cos(((ev(j.angle || '0') || 0) * Math.PI) / 180)];
+    }
     case 'ball': return [...sub3(pb, pa)];
     case 'planar': return [...v3.add(na, nb), dot3(sub3(pb, pa), na) - off];
     case 'cyl': return [...cross3(na, nb), ...perp(sub3(pb, pa), na)];
@@ -458,15 +550,15 @@ export function solveAssembly(asm: AsmDoc, ev: (s: string) => number, opts: { do
   const seq = solveJoints(asm, ev);
   const xf0 = seq.xf;
   const errors: Record<string, string> = {};
-  const active = asm.joints.filter((j) => !j.suppressed && xf0[j.a.occ] && xf0[j.b.occ] && (!j.c || xf0[j.c.occ]) && (j.type !== 'sym' || j.c));
+  const active = asm.joints.filter((j) => !j.suppressed && xf0[j.a.occ] && xf0[j.b.occ] && (!j.c || xf0[j.c.occ]) && (!j.d || xf0[j.d.occ]) && (j.type !== 'sym' || j.c) && (j.type !== 'width' || (j.c && j.d)));
   const grounded = new Set([ASM_REF, ...asm.occurrences.filter((o) => o.grounded).map((o) => o.id)]);
-  const movers = [...new Set(active.flatMap((j) => [j.a.occ, j.b.occ, ...(j.c ? [j.c.occ] : [])]))].filter((id) => !grounded.has(id));
+  const movers = [...new Set(active.flatMap((j) => [j.a.occ, j.b.occ, ...(j.c ? [j.c.occ] : []), ...(j.d ? [j.d.occ] : [])]))].filter((id) => !grounded.has(id));
   const idx = new Map(movers.map((id, i) => [id, i * 6]));
   const n = movers.length * 6;
   const pose = (v: number[], id: string) => (idx.has(id) ? poseWith(xf0[id], v, idx.get(id)!) : xf0[id]);
   const motions = (asm.motions ?? []).filter((m) => !m.suppressed).map((m) => ({ m, j1: active.find((j) => j.id === m.j1), j2: active.find((j) => j.id === m.j2) })).filter((x) => x.j1 && x.j2) as { m: Motion; j1: Joint; j2: Joint }[];
   const R = (v: number[]) => [
-    ...active.flatMap((j) => { try { return [...jointResiduals(j, pose(v, j.a.occ), pose(v, j.b.occ), ev, j.c ? pose(v, j.c.occ) : undefined), ...limitResidual(j, pose(v, j.a.occ), pose(v, j.b.occ), ev)].map((x) => (isFinite(x) ? x : 0)); } catch { return []; } }),
+    ...active.flatMap((j) => { try { return [...jointResiduals(j, pose(v, j.a.occ), pose(v, j.b.occ), ev, j.c ? pose(v, j.c.occ) : undefined, j.d ? pose(v, j.d.occ) : undefined), ...limitResidual(j, pose(v, j.a.occ), pose(v, j.b.occ), ev)].map((x) => (isFinite(x) ? x : 0)); } catch { return []; } }),
     ...motions.map(({ m, j1, j2 }) => { try { const r = motionResidual(m, j1, j2, (id) => pose(v, id), ev); return isFinite(r) ? r : 0; } catch { return 0; } }),
   ];
   let x = new Array(n).fill(0);
@@ -497,7 +589,7 @@ export function solveAssembly(asm: AsmDoc, ev: (s: string) => number, opts: { do
   const xf: Record<string, Xform> = { ...xf0 };
   for (const id of movers) xf[id] = pose(x, id);
   for (const j of active) {
-    try { const rr = jointResiduals(j, xf[j.a.occ], xf[j.b.occ], ev, j.c ? xf[j.c.occ] : undefined); if (Math.sqrt(norm2(rr)) > 1e-3) errors[j.id] = 'Restricción no satisfecha (conflicto con otras o con componentes fijos)'; } catch (e) { errors[j.id] = (e as Error).message; }
+    try { const rr = jointResiduals(j, xf[j.a.occ], xf[j.b.occ], ev, j.c ? xf[j.c.occ] : undefined, j.d ? xf[j.d.occ] : undefined); if (Math.sqrt(norm2(rr)) > 1e-3) errors[j.id] = 'Restricción no satisfecha (conflicto con otras o con componentes fijos)'; } catch (e) { errors[j.id] = (e as Error).message; }
   }
   for (const [k, v] of Object.entries(seq.errors)) if (!/invierte/.test(v)) errors[k] ??= v;
   // Grados de libertad por componente

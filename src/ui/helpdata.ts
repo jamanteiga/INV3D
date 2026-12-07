@@ -231,7 +231,7 @@ Botón **IA** de la barra superior (o **F1**).
 const GROUPS = ['Empezar', 'Modelado', 'Ensamblaje', 'HVAC', 'Mecánica', 'Fabricación', 'Dibujo', 'Otros entornos', 'Archivos'];
 /** Orden de lectura dentro de cada grupo */
 const ORDER = ['start', 'helpuse', 'whatsnew', 'quick', 'view', 'options', 'clip', 'sketch', 'skdraw', 'skcons', 'skmod', 'part', 'extrude', 'loft', 'hole', 'fillet', 'pattern', 'workfeat', 'surface', 'params', 'elogic', 'epoint', 'sheet', 'sheetfl', 'sheetstyle', 'flat',
-  'asm', 'place', 'constrain', 'create', 'asmmove', 'bom', 'interf', 'reps', 'present', 'hvac', 'hvacgen', 'routeto', 'cut', 'segunits', 'branch', 'spiro', 'spironwt', 'spiroins', 'spirotight', 'spirotake', 'eng', 'insulate', 'calc', 'supports', 'ductnet',
+  'asm', 'place', 'constrain', 'asmadv', 'create', 'asmmove', 'bom', 'interf', 'reps', 'present', 'hvac', 'hvacgen', 'routeto', 'cut', 'segunits', 'branch', 'spiro', 'spironwt', 'spiroins', 'spirotight', 'spirotake', 'eng', 'insulate', 'calc', 'supports', 'ductnet',
   'mech', 'pipegen', 'fastener', 'pressure', 'spools', 'fab', 'nest', 'labels', 'budget', 'status', 'fabdrw', 'autodrw', 'drw', 'drwviews', 'drwdims', 'drwbom', 'drwtb', 'drwexp',
   'struct', 'framecalc', 'fem', 'measure', 'ai', 'files', 'exchange', 'hvaclink', 'keys', 'trouble'];
 const rank = (t: HelpTopic) => GROUPS.indexOf(t.group) * 1000 + (ORDER.indexOf(t.id) + 1 || 999);

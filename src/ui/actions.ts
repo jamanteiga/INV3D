@@ -632,15 +632,16 @@ export const asmActions = {
     const base = s.asm;
     const j = base.joints.find((x) => x.id === jid); if (!j) return;
     const ev = (x: string) => { try { return makeEval([])(x); } catch { return NaN; } };
+    let cur = base;
     for (let i = 0; i <= steps; i++) {
       const v = from + ((to - from) * i) / steps;
-      const a = structuredClone(base);
+      const a = structuredClone(cur);
       const t = a.joints.find((x) => x.id === jid)!;
       t.lock = true;
       if (t.type === 'rot') t.angle = `${v} deg`; else t.offset = `${v} mm`;
       const r = solveAssembly(normalizeAsm(a, docGetter(S()), ev), ev);
       for (const o of a.occurrences) if (r.xf[o.id] && !o.grounded) o.xf = r.xf[o.id];
-      useStore.setState({ asm: a });
+      useStore.setState({ asm: a }); cur = a;
       await new Promise((res) => setTimeout(res, ms));
     }
   },

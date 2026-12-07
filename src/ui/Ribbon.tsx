@@ -651,7 +651,7 @@ export default function Ribbon() {
             </Col>
             <Col>
               <Small icon="joint2" label="Movimiento" disabled={!s.asm.joints.some((j) => j.type === 'rot' || j.type === 'cyl')} onClick={() => s.open({ kind: 'motion' })} title="Restricción de movimiento: engranajes (rotación-rotación) y piñón-cremallera (rotación-traslación)" />
-              <Small icon="drive" label="Conducir" disabled={!s.asm.joints.some((j) => j.type === 'rot' || j.type === 'slider')} onClick={() => s.open({ kind: 'drive' })} title="Animar una unión de rotación o corredera" />
+              <Small icon="drive" label="Conducir" disabled={!s.asm.joints.some((j) => j.type === 'rot' || j.type === 'slider' || j.type === 'path')} onClick={() => s.open({ kind: 'drive' })} title="Animar una unión de rotación o corredera" />
             </Col>
           </Group>
           <Group label="Geometría de trabajo">

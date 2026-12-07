@@ -135,10 +135,27 @@ Pestaña **Boceto** (aparece al abrir un boceto).
 - **Inserción espacial**: las siguientes entran unidas a la boca libre seleccionada o a la última.
 - **Inserción paramétrica**: la pieza sigue al cursor (X/Y/Z giran 90°, clic suelta, Esc termina) con imán sobre los ePoints.
 ` },
+  { id: 'asmadv', group: 'Ensamblaje', title: 'Restricciones avanzadas y ensamblajes grandes', body: `
+## Anchura (centrar)
+*Ensamblar › Restringir › Avanzadas › Anchura*: dos caras de un componente y dos del otro (p. ej. los lados de una ranura y los de la pieza que entra). Los **planos medios** coinciden y las caras quedan paralelas; el *desfase* separa los planos medios.
+## Límites de recorrido
+En **Coincidir**, **Al ras** y **Ángulo**, casilla *Límites de recorrido* con *Mínimo* y *Máximo*: la distancia (o el ángulo) queda libre dentro de ese margen; al arrastrar el componente se para en los topes.
+## Leva
+1) la **superficie de la leva** (cualquier cara curva: se muestrea), 2) el **seguidor**: cara cilíndrica (rodillo, con su radio) o cara plana. El seguidor queda siempre en contacto. Ponle a la leva una unión de **rotación** y al seguidor una **corredera**, y *Conducir* la rotación.
+## Trayectoria
+1) una **arista** de un componente (se toman también las contiguas tangentes) o una **línea de esqueleto** (se toman las unidas), 2) la cara, eje o ePoint de B cuyo centro la sigue. Con *Conducir* la posición se fija en mm desde el inicio; en *Ensamblar › Conducir* se anima a lo largo de la trayectoria.
+## Restricción inteligente: Alt + arrastrar
+Mantén **Alt** y arrastra un componente desde una de sus caras hasta una cara, eje o plano de otro: al soltar se crea la restricción (cara-cara: *Coincidir*; eje-eje: *Coincidir* coaxial; cara-eje: *Tangente*). Mientras arrastras, la ayuda de abajo dice qué se va a crear. Ctrl+Z la deshace.
+## Subensamblajes flexibles
+Clic derecho sobre un subensamblaje en el árbol › **Subensamblaje flexible**: sus piezas no fijas se mueven en el ensamblaje según sus restricciones internas (un cilindro que se abre, una bisagra…) y se pueden restringir y arrastrar por separado. *Subensamblaje rígido* lo vuelve a tratar como un bloque. Las posiciones se guardan en el ensamblaje superior, sin cambiar el subensamblaje.
+## Ensamblajes grandes
+Barra de vista › *Ocultar/mostrar* › **Modo ensamblaje grande**: oculta las piezas de diagonal menor que la indicada (50 mm por defecto; la seleccionada siempre se ve), quita las aristas (salvo *Mantener aristas*) y la grapa del espirotubo. Abajo se indica cuántas piezas se ocultan. Con más de 300 piezas INV3D lo sugiere.
+` },
   { id: 'constrain', group: 'Ensamblaje', title: 'Restringir y uniones', body: `
 **Ensamblar › Restringir (R)** o clic derecho sobre una cara o eje.
 - **Coincidir**, **al ras**, **ángulo**, **perpendicular**, **tangente**, **insertar**, **simetría**, **rígida** y **ePoint → ePoint**; con vista previa y **Aplicar** para encadenar.
 - **Uniones**: rotación, corredera, cilíndrica, planar y bola con límites; **conducir** para animar.
+- **Avanzadas**: **anchura** (centrar), **leva** y **trayectoria**; **límites de recorrido** en coincidir, al ras y ángulo; **Alt + arrastrar** crea la restricción sola. Ver [[asmadv|Restricciones avanzadas y ensamblajes grandes]].
 - **Restricciones de movimiento**: engranajes (rotación-rotación) y piñón-cremallera.
 - El árbol muestra en rojo las no satisfechas; **Mayús+F2** recalcula todo.
 ` },
@@ -400,6 +417,8 @@ Clic derecho en el 3D: alrededor del cursor salen 8 órdenes del contexto y **Re
 En una pieza, pulsa una cara de una operación (extrusión, revolución, empalme, chaflán, vaciado, taladro, engrosar, nervio): aparece su cota principal en un cuadro editable; *Intro* aplica. En la tapa de una extrusión sale una **flecha naranja**: arrástrala para cambiar la distancia (Mayús = sin redondeo).
 ` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.77
+- **Ensamblaje**: restricciones de **anchura**, **leva** y **trayectoria**, **límites** en coincidir/al ras/ángulo, **Alt + arrastrar** (restricción inteligente), **subensamblajes flexibles** y **modo ensamblaje grande**. Ver [[asmadv|Restricciones avanzadas y ensamblajes grandes]].
 ## 0.76
 - **Manejo rápido**: *Espacio* abre la **caja de órdenes** del contexto (con buscador), *Ctrl+K* busca cualquier orden, **clic derecho en el 3D** muestra el **menú radial** (8 órdenes + *Repetir*) y al pulsar una cara de una operación aparece su **cota editable en el 3D** (en extrusiones, flecha naranja para arrastrar). Ver [[quick|Manejo rápido]].
 ## 0.75
@@ -470,7 +489,8 @@ export const TIPS: Record<string, string> = {
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
-  whatsnew: 'Lo último: caja de órdenes (Espacio), Ctrl+K, menú radial y cotas editables en el 3D.',
+  whatsnew: 'Lo último: anchura, leva, trayectoria, Alt+arrastrar, subensamblajes flexibles y ensamblaje grande.',
+  asmadv: 'Anchura, leva, trayectoria, límites, Alt+arrastrar, flexibles y LOD.',
   quick: 'Espacio, Ctrl+K, clic derecho radial y cotas 3D.',
   insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido. Las piezas preaisladas se omiten.',
   calc: 'Define el caudal de cada terminal (clic derecho › Caudal de diseño…) y pulsa Calcular.',

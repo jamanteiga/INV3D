@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.76.0
+## Versión 0.77.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,13 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.77** — ensamblaje avanzado
+- **Restricciones nuevas** (Ensamblar › Restringir › *Avanzadas*): **Anchura** (dos caras de cada componente; planos medios coincidentes), **Leva** (superficie de leva muestreada y seguidor plano o de rodillo, siempre en contacto) y **Trayectoria** (arista con sus tangentes o líneas de esqueleto unidas; posición libre o conducida en mm; *Conducir* la anima).
+- **Límites de recorrido** en *Coincidir*, *Al ras* y *Ángulo* (mínimo y máximo): se arrastra dentro del margen.
+- **Alt + arrastrar**: de una cara de un componente a una cara, eje o plano de otro crea la restricción (Coincidir / Tangente), con aviso de lo que se va a crear.
+- **Subensamblajes flexibles** (clic derecho en el árbol): sus piezas no fijas se mueven según sus restricciones internas y se pueden restringir y arrastrar; posiciones guardadas en el ensamblaje superior.
+- **Modo ensamblaje grande** (barra de vista › Ocultar/mostrar): oculta piezas pequeñas, aristas y grapa de espirotubo; contador de piezas ocultas; se sugiere con más de 300 piezas.
 
 **Novedades 0.76** — manejo rápido
 - **Espacio**: caja de órdenes del contexto junto al cursor, con buscador (👁 enseña dónde está en la cinta, ＋ la añade a la caja). **Ctrl+K**: buscar orden.
@@ -550,7 +557,8 @@ Visualización nítida: supermuestreo en monitores 1x, aristas con grosor real e
 - IGES no está disponible: la versión de OpenCascade para web no incluye ese módulo (usa STEP).
 - La carpeta de trabajo necesita Chrome o Edge en escritorio abriendo la web directamente; el navegador pide un clic de «Reconectar» en cada sesión.
 - Desarrollo de chapa: no se desarrollan el pliegue entre caras ni una segunda cara base; el rodillo con tramos cónicos se desarrolla aproximado (radio neutro medio). Al volver a plegar, los cortes que cruzan una zona de pliegue no se aplican en ella.
-- Uniones: el origen es el centro de la cara elegida (o el eje del cilindro); no hay límites de recorrido.
+- Uniones: el origen es el centro de la cara elegida (o el eje del cilindro).
+- Subensamblajes flexibles: solo se mueven sus piezas directas; un subensamblaje dentro de uno flexible se mueve como bloque.
 
 ## Desarrollo
 

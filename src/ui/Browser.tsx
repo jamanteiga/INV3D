@@ -294,7 +294,7 @@ function AsmTree({ setMenu }: { setMenu: (m: Menu) => void }) {
         <div key={j.id} className={rowCls(j.id, j.suppressed ? 'supp' : '')} style={{ paddingLeft: 30 }} onClick={() => sel(j.id)} title={errs[j.id]}
           onContextMenu={(e) => { e.preventDefault(); sel(j.id); setMenu({ x: e.clientX, y: e.clientY, items: [
             { label: j.suppressed ? 'Activar' : 'Suprimir', run: () => s.commitAsm((a) => { const t = a.joints.find((x) => x.id === j.id); if (t) t.suppressed = !t.suppressed; }) },
-            ...(j.type === 'rot' || j.type === 'slider' ? [{ label: 'Conducir…', run: () => s.open({ kind: 'drive' }) }] : []),
+            ...(j.type === 'rot' || j.type === 'slider' || j.type === 'path' ? [{ label: 'Conducir…', run: () => s.open({ kind: 'drive' }) }] : []),
             { label: 'Eliminar', danger: true, run: () => del('joints', j.id) },
           ] }); }}>
           <Icon name="joint" size={15} /><span className="tree-name">{j.name} ({JOINT_NAMES[j.type]})</span><Err id={j.id} />
@@ -320,6 +320,7 @@ function AsmTree({ setMenu }: { setMenu: (m: Menu) => void }) {
           onContextMenu={(ev) => { ev.preventDefault(); sel(o.id); setMenu({ x: ev.clientX, y: ev.clientY, items: [
             ...(e?.kind === 'part' ? [{ label: 'Propiedades y cotas…', run: () => s.open({ kind: 'occprops', occ: o.id }) }, { label: 'Editar en contexto', run: () => asmActions.editInPlace(o.id) }] : []),
             { label: 'Abrir', run: () => s.activate(o.part) },
+            ...(e?.kind === 'assembly' ? [{ label: o.flexible ? 'Subensamblaje rígido' : 'Subensamblaje flexible', run: () => { s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === o.id)!; t.flexible = !t.flexible || undefined; if (!t.flexible) delete t.flexXf; }); s.notify(o.flexible ? `${o.name}: rígido (se mueve como un bloque)` : `${o.name}: flexible (sus piezas no fijas se mueven según sus restricciones internas)`); } }] : []),
             { label: o.grounded ? 'Liberar' : 'Fijar', run: () => s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === o.id)!; t.grounded = !t.grounded; }) },
             { label: o.hidden ? 'Mostrar' : 'Ocultar', run: () => s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === o.id)!; t.hidden = !t.hidden; }) },
             { label: o.suppressed ? 'Activar' : 'Suprimir', run: () => s.commitAsm((a) => { const t = a.occurrences.find((x) => x.id === o.id)!; t.suppressed = !t.suppressed; }) },
@@ -334,7 +335,7 @@ function AsmTree({ setMenu }: { setMenu: (m: Menu) => void }) {
           ] }); }}
           title={bad ? s.asmResult?.parts[o.part]?.error : e?.fileName}>
           <span className="tree-plus" title={openOcc.has(o.id) ? 'Plegar' : 'Desplegar las operaciones de la pieza'} onClick={(ev) => { ev.stopPropagation(); toggleOcc(o.id); }} onDoubleClick={(ev) => ev.stopPropagation()}>{openOcc.has(o.id) ? '−' : '+'}</span>
-          <Icon name={e?.kind === 'assembly' ? 'assembly' : 'part'} size={17} /><span className="tree-name">{o.name}</span>
+          <Icon name={e?.kind === 'assembly' ? 'assembly' : 'part'} size={17} /><span className="tree-name">{o.name}{o.flexible ? <i className="muted"> (flexible)</i> : null}</span>
           {o.grounded && <span className="pin" title="Fijo"><Icon name="ground" size={13} /></span>}
           {!o.grounded && s.asmDof && s.asmDof[o.id] !== undefined && <span className={`gdl ${s.asmDof[o.id] === 0 ? 'zero' : ''}`} title="Grados de libertad">{s.asmDof[o.id]} GDL</span>}
           {bad && <span className="tree-err"><Icon name="error" size={14} /></span>}

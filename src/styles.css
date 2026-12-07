@@ -971,3 +971,5 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .i3d-dim input { width: 70px; border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; font-size: 12px; background: var(--paper); color: var(--ink); }
 .i3d-n { color: var(--fg-2); }
 .i3d-u { color: var(--fg-2); }
+
+.lod-badge { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: var(--panel, #fff); border: 1px solid var(--line, #ccd); border-radius: 4px; padding: 2px 8px; font-size: 11px; color: var(--muted, #667); pointer-events: none; z-index: 4; }
