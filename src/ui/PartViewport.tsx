@@ -1501,7 +1501,7 @@ export default function PartViewport() {
         const fh = faceHit(ev);
         const ok = !!fh && fh.planar && fh.mesh === state.mesh;
         state.selFace = ok ? fh!.group : -1;
-        useStore.setState({ selFacePlane: ok ? planeOfFace(fh!) : null, ...(ok && s.result?.faceFeat?.[fh!.group] ? { selFeature: s.result.faceFeat[fh!.group] } : {}) });
+        useStore.setState({ selFacePlane: ok ? planeOfFace(fh!) : null, selFacePt: ok ? vArr(fh!.point) : null, ...(ok && s.result?.faceFeat?.[fh!.group] ? { selFeature: s.result.faceFeat[fh!.group] } : {}) });
         buildOverlay(useStore.getState());
         if (ok) setHint('Cara seleccionada · S o «Iniciar boceto 2D» para bocetar en ella · clic derecho: más opciones');
       }

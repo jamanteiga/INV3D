@@ -33,6 +33,9 @@ export const COMMANDS: Command[] = [
   { id: 'tools.ai', label: 'Asistente IA (Gemini)', ctx: 'all', keys: ['F1'], run: (s) => s.set({ aiOpen: !s.aiOpen }) },
   { id: 'tools.rebuild', label: 'Actualizar todo (pieza, ensamblaje y ePoints)', ctx: 'all', keys: ['Shift+F2'], run: () => rebuildAll() },
   { id: 'tools.keys', label: 'Atajos de teclado', ctx: 'all', keys: [], run: (s) => s.open({ kind: 'shortcuts' }) },
+  { id: 'tools.cmdbox', label: 'Caja de órdenes junto al cursor', ctx: 'all', keys: ['Space'], run: () => { void import('./quick').then((m) => m.openCmdBox(false)); } },
+  { id: 'tools.find', label: 'Buscar orden', ctx: 'all', keys: ['Ctrl+K'], run: () => { void import('./quick').then((m) => m.openCmdBox(true)); } },
+  { id: 'edit.repeat', label: 'Repetir la última orden', ctx: 'all', keys: [], run: () => { void import('./quick').then((m) => m.repeatLast()); } },
   { id: 'help.main', label: 'Ayuda de INV3D', ctx: 'all', keys: [], run: () => openHelp() },
   { id: 'help.ctx', label: 'Ayuda de lo que estoy haciendo (contextual)', ctx: 'all', keys: ['Shift+F1'], run: () => openHelp(helpContext().topic) },
   { id: 'help.dyn', label: 'Ayuda dinámica (panel)', ctx: 'all', keys: [], run: (s) => s.set({ settings: { ...s.settings, dynHelp: !s.settings.dynHelp } }) },
@@ -123,7 +126,7 @@ export const COMMANDS: Command[] = [
 export function comboOf(e: KeyboardEvent): string | null {
   const k = e.key;
   if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(k)) return null;
-  let key = k.length === 1 ? k.toUpperCase() : k === ' ' ? 'Space' : k;
+  let key = k === ' ' ? 'Space' : k.length === 1 ? k.toUpperCase() : k;
   if (/^Key[A-Z]$/.test(e.code) && (e.ctrlKey || e.altKey || e.metaKey)) key = e.code.slice(3);
   return [e.ctrlKey || e.metaKey ? 'Ctrl' : '', e.altKey ? 'Alt' : '', e.shiftKey && (k.length > 1 || e.ctrlKey || e.altKey || /[a-z]/i.test(k)) ? 'Shift' : '', key].filter(Boolean).join('+');
 }
@@ -146,7 +149,7 @@ export function runShortcut(e: KeyboardEvent, viewOnly = false): boolean {
   const order = [...ctx].reverse();
   for (const c of order) {
     const cmd = COMMANDS.find((x) => x.ctx === c && (!viewOnly || x.id.startsWith('view.')) && keysOf(x, map).includes(combo));
-    if (cmd) { e.preventDefault(); cmd.run(s); return true; }
+    if (cmd) { e.preventDefault(); void import('./quick').then((m) => m.noteLast(cmd.label, () => cmd.run(S()), cmd.id)); cmd.run(s); return true; }
   }
   return false;
 }

@@ -233,6 +233,8 @@ export interface State {
   meshSel: { ref: string; tris: number[]; fit?: import('./meshfit').MeshFit; err?: string } | null;
   /** Cara plana seleccionada en el modelo: plano listo para «Iniciar boceto 2D» */
   selFacePlane: PlaneRef | null;
+  /** Punto pulsado sobre la cara elegida (cotas en el 3D) */
+  selFacePt?: V3 | null;
   /** Operación que espera un boceto (corte, punzonado…): al terminar el boceto se reabre con él */
   pendingFeature: { type: string; draft: Record<string, unknown> } | null;
   selItem: string | null;        // ensamblaje: componente/barra/cordón/tornillo/unión; plano: vista

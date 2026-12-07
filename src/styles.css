@@ -936,3 +936,38 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .hw-tours { display: flex; flex-direction: column; gap: 8px; }
 .hw-tour { display: flex; flex-direction: column; gap: 3px; border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; font-size: 12.5px; }
 .hw-tour button { align-self: flex-start; margin-top: 3px; }
+
+/* ---------- Manejo rápido: caja de órdenes, buscador, menú radial, cotas en el 3D ---------- */
+.qbox { position: fixed; z-index: 80; background: var(--panel); border: 1px solid var(--line-2); border-radius: 9px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+.qbox-h { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.qbox-h input { flex: 1; border: 0; background: transparent; font-size: 14px; outline: none; color: var(--fg); padding: 4px 2px; }
+.qbox-ed { border: 0; background: none; cursor: pointer; padding: 2px 6px; border-radius: 4px; color: var(--fg-2); }
+.qbox-ed:hover, .qbox-ed.on { background: var(--accent-soft); }
+.qbox-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; max-height: 330px; overflow: auto; }
+.qbox-b { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 3px; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; font-size: 11px; line-height: 1.15; text-align: center; color: var(--fg); }
+.qbox-b:hover, .qbox-b.sel { background: var(--accent-soft); border-color: var(--line); }
+.qbox-b.off { opacity: .45; }
+.qbox-x { position: absolute; top: 1px; right: 3px; font-style: normal; color: var(--danger); font-size: 11px; }
+.qbox-list { max-height: 360px; overflow: auto; padding: 4px; }
+.qbox-r { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 5px; cursor: pointer; }
+.qbox-r.sel { background: var(--accent-soft); }
+.qbox-r.off { opacity: .55; }
+.qbox-rt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.qbox-rt small { color: var(--fg-2); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qbox-tip { grid-column: 1 / -1; font-size: 12px; color: var(--fg-2); padding: 6px; }
+.qbox-f { font-size: 11px; color: var(--fg-2); padding: 4px 8px; border-top: 1px solid var(--line); background: var(--panel-2); }
+.qrad { position: fixed; z-index: 45; width: 0; height: 0; pointer-events: none; }
+.qrad-c { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); background: var(--panel); opacity: .85; }
+.qrad-b { pointer-events: auto; position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis;
+  padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); font-size: 12px; cursor: pointer; color: var(--fg); }
+.qrad-b:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.qrad-b.off { opacity: .45; }
+.i3d { position: fixed; z-index: 30; width: 0; height: 0; }
+.i3d-arrow { position: absolute; left: 0; top: -9px; width: 64px; height: 18px; transform-origin: 0 9px; cursor: grab; }
+.i3d-arrow span { position: absolute; left: 6px; top: 7px; width: 44px; height: 4px; background: #e8a33a; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.i3d-arrow::after { content: ''; position: absolute; left: 48px; top: 2px; border-left: 14px solid #e8a33a; border-top: 7px solid transparent; border-bottom: 7px solid transparent; filter: drop-shadow(0 0 1px rgba(0,0,0,.4)); }
+.i3d-arrow.on span, .i3d-arrow.on::after { background: #d0821a; border-left-color: #d0821a; }
+.i3d-dim { position: absolute; left: 10px; top: -30px; display: flex; align-items: center; gap: 4px; padding: 3px 6px; background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; box-shadow: var(--shadow); font-size: 12px; white-space: nowrap; }
+.i3d-dim input { width: 70px; border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; font-size: 12px; background: var(--paper); color: var(--ink); }
+.i3d-n { color: var(--fg-2); }
+.i3d-u { color: var(--fg-2); }

@@ -29,6 +29,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
 
+**Novedades 0.76** — manejo rápido
+- **Espacio**: caja de órdenes del contexto junto al cursor, con buscador (👁 enseña dónde está en la cinta, ＋ la añade a la caja). **Ctrl+K**: buscar orden.
+- **Clic derecho en el 3D**: menú radial con 8 órdenes del contexto y *Repetir* la última (*Edición › Repetir*).
+- **Cotas en el 3D**: al pulsar una cara de una operación sale su cota editable; en extrusiones, flecha naranja para arrastrar la distancia.
+
 **Novedades 0.75** — enlace con la app HVAC
 - **Componentes desde HVAC** (módulo 6 · Componentes › botón **Exportar a INV3D** en cada ficha con vista 3D):
   - **Espirotubo** EN/NWT, **aislado** y **estanco** (tubo, codos, derivaciones 45° y cónicas, te 90° normal y aislada, reducciones, acoplamientos, tapones) llegan como **piezas paramétricas** del generador de espirotubo, con bocas (ePoints), COPIC y masa de tabla. La Ød3 de la TABLE 4H-1 de HVAC (valor exterior) se pasa a la nominal de la 4I-1.

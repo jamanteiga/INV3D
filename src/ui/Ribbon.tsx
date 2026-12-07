@@ -5,6 +5,7 @@ import { openRecent } from './session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useStore, surfaceIds } from '../core/store';
 import { Icon } from './icons';
+import { noteLast } from './quick';
 import { ICON_THEMES, iconThemeOf } from '../core/persist';
 import { toggleClipTool } from './ClipBar';
 import { useMeasure, type MMode, type MDist } from './measure';
@@ -22,7 +23,7 @@ type Tab = string;
 function Big({ icon, label, onClick, active, disabled, title, kbd }: { icon: string; label: string; onClick?: () => void; active?: boolean; disabled?: boolean; title?: string; kbd?: string }) {
   const ctx = useRibbonReg(label, icon, onClick);
   return (
-    <button className={`rb-big ${active ? 'on' : ''}`} onClick={onClick} onContextMenu={ctx} disabled={disabled} title={title ?? (kbd ? `${label} (${kbd})` : label)}>
+    <button className={`rb-big ${active ? 'on' : ''}`} onClick={onClick && (() => { noteLast(label, onClick); onClick(); })} onContextMenu={ctx} disabled={disabled} title={title ?? (kbd ? `${label} (${kbd})` : label)}>
       <Icon name={icon} size={32} />
       <span>{label}</span>
     </button>
@@ -31,7 +32,7 @@ function Big({ icon, label, onClick, active, disabled, title, kbd }: { icon: str
 function Small({ icon, label, onClick, active, disabled, title }: { icon: string; label: string; onClick?: () => void; active?: boolean; disabled?: boolean; title?: string }) {
   const ctx = useRibbonReg(label, icon, onClick);
   return (
-    <button className={`rb-small ${active ? 'on' : ''}`} onClick={onClick} onContextMenu={ctx} disabled={disabled} title={title ?? label}>
+    <button className={`rb-small ${active ? 'on' : ''}`} onClick={onClick && (() => { noteLast(label, onClick); onClick(); })} onContextMenu={ctx} disabled={disabled} title={title ?? label}>
       <Icon name={icon} size={16} /><span>{label}</span>
     </button>
   );
@@ -45,7 +46,7 @@ function SplitBig({ items, activeKey, onPick }: { items: { key: string; icon: st
   const ctxCur = ctxs[items.indexOf(cur)];
   return (
     <div className="rb-split" onContextMenu={ctxCur}>
-      <button className={`rb-big ${items.some((i) => i.key === activeKey) ? 'on' : ''}`} onClick={() => { setLast(cur.key); onPick(cur.key); }} title={cur.title ?? cur.label}>
+      <button className={`rb-big ${items.some((i) => i.key === activeKey) ? 'on' : ''}`} onClick={() => { setLast(cur.key); noteLast(cur.label, () => onPick(cur.key)); onPick(cur.key); }} title={cur.title ?? cur.label}>
         <Icon name={cur.icon} size={32} /><span>{cur.label}</span>
       </button>
       <button className="rb-drop" onClick={(e) => { const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect(); setOpen(open ? null : { x: r.left, y: r.bottom }); }} aria-label="Más opciones">▾</button>

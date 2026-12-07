@@ -25,6 +25,7 @@ import { helpContext } from './ui/helpctx';
 import { lazy as lazyC, Suspense as SuspenseC } from 'react';
 const HelpWindow = lazyC(() => import('./ui/HelpWindow'));
 import GuideLayer from './ui/guide';
+import QuickLayer from './ui/quick';
 installCtxFit();
 // ayuda contextual (Mayús+F1): en captura, para que valga también con cuadros abiertos o escribiendo en una casilla
 window.addEventListener('keydown', (e) => { if (e.key === 'F1' && e.shiftKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); openHelp(helpContext().topic); } }, true);
@@ -262,6 +263,7 @@ export default function App() {
       <Modals />
       {helpOn && <SuspenseC fallback={null}><HelpWindow /></SuspenseC>}
       <GuideLayer />
+      <QuickLayer />
       <ConfirmBox />
       <Toast />
       <Loader />

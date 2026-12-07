@@ -387,7 +387,21 @@ La app **HVAC** (módulo 6 · Componentes) tiene en cada ficha con *Ver 3D* el b
 - **Dónde aparece**: si INV3D ya está abierto en otra pestaña del mismo navegador, se inserta en el **documento activo** — en un ensamblaje se coloca (con la inserción espacial, unido a la boca libre seleccionada); en una pieza o un dibujo se abre como **pieza nueva** sin guardar. Si INV3D no está abierto, HVAC lo abre en una pestaña nueva con el componente.
 - No hay que configurar nada: las dos apps están en el mismo sitio (jamanteiga.github.io). Con varias pestañas de INV3D abiertas lo recibe la última que se usó.
 ` },
+  { id: 'quick', group: 'Empezar', title: 'Manejo rápido: caja, radial y cotas 3D', body: `
+## Caja de órdenes (Espacio)
+Con el cursor sobre el área de trabajo pulsa **Espacio**: aparece junto al ratón una rejilla con las órdenes habituales del contexto (pieza, boceto, ensamblaje, plano). Escribe para **buscar** entre todas las órdenes y botones de la cinta; ↑/↓ y *Intro* ejecutan, *Esc* cierra. **👁** enseña dónde está la orden en la cinta; **＋** la añade a la caja.
+## Buscar orden (Ctrl+K)
+Abre la caja directamente en modo búsqueda.
+## Menú radial (clic derecho)
+Clic derecho en el 3D: alrededor del cursor salen 8 órdenes del contexto y **Repetir** la última; el menú contextual normal sigue al lado.
+## Repetir
+*Edición › Repetir* (o la posición norte del radial) vuelve a lanzar la última orden.
+## Cotas en el 3D
+En una pieza, pulsa una cara de una operación (extrusión, revolución, empalme, chaflán, vaciado, taladro, engrosar, nervio): aparece su cota principal en un cuadro editable; *Intro* aplica. En la tapa de una extrusión sale una **flecha naranja**: arrástrala para cambiar la distancia (Mayús = sin redondeo).
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.76
+- **Manejo rápido**: *Espacio* abre la **caja de órdenes** del contexto (con buscador), *Ctrl+K* busca cualquier orden, **clic derecho en el 3D** muestra el **menú radial** (8 órdenes + *Repetir*) y al pulsar una cara de una operación aparece su **cota editable en el 3D** (en extrusiones, flecha naranja para arrastrar). Ver [[quick|Manejo rápido]].
 ## 0.75
 - **Componentes desde la app HVAC**: botón *Exportar a INV3D* en las fichas del módulo 6. Ver [[hvaclink|Componentes desde la app HVAC]].
 ## 0.74.1
@@ -456,7 +470,8 @@ export const TIPS: Record<string, string> = {
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
-  whatsnew: 'Lo último: editar espirotubo con doble clic, medición por COPIC y Girar en Propiedades.',
+  whatsnew: 'Lo último: caja de órdenes (Espacio), Ctrl+K, menú radial y cotas editables en el 3D.',
+  quick: 'Espacio, Ctrl+K, clic derecho radial y cotas 3D.',
   insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido. Las piezas preaisladas se omiten.',
   calc: 'Define el caudal de cada terminal (clic derecho › Caudal de diseño…) y pulsa Calcular.',
   eng: 'Calcular, Soportes, Aislamiento, Holguras y Fabricación en HVAC › Ingeniería.',
