@@ -23,8 +23,13 @@ export type Mode = 'model' | 'sketch' | 'present';
 export interface FemLoad { faces: number[]; kind: 'force' | 'pressure'; F: [number, number, number]; p: number }
 export interface FemState {
   part: string; pick: 'fixed' | number; fixed: number[]; loads: FemLoad[]; h: number;
-  res?: { vm: Float32Array; disp: Float32Array; vmMax: number; dispMax: number; nVox: number; nDof: number; iters: number; ms: number; mesh: MeshData; disp3: { vertices: Float32Array; normals: Float32Array; triangles: Uint32Array } };
+  res?: { vm: Float32Array; disp: Float32Array; vmMax: number; dispMax: number; nVox: number; nDof: number; iters: number; ms: number; mesh: MeshData; disp3: { vertices: Float32Array; normals: Float32Array; triangles: Uint32Array };
+    /** análisis modal: frecuencias y formas en los vértices de disp3 */ modes?: { f: number; vec: Float32Array; mag: Float32Array; mass: number }[] };
   show: 'vm' | 'disp'; running?: boolean;
+  /** tipo de análisis, nº de modos, modo elegido, animación y amplitud */
+  type?: 'static' | 'modal'; nModes?: number; modeSel?: number; anim?: boolean; amp?: number;
+  /** análisis de un ensamblaje (contactos unidos entre piezas) */
+  asm?: boolean;
   /** Generador de formas: fracción de masa, iteraciones y forma resultante */
   frac?: number; iters?: number;
   shapeRes?: { vertices: Float32Array; normals: Float32Array; triangles: Uint32Array; kept: number; ms: number; nVox: number };
@@ -104,7 +109,7 @@ export type Dialog =
   | { kind: 'firstplace'; pid: string; extras?: string[] }
   | { kind: 'routeto'; occ: string; ep: string }
   | { kind: 'params' | 'iprops' | 'project' | 'about' | 'shortcuts' | 'place' | 'bom' | 'sheetstyle' | 'flat' | 'asmcalc' | 'newdoc' | 'ilogic' | 'drwview' | 'content' | 'cpattern' | 'interf' | 'spacemouse' | 'drive' | 'replace' | 'viewreps' | 'mstates' | 'ductnet' | 'pipenet' | 'pressure' | 'vessel' | 'framecalc' | 'jointcalc' | 'gen' | 'tbtpl' | 'ifc' | 'epoint' | 'drwsection' | 'drwdetail' | 'options' | 'folder' | 'drwstyle' | 'retrieve' | 'motion' | 'ipart' | 'ifeature' | 'osnap' | 'projsk' | 'sheettpl' | 'ucs' | 'simplify' | 'meshfit' }
-  | { kind: 'fem'; shape?: boolean }
+  | { kind: 'fem'; shape?: boolean; modal?: boolean } | { kind: 'dynsim' }
   | { kind: 'fab'; tab?: 'nest' | 'spools' | 'draw' | 'units' | 'labels' | 'bolts' | 'budget' | 'status' | 'rev' }
   | { kind: 'segunits' }
   | { kind: 'spirotake' }

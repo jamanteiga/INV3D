@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.79.0
+## Versión 0.80.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.80** — cálculo
+- **Tensiones en ensamblajes** (Inspeccionar › Simulación › Análisis de tensiones): voxelizado de todo el ensamblaje, piezas en contacto unidas (contacto pegado) y E de cada material; caras fijas y cargadas en cualquier componente.
+- **Análisis modal** (pieza y ensamblaje): primeras frecuencias propias y formas modales animadas (iteración en subespacio con masa concentrada).
+- **Simulación dinámica** (ensamblaje): una unión de rotación, corredera o trayectoria como motor, ley cicloidal/armónica/lineal, gravedad; posiciones, velocidades y aceleraciones de cada componente, par o fuerza y potencia del motor (dinámica inversa por energía), gráficas, reproducción y CSV.
 
 **Novedades 0.79** — planos
 - **Cotas automáticas** (Anotar › Cota › *Cotas automáticas*, o en las propiedades de la vista): totales, posición de taladros en línea base desde la esquina inferior izquierda, diámetros con número de taladros iguales (*4×Ø10*) y radios; al repetir se sustituyen.
@@ -571,6 +576,7 @@ Visualización nítida: supermuestreo en monitores 1x, aristas con grosor real e
 - Desarrollo de chapa: no se desarrollan el pliegue entre caras ni una segunda cara base; el rodillo con tramos cónicos se desarrolla aproximado (radio neutro medio). Al volver a plegar, los cortes que cruzan una zona de pliegue no se aplican en ella.
 - Uniones: el origen es el centro de la cara elegida (o el eje del cilindro).
 - Empalme: sin retroceso (setback) en esquinas; el empalme cara a cara necesita caras contiguas. La curva guía de la solevación escala las secciones (no las deforma).
+- FEM: contacto solo unido (sin separación ni rozamiento); simulación dinámica sin rozamiento ni choques, inercias aproximadas por la caja de cada pieza.
 - Subensamblajes flexibles: solo se mueven sus piezas directas; un subensamblaje dentro de uno flexible se mueve como bloque.
 
 ## Desarrollo

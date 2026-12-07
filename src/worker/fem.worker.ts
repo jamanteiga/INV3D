@@ -8,8 +8,13 @@ export interface FemIn {
   loads: { faces: number[]; F?: [number, number, number]; p?: number }[];
   /** Generador de formas (optimización topológica SIMP): fracción de masa a conservar e iteraciones */
   topo?: { frac: number; iters: number };
+  /** Ensamblaje: cuerpos (rango de triángulos, módulo E y densidad); los vóxeles de cuerpos que se tocan comparten nudos (contacto unido) */
+  bodies?: { start: number; count: number; E: number; rho?: number }[];
+  /** Análisis modal: número de modos y densidad (kg/m³) */
+  modal?: { n: number; rho: number };
 }
-export interface FemOut { kept?: number; vmVert: Float32Array; dispVert: Float32Array; vmMax: number; dispMax: number; nVox: number; nDof: number; iters: number; ms: number; error?: string; vertices?: Float32Array; normals?: Float32Array; triangles?: Uint32Array }
+export interface FemMode { f: number; vec: Float32Array; mag: Float32Array; mass: number }
+export interface FemOut { modes?: FemMode[]; kept?: number; vmVert: Float32Array; dispVert: Float32Array; vmMax: number; dispMax: number; nVox: number; nDof: number; iters: number; ms: number; error?: string; vertices?: Float32Array; normals?: Float32Array; triangles?: Uint32Array }
 
 function hexKe(h: number, E: number, nu: number) {
   const D = (() => { const c = E / ((1 + nu) * (1 - 2 * nu)); const d = new Float64Array(36); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) d[i * 6 + j] = c * (i === j ? 1 - nu : nu); for (let i = 3; i < 6; i++) d[i * 6 + i] = c * (1 - 2 * nu) / 2; return d; })();
@@ -54,11 +59,16 @@ function run(inp: FemIn): FemOut {
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) bins[i * ny + j].push(t);
   }
   const occ = new Uint8Array(nx * ny * nz);
+  const owner = new Int16Array(nx * ny * nz);
   const vid = (i: number, j: number, k: number) => (i * ny + j) * nz + k;
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+  const bodies = inp.bodies?.length ? inp.bodies : [{ start: 0, count: T.length, E: inp.E, rho: inp.modal?.rho }];
+  const bodyOfTri = (t: number) => { for (let b = 0; b < bodies.length; b++) if (t >= bodies[b].start && t < bodies[b].start + bodies[b].count) return b; return 0; };
+  const triBody = new Int16Array(T.length / 3); for (let t = 0; t < T.length; t += 3) triBody[t / 3] = bodyOfTri(t);
+  for (let bi = 0; bi < bodies.length; bi++) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const px = mn[0] + (i + 0.5) * h + 1e-4, py = mn[1] + (j + 0.5) * h + 1.3e-4;
     const zs: number[] = [];
     for (const t of bins[i * ny + j]) {
+      if (triBody[t / 3] !== bi) continue;
       const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
       const ax = V[a], ay = V[a + 1], bx = V[b], by = V[b + 1], cx = V[c], cy = V[c + 1];
       const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) continue;
@@ -69,7 +79,7 @@ function run(inp: FemIn): FemOut {
     zs.sort((p, q) => p - q);
     for (let s = 0; s + 1 < zs.length; s += 2) {
       const k0 = Math.max(0, Math.ceil((zs[s] - mn[2]) / h - 0.5)), k1 = Math.min(nz - 1, Math.floor((zs[s + 1] - mn[2]) / h - 0.5));
-      for (let k = k0; k <= k1; k++) occ[vid(i, j, k)] = 1;
+      for (let k = k0; k <= k1; k++) { occ[vid(i, j, k)] = 1; owner[vid(i, j, k)] = bi; }
     }
   }
   // ---- nudos ----
@@ -89,7 +99,11 @@ function run(inp: FemIn): FemOut {
     conn[e * 8 + a] = nodeId[g];
   }
   const nDof = nn * 3;
-  const { K, D, Bc, Bat } = hexKe(h, inp.E, inp.nu);
+  const E0 = inp.E;
+  const { K, D, Bc, Bat } = hexKe(h, E0, inp.nu);
+  // escala de rigidez por vóxel (material de cada cuerpo del ensamblaje)
+  const Es = new Float64Array(nVox).fill(1);
+  if (bodies.length > 1) for (let e = 0; e < nVox; e++) Es[e] = bodies[owner[vid(vox[e * 3], vox[e * 3 + 1], vox[e * 3 + 2])]].E / E0;
   // ---- condiciones de contorno: muestreo de las caras elegidas ----
   const nodesOnFaces = (faces: number[]) => {
     const set = new Map<number, number>(); // nudo → área asociada
@@ -135,23 +149,25 @@ function run(inp: FemIn): FemOut {
     for (const [id, w] of ns) for (let d = 0; d < 3; d++) f[id * 3 + d] += (Fv[d] * w) / tot;
   }
   for (let i = 0; i < nDof; i++) if (fixed[i]) f[i] = 0;
+  if (inp.modal) return modal(inp, { nVox, nn, nDof, conn, vox, K, Es, fixed, owner, bodies, vid, nx, ny, nz, mn, h, Bat, t0, V, T });
   if (inp.topo) return topo(inp, { nVox, nn, nDof, conn, vox, K, fixed, f, nx, ny, nz, NX: nx + 1, NY: ny + 1, NZ: nz + 1, mn, h, fxNodes: [...fx.keys()], loadNodes: inp.loads.flatMap((L) => [...nodesOnFaces(L.faces).keys()]), t0 });
   // ---- K·u sin ensamblar ----
   const Ku = (u: Float64Array, out: Float64Array) => {
     out.fill(0);
     const ue = new Float64Array(24);
     for (let e = 0; e < nVox; e++) {
+      const es = Es[e];
       for (let a = 0; a < 8; a++) { const n = conn[e * 8 + a] * 3; ue[a * 3] = u[n]; ue[a * 3 + 1] = u[n + 1]; ue[a * 3 + 2] = u[n + 2]; }
       for (let i = 0; i < 24; i++) {
         let s = 0; const r = i * 24;
         for (let j = 0; j < 24; j++) s += K[r + j] * ue[j];
-        out[conn[e * 8 + ((i / 3) | 0)] * 3 + (i % 3)] += s;
+        out[conn[e * 8 + ((i / 3) | 0)] * 3 + (i % 3)] += s * es;
       }
     }
     for (let i = 0; i < nDof; i++) if (fixed[i]) out[i] = u[i];
   };
   const diag = new Float64Array(nDof);
-  for (let e = 0; e < nVox; e++) for (let i = 0; i < 24; i++) diag[conn[e * 8 + ((i / 3) | 0)] * 3 + (i % 3)] += K[i * 24 + i];
+  for (let e = 0; e < nVox; e++) for (let i = 0; i < 24; i++) diag[conn[e * 8 + ((i / 3) | 0)] * 3 + (i % 3)] += K[i * 24 + i] * Es[e];
   for (let i = 0; i < nDof; i++) if (fixed[i] || !diag[i]) diag[i] = 1;
   const u = new Float64Array(nDof), r = Float64Array.from(f), z = new Float64Array(nDof), p = new Float64Array(nDof), Ap = new Float64Array(nDof);
   for (let i = 0; i < nDof; i++) { z[i] = r[i] / diag[i]; p[i] = z[i]; }
@@ -177,7 +193,7 @@ function run(inp: FemIn): FemOut {
   for (let e = 0; e < nVox; e++) {
     for (let a = 0; a < 8; a++) { const n = conn[e * 8 + a] * 3; ue[a * 3] = u[n]; ue[a * 3 + 1] = u[n + 1]; ue[a * 3 + 2] = u[n + 2]; }
     for (let i = 0; i < 6; i++) { let s = 0; for (let j = 0; j < 24; j++) s += Bc[i * 24 + j] * ue[j]; eps[i] = s; }
-    const sg = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 6; i++) { let s = 0; for (let k = 0; k < 6; k++) s += D[i * 6 + k] * eps[k]; sg[i] = s; }
+    const sg = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 6; i++) { let s = 0; for (let k = 0; k < 6; k++) s += D[i * 6 + k] * eps[k]; sg[i] = s * Es[e]; }
     const vm = Math.sqrt(0.5 * ((sg[0] - sg[1]) ** 2 + (sg[1] - sg[2]) ** 2 + (sg[2] - sg[0]) ** 2) + 3 * (sg[3] ** 2 + sg[4] ** 2 + sg[5] ** 2));
     vmVox[e] = vm;
   }
@@ -230,7 +246,7 @@ function run(inp: FemIn): FemOut {
     for (let a = 0; a < 8; a++) { const n = conn[e * 8 + a] * 3; ue[a * 3] = u[n]; ue[a * 3 + 1] = u[n + 1]; ue[a * 3 + 2] = u[n + 2]; }
     const B = Bat(xi, et, ze);
     for (let i = 0; i < 6; i++) { let q = 0; for (let j = 0; j < 24; j++) q += B[i * 24 + j] * ue[j]; eps[i] = q; }
-    const sg = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 6; i++) { let q = 0; for (let k = 0; k < 6; k++) q += D[i * 6 + k] * eps[k]; sg[i] = q; }
+    const sg = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 6; i++) { let q = 0; for (let k = 0; k < 6; k++) q += D[i * 6 + k] * eps[k]; sg[i] = q * Es[e]; }
     vmVert[v] = Math.sqrt(0.5 * ((sg[0] - sg[1]) ** 2 + (sg[1] - sg[2]) ** 2 + (sg[2] - sg[0]) ** 2) + 3 * (sg[3] ** 2 + sg[4] ** 2 + sg[5] ** 2));
     const N = Nsh(xi, et, ze); let ux = 0, uy = 0, uz = 0;
     for (let a = 0; a < 8; a++) { ux += N[a] * ue[a * 3]; uy += N[a] * ue[a * 3 + 1]; uz += N[a] * ue[a * 3 + 2]; }
@@ -239,6 +255,154 @@ function run(inp: FemIn): FemOut {
   // máximo robusto en superficie: percentil 99,5 de los vértices (la malla es uniforme, ~h/2)
   { const sv = Float32Array.from(vmVert).sort(); vmMax = sv[Math.min(sv.length - 1, Math.floor(sv.length * 0.995))]; }
   return { vmVert, dispVert, vmMax, dispMax, nVox, nDof, iters: it, ms: performance.now() - t0, vertices: new Float32Array(pos), normals: new Float32Array(nor), triangles: new Uint32Array(idx) };
+}
+
+/** Malla de presentación: triángulos subdivididos a ~h/2 y, para cada vértice, su vóxel y coordenadas locales */
+function presentation(V: Float32Array, NR: Float32Array, T: Uint32Array, h: number, mn: number[], nx: number, ny: number, nz: number, vox: number[], voxIdx: Int32Array, vid: (i: number, j: number, k: number) => number) {
+  const pos: number[] = [], nor: number[] = [], idx: number[] = [];
+  const nTri = T.length / 3; let budget = 400000; const target = h * 0.5;
+  for (let t = 0; t < T.length; t += 3) {
+    const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
+    const L = Math.max(Math.hypot(V[b] - V[a], V[b + 1] - V[a + 1], V[b + 2] - V[a + 2]), Math.hypot(V[c] - V[a], V[c + 1] - V[a + 1], V[c + 2] - V[a + 2]), Math.hypot(V[c] - V[b], V[c + 1] - V[b + 1], V[c + 2] - V[b + 2]));
+    const left = nTri - t / 3; let n = Math.max(1, Math.ceil(L / target));
+    while (n > 1 && ((n + 1) * (n + 2)) / 2 > budget / left) n--;
+    const base = pos.length / 3, row: number[] = []; let k = 0;
+    for (let i = 0; i <= n; i++) { row.push(k); for (let j = 0; j <= n - i; j++) { const wb = i / n, wc = j / n, wa = 1 - wb - wc; for (let d = 0; d < 3; d++) { pos.push(wa * V[a + d] + wb * V[b + d] + wc * V[c + d]); nor.push(wa * NR[a + d] + wb * NR[b + d] + wc * NR[c + d]); } k++; } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) { const p0 = base + row[i] + j, p1 = base + row[i + 1] + j, p2 = base + row[i] + j + 1; idx.push(p0, p1, p2); if (j < n - i - 1) idx.push(p2, p1, base + row[i + 1] + j + 1); }
+    budget -= k;
+  }
+  const nv = pos.length / 3, ev = new Int32Array(nv).fill(-1), loc = new Float32Array(nv * 3);
+  for (let v = 0; v < nv; v++) {
+    const fi = (pos[v * 3] - mn[0]) / h, fj = (pos[v * 3 + 1] - mn[1]) / h, fk = (pos[v * 3 + 2] - mn[2]) / h;
+    const ci = Math.min(nx - 1, Math.max(0, Math.floor(fi))), cj = Math.min(ny - 1, Math.max(0, Math.floor(fj))), ck = Math.min(nz - 1, Math.max(0, Math.floor(fk)));
+    let e = voxIdx[vid(ci, cj, ck)];
+    if (e < 0) { let bd = Infinity; for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) for (let dk = -2; dk <= 2; dk++) { const ii = ci + di, jj = cj + dj, kk = ck + dk; if (ii < 0 || jj < 0 || kk < 0 || ii >= nx || jj >= ny || kk >= nz) continue; const q = voxIdx[vid(ii, jj, kk)]; if (q < 0) continue; const d = (ii + 0.5 - fi) ** 2 + (jj + 0.5 - fj) ** 2 + (kk + 0.5 - fk) ** 2; if (d < bd) { bd = d; e = q; } } }
+    if (e < 0) continue;
+    const cl = (x: number) => Math.max(-1, Math.min(1, x));
+    ev[v] = e; loc[v * 3] = cl((fi - vox[e * 3]) * 2 - 1); loc[v * 3 + 1] = cl((fj - vox[e * 3 + 1]) * 2 - 1); loc[v * 3 + 2] = cl((fk - vox[e * 3 + 2]) * 2 - 1);
+  }
+  return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(idx), ev, loc };
+}
+
+/** Análisis modal: K·φ = ω²·M·φ (masa concentrada en los nudos) por iteración en subespacio con solución PCG */
+function modal(inp: FemIn, g: { nVox: number; nn: number; nDof: number; conn: Int32Array; vox: number[]; K: Float64Array; Es: Float64Array; fixed: Uint8Array; owner: Int16Array; bodies: { E: number; rho?: number }[]; vid: (i: number, j: number, k: number) => number; nx: number; ny: number; nz: number; mn: number[]; h: number; Bat: unknown; t0: number; V: Float32Array; T: Uint32Array }): FemOut {
+  const { nVox, nDof, conn, vox, K, Es, fixed, owner, bodies, vid, nx, ny, nz, mn, h } = g;
+  const nM = Math.max(1, Math.min(12, inp.modal!.n)), q = Math.min(nM * 2, nM + 8);
+  // masa concentrada (t): ρ (kg/m³) · 1e-12 → t/mm³
+  const M = new Float64Array(nDof);
+  for (let e = 0; e < nVox; e++) {
+    const rho = (bodies[owner[vid(vox[e * 3], vox[e * 3 + 1], vox[e * 3 + 2])]]?.rho ?? inp.modal!.rho) * 1e-12, me = (rho * h * h * h) / 8;
+    for (let a = 0; a < 8; a++) { const n = conn[e * 8 + a] * 3; M[n] += me; M[n + 1] += me; M[n + 2] += me; }
+  }
+  let mass = 0; for (let i = 0; i < nDof; i += 3) mass += M[i];
+  for (let i = 0; i < nDof; i++) if (fixed[i]) M[i] = 0;
+  const ue = new Float64Array(24);
+  const Ku = (u: Float64Array, out: Float64Array) => {
+    out.fill(0);
+    for (let e = 0; e < nVox; e++) {
+      const es = Es[e];
+      for (let a = 0; a < 8; a++) { const n = conn[e * 8 + a] * 3; ue[a * 3] = u[n]; ue[a * 3 + 1] = u[n + 1]; ue[a * 3 + 2] = u[n + 2]; }
+      for (let i = 0; i < 24; i++) { let s = 0; const r = i * 24; for (let j = 0; j < 24; j++) s += K[r + j] * ue[j]; out[conn[e * 8 + ((i / 3) | 0)] * 3 + (i % 3)] += s * es; }
+    }
+    for (let i = 0; i < nDof; i++) if (fixed[i]) out[i] = u[i];
+  };
+  const diag = new Float64Array(nDof);
+  for (let e = 0; e < nVox; e++) for (let i = 0; i < 24; i++) diag[conn[e * 8 + ((i / 3) | 0)] * 3 + (i % 3)] += K[i * 24 + i] * Es[e];
+  for (let i = 0; i < nDof; i++) if (fixed[i] || !diag[i]) diag[i] = 1;
+  const r = new Float64Array(nDof), z = new Float64Array(nDof), p = new Float64Array(nDof), Ap = new Float64Array(nDof);
+  let totIt = 0;
+  const solve = (b: Float64Array, x: Float64Array, tol: number) => {
+    Ku(x, Ap); for (let i = 0; i < nDof; i++) { r[i] = fixed[i] ? 0 : b[i] - Ap[i]; z[i] = r[i] / diag[i]; p[i] = z[i]; }
+    let rz = 0; for (let i = 0; i < nDof; i++) rz += r[i] * z[i];
+    const b2 = Math.sqrt(b.reduce((a2, v) => a2 + v * v, 0)) || 1;
+    for (let it = 0; it < 4000; it++) {
+      Ku(p, Ap); let pAp = 0; for (let i = 0; i < nDof; i++) pAp += p[i] * Ap[i]; if (!pAp) break;
+      const al = rz / pAp; let rr = 0;
+      for (let i = 0; i < nDof; i++) { x[i] += al * p[i]; r[i] -= al * Ap[i]; rr += r[i] * r[i]; }
+      totIt++; if (Math.sqrt(rr) / b2 < tol) break;
+      let rz2 = 0; for (let i = 0; i < nDof; i++) { z[i] = r[i] / diag[i]; rz2 += r[i] * z[i]; }
+      const be = rz2 / rz; rz = rz2; for (let i = 0; i < nDof; i++) p[i] = z[i] + be * p[i];
+    }
+  };
+  // arranque: vectores pseudoaleatorios (semilla fija) en los GDL libres
+  let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff - 0.5; };
+  let X = Array.from({ length: q }, (_, k) => { const v = new Float64Array(nDof); for (let i = 0; i < nDof; i++) v[i] = fixed[i] ? 0 : k === 0 ? 1 : rnd(); return v; });
+  const Z = Array.from({ length: q }, () => new Float64Array(nDof)), KZ = Array.from({ length: q }, () => new Float64Array(nDof));
+  const Y = new Float64Array(nDof);
+  let lam = new Float64Array(q), prev = new Float64Array(q).fill(Infinity);
+  for (let iter = 0; iter < 20; iter++) {
+    for (let k = 0; k < q; k++) { for (let i = 0; i < nDof; i++) Y[i] = M[i] * X[k][i]; solve(Y, Z[k], iter < 3 ? 1e-4 : 1e-6); }
+    for (let k = 0; k < q; k++) Ku(Z[k], KZ[k]);
+    const Kr = Array.from({ length: q }, () => new Float64Array(q)), Mr = Array.from({ length: q }, () => new Float64Array(q));
+    for (let a = 0; a < q; a++) for (let b = a; b < q; b++) {
+      let sk = 0, sm = 0; const za = Z[a], zb = Z[b], kb = KZ[b];
+      for (let i = 0; i < nDof; i++) { if (fixed[i]) continue; sk += za[i] * kb[i]; sm += za[i] * M[i] * zb[i]; }
+      Kr[a][b] = Kr[b][a] = sk; Mr[a][b] = Mr[b][a] = sm;
+    }
+    const { vals, vecs } = genEig(Kr, Mr);
+    const order = [...vals.keys()].sort((a, b) => vals[a] - vals[b]);
+    lam = Float64Array.from(order.map((i) => vals[i]));
+    X = order.map((oi) => { const v = new Float64Array(nDof); for (let k = 0; k < q; k++) { const c = vecs[k][oi]; if (c) for (let i = 0; i < nDof; i++) v[i] += c * Z[k][i]; } return v; });
+    for (let k = 0; k < q; k++) Z[k].set(X[k].map((x) => x / Math.max(1e-30, Math.sqrt(lam[k] > 0 ? lam[k] : 1))));
+    (self as unknown as Worker).postMessage({ progress: iter + 1 });
+    let conv = true; for (let k = 0; k < nM; k++) if (!(Math.abs(lam[k] - prev[k]) <= 1e-5 * Math.abs(lam[k]))) conv = false;
+    prev = Float64Array.from(lam);
+    if (conv && iter > 1) break;
+  }
+  // malla de presentación y formas modales en sus vértices
+  const voxIdx = new Int32Array(nx * ny * nz).fill(-1);
+  for (let e = 0; e < nVox; e++) voxIdx[vid(vox[e * 3], vox[e * 3 + 1], vox[e * 3 + 2])] = e;
+  const P = presentation(g.V, inp.normals, g.T, h, mn, nx, ny, nz, vox, voxIdx, vid);
+  const nv = P.pos.length / 3;
+  const Nsh = (xi: number, et: number, ze: number) => [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(([x, y, zz]) => ((1 + x * xi) * (1 + y * et) * (1 + zz * ze)) / 8);
+  const modes: FemMode[] = [];
+  for (let k = 0; k < nM; k++) {
+    const phi = X[k], vec = new Float32Array(nv * 3), mag = new Float32Array(nv); let mx = 0;
+    for (let v = 0; v < nv; v++) {
+      const e = P.ev[v]; if (e < 0) continue;
+      const N = Nsh(P.loc[v * 3], P.loc[v * 3 + 1], P.loc[v * 3 + 2]); let ux = 0, uy = 0, uz = 0;
+      for (let a = 0; a < 8; a++) { const n = conn[e * 8 + a] * 3; ux += N[a] * phi[n]; uy += N[a] * phi[n + 1]; uz += N[a] * phi[n + 2]; }
+      vec[v * 3] = ux; vec[v * 3 + 1] = uy; vec[v * 3 + 2] = uz; const m = Math.hypot(ux, uy, uz); mag[v] = m; if (m > mx) mx = m;
+    }
+    if (mx > 0) { for (let i = 0; i < vec.length; i++) vec[i] /= mx; for (let i = 0; i < nv; i++) mag[i] /= mx; }
+    modes.push({ f: Math.sqrt(Math.max(0, lam[k])) / (2 * Math.PI), vec, mag, mass: mass * 1000 });
+  }
+  return { modes, vmVert: new Float32Array(), dispVert: new Float32Array(), vmMax: 0, dispMax: 0, nVox, nDof, iters: totIt, ms: performance.now() - g.t0, vertices: P.pos, normals: P.nor, triangles: P.idx };
+}
+
+/** Problema generalizado simétrico pequeño K·a = λ·M·a (Cholesky de M y Jacobi) */
+function genEig(Kr: Float64Array[], Mr: Float64Array[]): { vals: number[]; vecs: number[][] } {
+  const n = Kr.length;
+  // Cholesky M = L·Lᵀ (con pequeña regularización)
+  const L = Array.from({ length: n }, () => new Float64Array(n));
+  const scale = Math.max(...Mr.map((r, i) => Math.abs(r[i]))) || 1;
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+    let s = Mr[i][j]; for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+    if (i === j) L[i][i] = Math.sqrt(Math.max(s, 1e-14 * scale)); else L[i][j] = s / L[j][j];
+  }
+  // C = L⁻¹ K L⁻ᵀ
+  const Li = Array.from({ length: n }, () => new Float64Array(n));
+  for (let c = 0; c < n; c++) for (let i = 0; i < n; i++) { let s = i === c ? 1 : 0; for (let k = 0; k < i; k++) s -= L[i][k] * Li[k][c]; Li[i][c] = s / L[i][i]; }
+  const T1 = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => { let s = 0; for (let k = 0; k < n; k++) s += Li[i][k] * Kr[k][j]; return s; }));
+  const C = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => { let s = 0; for (let k = 0; k < n; k++) s += T1[i][k] * Li[j][k]; return s; }));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const m = (C[i][j] + C[j][i]) / 2; C[i][j] = C[j][i] = m; }
+  // Jacobi
+  const Vv: number[][] = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += C[i][j] * C[i][j];
+    if (off < 1e-24) break;
+    for (let p = 0; p < n; p++) for (let qq = p + 1; qq < n; qq++) {
+      if (Math.abs(C[p][qq]) < 1e-300) continue;
+      const th = (C[qq][qq] - C[p][p]) / (2 * C[p][qq]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const a = C[k][p], b = C[k][qq]; C[k][p] = c * a - s * b; C[k][qq] = s * a + c * b; }
+      for (let k = 0; k < n; k++) { const a = C[p][k], b = C[qq][k]; C[p][k] = c * a - s * b; C[qq][k] = s * a + c * b; }
+      for (let k = 0; k < n; k++) { const a = Vv[k][p], b = Vv[k][qq]; Vv[k][p] = c * a - s * b; Vv[k][qq] = s * a + c * b; }
+    }
+  }
+  const vals = Array.from({ length: n }, (_, i) => C[i][i]);
+  // a = L⁻ᵀ·v
+  const vecs = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => { let s = 0; for (let k = 0; k < n; k++) s += Li[k][i] * Vv[k][j]; return s; }));
+  return { vals, vecs };
 }
 
 /** Optimización topológica SIMP (penalización 3, filtro de sensibilidades, criterio de optimalidad) */

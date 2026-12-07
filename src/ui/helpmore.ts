@@ -436,7 +436,17 @@ En un plano de un ensamblaje con perfiles de estructura: *Anotar › Tabla › *
 ## Vista explosionada
 En las propiedades de una vista de ensamblaje, casilla **Vista explosionada**: el ensamblaje se dibuja con los desplazamientos del explosionado de la *Presentación* (automático o manual). Los globos y la lista de piezas siguen funcionando.
 ` },
+  { id: 'simadv', group: 'Otros entornos', title: 'Ensamblaje a tensiones, análisis modal y simulación dinámica', body: `
+## Tensiones en el ensamblaje
+*Inspeccionar › Simulación › **Análisis de tensiones*** con un ensamblaje abierto: se elige la cara fija y las caras cargadas en cualquier componente. Todo el ensamblaje se voxeliza; las piezas que se tocan quedan **unidas** (contacto pegado) y cada una usa el módulo E de su material. Resultados en color (σ von Mises y desplazamiento) y coeficiente de seguridad con el Re indicado. Las piezas sueltas (sin contacto con el resto) no trabajan.
+## Análisis modal
+*Inspeccionar › Simulación › **Análisis modal*** (pieza o ensamblaje), o el botón *Modal (frecuencias)* del cuadro de tensiones: con las caras fijas elegidas calcula las primeras **frecuencias propias** (Hz) y sus **formas modales**. Pulsa un modo de la lista para verlo; *Animar* y *Amplitud* mueven la forma. Masa concentrada en los nudos con la densidad del material. Con elementos gruesos las frecuencias salen algo altas: afina el tamaño de elemento.
+## Simulación dinámica
+*Inspeccionar › Simulación › **Simulación dinámica*** en un ensamblaje con una unión de **rotación**, **corredera** o una restricción de **trayectoria** que hace de motor: *Desde/Hasta*, *Duración*, *Pasos* y **ley de movimiento** (cicloidal, armónica o velocidad constante), con o sin **gravedad**. *Simular* mueve el mecanismo y calcula, para cada componente, posición, velocidad y aceleración de su centro de gravedad, y el **par o fuerza del motor** y la **potencia** (dinámica inversa por energía). *Reproducir*, deslizador de tiempo, gráficas y **CSV**. No incluye rozamiento ni choques; inercias de giro aproximadas por la caja de cada pieza.
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.80
+- **Cálculo**: **tensiones en ensamblajes** con contactos unidos, **análisis modal** (pieza y ensamblaje) y **simulación dinámica** de mecanismos. Ver [[simadv|Ensamblaje a tensiones, análisis modal y simulación dinámica]].
 ## 0.79
 - **Planos**: **cotas automáticas**, **lista de cortes** de estructura y **vistas explosionadas**. Ver [[drwauto|Cotas automáticas, lista de cortes y vistas explosionadas]].
 ## 0.78
@@ -513,7 +523,8 @@ export const TIPS: Record<string, string> = {
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
-  whatsnew: 'Lo último: cotas automáticas, lista de cortes y vistas explosionadas en los planos.',
+  whatsnew: 'Lo último: tensiones en ensamblajes, análisis modal y simulación dinámica.',
+  simadv: 'Ensamblaje a tensiones, modal y simulación dinámica.',
   drwauto: 'Cotas automáticas, lista de cortes y vista explosionada.',
   partadv: 'Guía y línea central, torsión, cuerpos, vaciado por cara y empalme cara a cara.',
   asmadv: 'Anchura, leva, trayectoria, límites, Alt+arrastrar, flexibles y LOD.',

@@ -26,6 +26,7 @@ import { spiralOf, spiralPts } from '../core/spiralviz';
 import { STATUS_NAMES, STATUS_COLORS, setStatus } from './asmcalc';
 import { calcColor, useAsmCalc, setSystem, addSupports, addInsulation, riteMin } from './asmcalc';
 import { normalizeAsm, compose, relXf, type FlatOcc } from '../core/subasm';
+import { femResultMesh, stopFemAnim, asmFemOffsets } from './femview';
 import { docGetter } from '../core/store';
 import type { MeshData } from '../core/cadClient';
 import { View3D, css, tv, vArr, planarFaceAt, faceVertices } from './view3d';
@@ -445,6 +446,29 @@ export default function AsmViewport() {
       }
       if (ghost && lastCursor) moveGhost(lastCursor);
       preview(s);
+      // FEM del ensamblaje: caras elegidas (azul = fija, rojo = carga) y resultados coloreados
+      const femOn = !!(s.fem?.asm && s.fem.part === s.active && s.dialog?.kind === 'fem');
+      if (femOn && r) {
+        const f = s.fem!;
+        if (f.res && s.tool !== 'femFace') {
+          const cm = femResultMesh(f, () => V.request());
+          if (cm) { modelGroup.add(cm); for (const pm of pickables) if (pm.userData.kind === 'occ') { const mt = (pm as THREE.Mesh).material as THREE.Material; mt.colorWrite = false; mt.depthWrite = false; } }
+        } else {
+          stopFemAnim();
+          const off = asmFemOffsets(s), ent = [...off.entries()].sort((a, b) => a[1] - b[1]);
+          const mark = (gi: number, color: string) => {
+            let k = ent.length - 1; while (k > 0 && ent[k][1] > gi) k--; const [oid, o0] = ent[k] ?? []; if (oid == null) return;
+            const pm = pickables.find((x) => x.userData.kind === 'occ' && x.userData.id === oid); const m = meshOf('occ', oid); if (!pm || !m) return;
+            const g0 = m.faceGroups[gi - o0]; if (!g0) return;
+            const pos: number[] = []; for (let t = g0.start; t < g0.start + g0.count; t++) { const vi = m.triangles[t]; pos.push(m.vertices[vi * 3], m.vertices[vi * 3 + 1], m.vertices[vi * 3 + 2]); }
+            const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            const hm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthTest: false }));
+            hm.matrixAutoUpdate = false; hm.matrix.copy(pm.matrixWorld); hm.renderOrder = 7; hm.raycast = () => {}; modelGroup.add(hm);
+          };
+          for (const gi of f.fixed) mark(gi, '#2f6fe0');
+          for (const l of f.loads) for (const gi of l.faces) mark(gi, '#e0452f');
+        }
+      } else stopFemAnim();
       V.hasModel = !box.isEmpty();
       if (V.hasModel) V.bbox.copy(box);
       V.applyVisual(s.clip, s.wire, pickables.map((m) => m.parent!).filter(Boolean));
@@ -860,6 +884,16 @@ export default function AsmViewport() {
         if (id) { const cur = s.selGroup ?? []; useStore.setState({ selGroup: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id], selItem: null }); }
         return;
       }
+      if (s.tool === 'femFace' && s.fem?.asm) {
+        const hit = hitAt(ev); if (!hit || hit.object.userData.kind !== 'occ' || hit.faceIndex == null) return;
+        const id = hit.object.userData.id as string, m = meshOf('occ', id); if (!m) return;
+        const pf = planarFaceAt(m, hit.faceIndex); if (!pf) return;
+        const base = asmFemOffsets(s).get(id); if (base == null) return;
+        const gi = base + pf.group, f = s.fem;
+        const tog = (arr: number[]) => (arr.includes(gi) ? arr.filter((x) => x !== gi) : [...arr, gi]);
+        s.set({ fem: { ...f, fixed: f.pick === 'fixed' ? tog(f.fixed) : f.fixed, loads: f.loads.map((l, i) => (f.pick === i ? { ...l, faces: tog(l.faces) } : l)), res: undefined } });
+        return;
+      }
       if (s.tool === 'measure') {
         const mode = useMeasure.getState().mode, hit = hitAt(ev), camDir = V.camDir(), lim = hit ? hit.point.dot(camDir) + V.worldPerPx() * 6 : Infinity;
         let e: MEnt | null = null;
@@ -1206,7 +1240,7 @@ export default function AsmViewport() {
     const unsubCalc = useAsmCalc.subscribe((a, b) => { if (a.colorBy !== b.colorBy || a.revDiff !== b.revDiff || (a.colorBy !== 'none' && a.calc !== b.calc)) build(useStore.getState()); });
     const unsub = useStore.subscribe((s, p) => {
       if (s.kind !== 'assembly') return;
-      if (s.asmResult !== p.asmResult || s.interf !== p.interf || s.wire !== p.wire || s.clip !== p.clip || s.selItem !== p.selItem || s.selGroup !== p.selGroup || s.memberUtil !== p.memberUtil || s.showEdges !== p.showEdges || s.explodeT !== p.explodeT || s.mode !== p.mode || s.tool !== p.tool || s.asm.explode !== p.asm.explode || s.hud !== p.hud || s.settings.insView !== p.settings.insView || s.settings.insTransp !== p.settings.insTransp) {
+      if (s.asmResult !== p.asmResult || s.interf !== p.interf || s.wire !== p.wire || s.clip !== p.clip || s.selItem !== p.selItem || s.selGroup !== p.selGroup || s.memberUtil !== p.memberUtil || s.showEdges !== p.showEdges || s.explodeT !== p.explodeT || s.mode !== p.mode || s.tool !== p.tool || s.asm.explode !== p.asm.explode || s.hud !== p.hud || s.fem !== p.fem || (s.dialog?.kind === 'fem') !== (p.dialog?.kind === 'fem') || s.settings.insView !== p.settings.insView || s.settings.insTransp !== p.settings.insTransp) {
         build(s);
         if (first && s.asmResult && V.hasModel) { first = false; V.setView('home'); }
       }
@@ -1240,6 +1274,7 @@ export default function AsmViewport() {
     hvacRoute: 'Tender conductos: clic en una boca libre (ePoint) · elige las piezas en el panel · Esc para terminar',
     epMove: 'Tríada del ePoint: arrastra un anillo para girar (pasos de 5°, Mayús libre) · doble clic en un anillo = ángulo exacto · doble clic en una flecha = mover (mm) · − = sentido contrario · Esc o clic derecho: terminar',
     asmCreatePick: 'Crear / Añadir: clic en un ePoint (boca o extremo libre) o en una cara de un componente · Esc: sin referencia',
+    femFace: 'Clic en las caras de los componentes para añadirlas al grupo activo (azul = fija, rojo = carga) · clic de nuevo para quitar',
     asmFace: dialog?.kind === 'asmwp' ? 'Cara plana o plano de base para el plano de trabajo' : (dialog as { draft?: { epMode?: boolean } } | null)?.draft?.epMode ? (step === 0 ? 'Primer ePoint: clic en un ePoint de un componente' : 'Segundo ePoint: clic en un ePoint de otro componente') : step === 0 ? 'Primera geometría: cara, eje o plano de origen' : step === 1 ? 'Segunda geometría (se moverá el componente libre)' : 'Plano de simetría',
     weldFace: step === 0 ? 'Primera cara a soldar' : 'Segunda cara a soldar',
     boltFace: 'Cara de inicio: donde apoya la cabeza del tornillo',

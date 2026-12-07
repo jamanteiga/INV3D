@@ -607,6 +607,7 @@ export default function Ribbon() {
           </Group>
           <Group label="Simulación">
             <Big icon="fem" label="Análisis de tensiones" onClick={() => s.open({ kind: 'fem' })} title="Cálculo estático lineal por elementos finitos: elige caras fijas y caras cargadas" />
+            <Big icon="fem" label="Análisis modal" disabled={!hasSolid} onClick={() => s.open({ kind: 'fem', modal: true } as never)} title="Frecuencias propias y formas modales (caras fijas)" />
             {s.fem?.res && s.fem.part === s.active && <Big icon="close" label="Quitar resultados" onClick={() => s.set({ fem: null })} />}
           </Group>
         </>)}
@@ -711,6 +712,12 @@ export default function Ribbon() {
           <Group label="Interferencias"><Big icon="interf" label="Analizar interferencias" onClick={() => s.open({ kind: 'interf' })} />
             <Big icon="interf" label="Colisiones al mover" active={s.collide} onClick={() => { s.set({ collide: !s.collide }); s.notify(!s.collide ? 'Detección de colisiones activada: se comprueba cada vez que mueves un componente' : 'Detección de colisiones desactivada'); }} title="Comprueba si el componente choca con otros al arrastrarlo o moverlo con el gizmo" /></Group>
           <Group label="Medir"><Big icon="mass" label="Propiedades" onClick={() => s.open({ kind: 'bom' })} /></Group>
+          <Group label="Simulación">
+            <Big icon="fem" label="Análisis de tensiones" onClick={() => s.open({ kind: 'fem' })} title="FEM lineal del ensamblaje: las piezas que se tocan quedan unidas (contacto pegado); material de cada pieza" />
+            <Big icon="fem" label="Análisis modal" onClick={() => s.open({ kind: 'fem', modal: true } as never)} title="Frecuencias propias y formas modales del ensamblaje (caras fijas)" />
+            <Big icon="drive" label="Simulación dinámica" onClick={() => s.open({ kind: 'dynsim' } as never)} title="Mueve el mecanismo con una ley de movimiento y calcula posiciones, velocidades, aceleraciones y el par o fuerza del motor" />
+            {s.fem?.res && s.fem.part === s.active && <Big icon="close" label="Quitar resultados" onClick={() => s.set({ fem: null })} />}
+          </Group>
         </>)}
         {/* ---------- PLANO ---------- */}
         {k === 'drawing' && cur === 'place' && (<>
