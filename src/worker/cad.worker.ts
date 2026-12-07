@@ -74,7 +74,9 @@ function props(shape: Shape3D) {
     const bb = shape.boundingBox;
     const c = vp.centerOfMass;
     let bodies = 1; try { bodies = ((shape as any).solids?.length) || 1; } catch { /* */ }
-    const out = { volume: vp.volume, area: sp.area, cog: [c[0], c[1], c[2]] as V3, bbox: [bb.bounds[0], bb.bounds[1]] as [V3, V3], bodies };
+    let bodyList: { volume: number; cog: V3 }[] | undefined;
+    if (bodies > 1) try { bodyList = ((shape as any).solids as Shape3D[]).map((so) => { const p = measureShapeVolumeProperties(so); const cc = p.centerOfMass; const r = { volume: p.volume, cog: [cc[0], cc[1], cc[2]] as V3 }; p.delete?.(); return r; }); } catch { /* */ }
+    const out = { volume: vp.volume, area: sp.area, cog: [c[0], c[1], c[2]] as V3, bbox: [bb.bounds[0], bb.bounds[1]] as [V3, V3], bodies, bodyList };
     vp.delete?.(); sp.delete?.();
     return out;
   } catch { return null; }
@@ -84,7 +86,7 @@ function props(shape: Shape3D) {
 interface PartEntry { shape: Shape3D | null; status: Record<string, FeatStatus>; props: ReturnType<typeof props>; surfaces?: Shape3D | null; owners?: Map<string, string> }
 const partCache = new Map<string, PartEntry>();
 async function getPart(doc: PartDoc): Promise<{ key: string; entry: PartEntry }> {
-  const key = hashStr(JSON.stringify(doc));
+  const key = hashStr(JSON.stringify(doc.bodyHide || doc.bodyNames ? { ...doc, bodyHide: undefined, bodyNames: undefined } : doc));
   let entry = partCache.get(key);
   if (!entry) {
     const b = await buildPart(doc);
@@ -322,7 +324,10 @@ self.onmessage = async (ev: MessageEvent) => {
       let surfMesh: unknown = null; const transfer: Transferable[] = [];
       if (surfaces) { try { const sm = meshShape(surfaces); surfMesh = sm.mesh; transfer.push(...sm.transfer); } catch { /* sin malla */ } }
       if (!shape) return post({ id, ok: true, result: { mesh: null, surfMesh, status, props: null, ms: performance.now() - t0 } }, transfer);
-      const { mesh, transfer: tr } = meshShape(shape);
+      // multicuerpo: los cuerpos ocultos no se dibujan
+      let vis: Shape3D = shape;
+      if (doc.bodyHide?.length) { try { const so = ((shape as any).solids ?? [shape]) as Shape3D[]; const keep = so.filter((_, i) => !doc.bodyHide!.includes(i)); if (keep.length && keep.length < so.length) vis = compoundShapes(keep.map((k) => k.clone())) as unknown as Shape3D; } catch { /* */ } }
+      const { mesh, transfer: tr } = meshShape(vis);
       // operación que creó cada cara (por grupo de caras de la malla)
       let faceFeat: string[] | undefined;
       if (owners && !ev.data.preview) { try {

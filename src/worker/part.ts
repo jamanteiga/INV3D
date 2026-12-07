@@ -153,6 +153,46 @@ function sketchPath(sk: SketchF, ev: Ev): Drawing {
 
 export const makePlane = (f: Frame, shift = 0) => new Plane(v3.add(f.origin, v3.mul(f.normal, shift)), f.xDir, f.normal);
 
+/** Barrido con torsión (°) y escala final: secciones a lo largo de la trayectoria (marco de rotación mínima) unidas por solevación */
+function twistSweep(w: any, path: any, twistDeg: number, scaleEnd: number): Shape3D {
+  const N = Math.max(12, Math.min(64, Math.ceil(Math.abs(twistDeg) / 10) + 8));
+  const P: V3[] = [], T: V3[] = [];
+  for (let i = 0; i <= N; i++) { const p = path.pointAt(i / N), t = path.tangentAt(i / N); P.push([p.x, p.y, p.z]); T.push(v3.norm([t.x, t.y, t.z])); }
+  // marco de rotación mínima (doble reflexión)
+  let r0: V3 = v3.cross(T[0], [0, 0, 1]); if (v3.len(r0) < 1e-6) r0 = v3.cross(T[0], [0, 1, 0]); r0 = v3.norm(r0);
+  const Rr: V3[] = [r0];
+  for (let i = 0; i < N; i++) {
+    const v1 = v3.sub(P[i + 1], P[i]), c1 = v3.dot(v1, v1);
+    if (c1 < 1e-18) { Rr.push(Rr[i]); continue; }
+    const rL = v3.sub(Rr[i], v3.mul(v1, (2 / c1) * v3.dot(v1, Rr[i]))), tL = v3.sub(T[i], v3.mul(v1, (2 / c1) * v3.dot(v1, T[i])));
+    const v2 = v3.sub(T[i + 1], tL), c2 = v3.dot(v2, v2);
+    Rr.push(v3.norm(c2 < 1e-18 ? rL : v3.sub(rL, v3.mul(v2, (2 / c2) * v3.dot(v2, rL)))));
+  }
+  const frame = (i: number) => { const t = T[i], r = Rr[i], b = v3.cross(t, r); return [t, r, b]; };
+  const [t0, ra, b0] = frame(0);
+  const wires: any[] = [];
+  for (let i = 0; i <= N; i++) {
+    const [ti, ri, bi] = frame(i);
+    // R = Mi·M0ᵀ (columnas t, r, b)
+    const M = [0, 1, 2].map((row) => [0, 1, 2].map((col) => ti[row] * t0[col] + ri[row] * ra[col] + bi[row] * b0[col]));
+    const tr = M[0][0] + M[1][1] + M[2][2], ang = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2)));
+    let c = w.clone();
+    if (ang > 1e-9) {
+      let ax: V3 = [M[2][1] - M[1][2], M[0][2] - M[2][0], M[1][0] - M[0][1]];
+      if (v3.len(ax) < 1e-9) { // 180°: eje = columna dominante de (M + I)
+        const k = [0, 1, 2].reduce((a, b2) => (M[b2][b2] > M[a][a] ? b2 : a), 0); ax = [M[0][k] + (k === 0 ? 1 : 0), M[1][k] + (k === 1 ? 1 : 0), M[2][k] + (k === 2 ? 1 : 0)];
+      }
+      c = c.rotate((ang * 180) / Math.PI, P[0], v3.norm(ax));
+    }
+    const th = (twistDeg * i) / N; if (Math.abs(th) > 1e-9) c = c.rotate(th, P[0], ti);
+    const sf = 1 + ((scaleEnd - 1) * i) / N; if (Math.abs(sf - 1) > 1e-9) c = c.scale(sf, P[0]);
+    const d = v3.sub(P[i], P[0]); if (v3.len(d) > 1e-12) c = c.translate(d);
+    wires.push(c);
+  }
+  const solid = loft(wires, { ruled: false }) as Shape3D;
+  return solid;
+}
+
 function combine(base: Shape3D | null, tool: Shape3D, op: BoolOp): Shape3D {
   if (!base) {
     if (op === 'cut' || op === 'intersect') throw new Error('No hay sólido sobre el que operar');
@@ -694,12 +734,62 @@ function bodyTool(f: Feature, ctx: Ctx, shape: Shape3D | null): { solid: Shape3D
         const sk = getSk(id);
         return (sketchProfile(sk, ev, true).sketchOnPlane(makePlane(planeFrame(sk.plane, ev, work))) as any);
       });
-      return { solid: sks[0].loftWith(sks.slice(1), { ruled: f.ruled }), op: f.op };
+      if (!f.rail && !f.center) return { solid: sks[0].loftWith(sks.slice(1), { ruled: f.ruled }), op: f.op };
+      // con curva guía (carril) y/o línea central
+      const wires = sks.map((k: any) => k.wire);
+      let spine: any;
+      if (f.center) spine = wireOf(f.center, ctx);
+      else {
+        const cs = wires.map((w: any) => w.boundingBox.center as V3);
+        spine = assembleWire([cs.length === 2 ? makeLine(cs[0], cs[1]) : makeBSplineApproximation(cs, { tolerance: 1e-4, degMax: Math.min(3, cs.length - 1), degMin: 1 })] as any);
+      }
+      const oc = getOC() as any;
+      let solid: Shape3D;
+      if (!f.rail) {
+        const mk = new oc.BRepOffsetAPI_MakePipeShell(spine.wrapped); mk.SetMode(false);
+        for (const w of wires) mk.Add(w.wrapped, false, false);
+        mk.Build(); if (!mk.IsDone()) { mk.delete(); throw new Error('No se puede solevar a lo largo de esa línea central'); }
+        mk.MakeSolid(); solid = castShape(mk.Shape()); mk.delete();
+      } else {
+        // la curva guía fija el tamaño de las secciones intermedias: cortes de la solevación reglada escalados hasta tocar la guía
+        const rail = wireOf(f.rail, ctx);
+        const plain = sks[0].clone().loftWith(sks.slice(1).map((k: any) => k.clone()), { ruled: true }) as Shape3D;
+        const RS = 160, rp: V3[] = []; for (let i = 0; i <= RS; i++) { const q = rail.pointAt(i / RS); rp.push([q.x, q.y, q.z]); }
+        const K = 10, inter: any[] = [];
+        for (let j = 1; j < K; j++) {
+          const C0 = spine.pointAt(j / K), T0 = spine.tangentAt(j / K), C: V3 = [C0.x, C0.y, C0.z], T = v3.norm([T0.x, T0.y, T0.z]);
+          // punto de la guía en el plano de corte
+          let R: V3 | null = null;
+          for (let i = 0; i < RS && !R; i++) { const d0 = v3.dot(v3.sub(rp[i], C), T), d1 = v3.dot(v3.sub(rp[i + 1], C), T); if (d0 === 0 || d0 * d1 < 0) { const u = d0 === 0 ? 0 : d0 / (d0 - d1); R = v3.add(rp[i], v3.mul(v3.sub(rp[i + 1], rp[i]), u)); } }
+          if (!R) continue;
+          let X = v3.cross(T, [0, 0, 1]); if (v3.len(X) < 1e-6) X = v3.cross(T, [0, 1, 0]); X = v3.norm(X);
+          const big = 1e4, Y = v3.cross(T, X);
+          const sq = makePolygon([v3.add(C, v3.add(v3.mul(X, -big), v3.mul(Y, -big))), v3.add(C, v3.add(v3.mul(X, big), v3.mul(Y, -big))), v3.add(C, v3.add(v3.mul(X, big), v3.mul(Y, big))), v3.add(C, v3.add(v3.mul(X, -big), v3.mul(Y, big)))] as any);
+          const cut = plain.clone().intersect(sq as any) as any;
+          const fc = cut?.faces?.[0]; if (!fc) continue;
+          const w = fc.outerWire();
+          const dR = v3.sub(R, C), lr = v3.len(dR); if (lr < 1e-9) continue; const dh = v3.mul(dR, 1 / lr);
+          let ext = 0; for (let i = 0; i < 96; i++) { const q = w.pointAt(i / 96); ext = Math.max(ext, v3.dot(v3.sub([q.x, q.y, q.z], C), dh)); }
+          if (!(ext > 1e-9)) continue;
+          inter.push({ s: j / K, w: w.scale(lr / ext, C) });
+        }
+        if (!inter.length) throw new Error('La curva guía no corta los planos intermedios de la solevación');
+        const all = [wires[0], ...inter.map((x) => x.w), ...wires.slice(1)];
+        if (wires.length > 2) { // con más de dos secciones, las intermedias por orden a lo largo de la línea central
+          const sOf = (w: any) => { const c = w.boundingBox.center as V3; let best = 0, bd = Infinity; for (let i = 0; i <= 64; i++) { const q = spine.pointAt(i / 64), d = v3.len(v3.sub([q.x, q.y, q.z], c)); if (d < bd) { bd = d; best = i / 64; } } return best; };
+          all.sort((p1, p2) => sOf(p1) - sOf(p2));
+        }
+        solid = loft(all, { ruled: false }) as Shape3D;
+      }
+      if (measureShapeVolumeProperties(solid).volume < 0) solid = cast((solid as any).wrapped.Reversed()) as unknown as Shape3D;
+      return { solid, op: f.op };
     }
     case 'sweep': {
       const skP = getSk(f.profile);
       const prof = (sketchProfile(skP, ev, true).sketchOnPlane(makePlane(planeFrame(skP.plane, ev, work))) as any);
       const pathW = wireOf(f.path, ctx);
+      const tw = f.twist ? ev(f.twist) : 0, sc = f.scale ? ev(f.scale) : 1;
+      if ((tw && isFinite(tw)) || (isFinite(sc) && sc > 0 && Math.abs(sc - 1) > 1e-9)) return { solid: twistSweep(prof.wire, pathW, isFinite(tw) ? tw : 0, isFinite(sc) && sc > 0 ? sc : 1), op: f.op };
       const solid = genericSweep(prof.wire, pathW, { frenet: true, transitionMode: f.transition ?? 'round' }, false);
       return { solid, op: f.op };
     }
@@ -887,6 +977,16 @@ export async function buildPart(doc0: PartDoc, upTo?: number): Promise<PartBuild
           const r2 = f.type === 'fillet' && f.radius2 ? ev(f.radius2) : NaN;
           const R: any = f.type === 'fillet' && r2 > 0 && Math.abs(r2 - r) > 1e-9 ? [r, r2] : r; // radio variable: inicial → final
           const faces = f.faces ?? [];
+          if (f.type === 'fillet' && f.f2f) {
+            // cara a cara: aristas comunes entre las caras A y las caras B
+            const fa = faces.flatMap((p) => new FaceFinder().containsPoint(p).find(shape!) as any[]), fb = (f.faces2 ?? []).flatMap((p) => new FaceFinder().containsPoint(p).find(shape!) as any[]);
+            if (!fa.length || !fb.length) throw new Error('Elige al menos una cara en cada conjunto (A y B)');
+            const eb = fb.flatMap((x) => x.edges as any[]);
+            const sel = fa.flatMap((x) => x.edges as any[]).filter((e) => eb.some((g) => g.isSame(e)));
+            if (!sel.length) throw new Error('Las caras A y B no se tocan: el empalme cara a cara necesita caras contiguas');
+            shape = shape.fillet(((e: any) => (sel.some((x) => x.isSame(e)) ? R : 0)) as any);
+            break;
+          }
           if (faces.length) {
             // aristas de las caras elegidas + aristas elegidas una a una
             const sel: any[] = [];
@@ -924,6 +1024,15 @@ export async function buildPart(doc0: PartDoc, upTo?: number): Promise<PartBuild
             if (!faces.length) throw new Error('Cara no encontrada');
             if (faces[0].geomType !== 'CYLINDRE') throw new Error('La rosca necesita una cara cilíndrica');
           }
+          break;
+        }
+        case 'delbody': {
+          if (!shape) throw new Error('No hay sólidos');
+          const solids = ((shape as any).solids ?? [shape]) as Shape3D[];
+          const set = new Set(f.bodies), keep = solids.filter((_, i) => (f.keep ? set.has(i) : !set.has(i)));
+          if (!keep.length) throw new Error('No quedaría ningún cuerpo');
+          if (keep.length === solids.length) throw new Error('Cuerpo no encontrado');
+          shape = keep.length === 1 ? keep[0] : (compoundShapes(keep) as unknown as Shape3D);
           break;
         }
         case 'combine': {
@@ -1240,7 +1349,23 @@ export async function buildPart(doc0: PartDoc, upTo?: number): Promise<PartBuild
           if (!shape) throw new Error('No hay sólido');
           const t = ev(f.thickness); if (!(t > 0)) throw new Error('Espesor no válido');
           if (!f.faces.length) throw new Error('Selecciona al menos una cara a eliminar');
-          shape = shape.shell(t, ((ff: FaceFinder) => ff.either(f.faces.map((p) => (g: FaceFinder) => g.containsPoint(p)))) as any);
+          const ft = (f.faceT ?? []).map((x) => ({ p: x.p, t: ev(x.t) })).filter((x) => x.t > 0 && isFinite(x.t));
+          if (!ft.length) { shape = shape.shell(t, ((ff: FaceFinder) => ff.either(f.faces.map((p) => (g: FaceFinder) => g.containsPoint(p)))) as any); break; }
+          // espesor por cara: vaciado al espesor menor y, en las caras más gruesas, una losa hacia dentro (recortada por la pieza)
+          const orig = shape, tmin = Math.min(t, ...ft.map((x) => x.t));
+          const removed = f.faces.flatMap((p) => new FaceFinder().containsPoint(p).find(orig) as any[]);
+          let res = orig.clone().shell(tmin, ((ff: FaceFinder) => ff.either(f.faces.map((p) => (g: FaceFinder) => g.containsPoint(p)))) as any) as Shape3D;
+          const oc = getOC() as any;
+          for (const fc of (orig as any).faces as any[]) {
+            if (removed.some((r) => r.isSame(fc))) continue;
+            const own = ft.find((x) => (new FaceFinder().containsPoint(x.p).find(orig) as any[]).some((g) => g.isSame(fc)));
+            const tf = own ? own.t : t; if (tf <= tmin + 1e-9) continue;
+            const mk = new oc.BRepOffsetAPI_MakeThickSolid(); mk.MakeThickSolidBySimple(fc.wrapped, -tf); mk.Build(new oc.Message_ProgressRange());
+            let slab = cast(mk.Shape()) as unknown as Shape3D; mk.delete();
+            if (measureShapeVolumeProperties(slab).volume < 0) slab = cast((slab as any).wrapped.Reversed()) as unknown as Shape3D;
+            res = res.fuse(slab.intersect(orig.clone()) as Shape3D);
+          }
+          shape = res;
           break;
         }
         case 'pattern': {

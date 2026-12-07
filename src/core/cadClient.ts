@@ -7,7 +7,7 @@ export interface MeshData {
   faceGroups: { start: number; count: number; faceId: number }[];
   lines: Float32Array; edgeGroups: { start: number; count: number; edgeId: number }[];
 }
-export interface MassProps { volume: number; area: number; cog: V3; bbox: [V3, V3]; bodies?: number }
+export interface MassProps { volume: number; area: number; cog: V3; bbox: [V3, V3]; bodies?: number; bodyList?: { volume: number; cog: V3 }[] }
 export interface RegenResult {
   mesh: MeshData | null;
   /** Cuerpos de superficie (se muestran translúcidos) */

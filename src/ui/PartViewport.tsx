@@ -540,6 +540,11 @@ export default function PartViewport() {
       const d = s.dialog && 'draft' in s.dialog ? s.dialog.draft : null;
       const m = pickMesh();
       if (state.mesh && state.selFace >= 0 && state.selFace < state.mesh.faceGroups.length && s.selFacePlane && s.mode !== 'sketch' && !s.tool) overlayGroup.add(faceOverlay(state.mesh, state.selFace, css('--accent'), 0.35));
+      if (m && d && d.type === 'fillet' && d.f2f) {
+        for (const p of (d.faces ?? []) as V3[]) { const gi = faceGroupContaining(m, p); if (gi >= 0) overlayGroup.add(faceOverlay(m, gi, '#2f6fe0', 0.5)); }
+        for (const p of (d.faces2 ?? []) as V3[]) { const gi = faceGroupContaining(m, p); if (gi >= 0) overlayGroup.add(faceOverlay(m, gi, '#e07a2f', 0.5)); }
+      }
+      if (m && d && d.type === 'shell') for (const x of (d.faceT ?? []) as { p: V3 }[]) { const gi = faceGroupContaining(m, x.p); if (gi >= 0) overlayGroup.add(faceOverlay(m, gi, '#2fa05a', 0.5)); }
       if (m && d && (d.type === 'fillet' || d.type === 'chamfer')) {
         const sel = (d.edges as EdgeSel).points, selPts: number[] = [];
         if (d.edges.mode === 'picked') m.edgeGroups.forEach((_, gi) => { if (sel.some((p: V3) => groupMatches(gi, p))) selPts.push(...groupPts(gi)); });
@@ -1552,6 +1557,13 @@ export default function PartViewport() {
         s.updateDraft({ edges: { mode: 'picked', points: existing >= 0 ? pts.filter((_: V3, i: number) => i !== existing) : [...pts, p] } } as never);
         return;
       }
+      if (s.tool === 'pickEdges' && d && d.type === 'fillet' && d.f2f) {
+        const fh = faceHit(ev); if (!fh) return;
+        const key = d.pickB ? 'faces2' : 'faces', cur = (d[key] ?? []) as V3[];
+        const idx = cur.findIndex((p) => faceGroupContaining(fh.mesh, p) === fh.group);
+        s.updateDraft({ [key]: idx >= 0 ? cur.filter((_, i) => i !== idx) : [...cur, vArr(fh.point)] } as never);
+        return;
+      }
       if (s.tool === 'pickEdges' && d && (d.type === 'fillet' || d.type === 'chamfer')) {
         const hit = V.nearestEdge(ev, pickMesh()!, null, occluders());
         // clic en una cara plana (lejos de aristas): todas las aristas de esa cara
@@ -1729,6 +1741,14 @@ export default function PartViewport() {
         const fh = faceHit(ev); if (!fh) return;
         if (!fh.planar) { s.notify('La calcomanía va sobre una cara plana', 'info'); return; }
         s.updateDraft({ plane: planeOfFace(fh), center: vArr(fh.point) } as never);
+        return;
+      }
+      if (s.tool === 'pickFaces' && d && d.type === 'shell' && d.pickT) {
+        const fh = faceHit(ev); if (!fh) return;
+        const cur = (d.faceT ?? []) as { p: V3; t: string }[];
+        const idx = cur.findIndex((x) => faceGroupContaining(fh.mesh, x.p) === fh.group);
+        const t2 = (() => { const m = /^\s*([\d.,]+)/.exec(String(d.thickness)); return m ? `${Number(m[1].replace(',', '.')) * 2} mm` : '4 mm'; })();
+        s.updateDraft({ faceT: idx >= 0 ? cur.filter((_, i) => i !== idx) : [...cur, { p: vArr(fh.point), t: t2 }] } as never);
         return;
       }
       if (s.tool === 'pickFaces' && d && 'faces' in d) {

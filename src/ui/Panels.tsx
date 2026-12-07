@@ -329,7 +329,12 @@ function FeatureDialog() {
             <option value="Z">Paralelas a Z</option><option value="X">Paralelas a X</option><option value="Y">Paralelas a Y</option>
           </select>
         </Row>
-        {f.edges.mode === 'picked' && <div className="pick-info"><b>{f.edges.points.length}</b> arista(s) y <b>{(f.faces ?? []).length}</b> cara(s) seleccionadas: clic en una arista la añade; clic en una cara plana añade todas sus aristas{(f.edges.points.length > 0 || (f.faces ?? []).length > 0) && <button className="link" onClick={() => up({ edges: { mode: 'picked', points: [] }, faces: [] })}>Borrar</button>}</div>}
+        {f.type === 'fillet' && <label className="check" title="Empalma las aristas comunes entre un conjunto de caras A y otro B"><input type="checkbox" checked={!!f.f2f} onChange={(e) => up({ f2f: e.target.checked || undefined, edges: { mode: 'picked', points: [] }, faces: [], faces2: [] })} />Cara a cara (conjuntos A y B)</label>}
+        {f.type === 'fillet' && f.f2f && (<>
+          <Row label="Clic en cara"><Seg value={(f as { pickB?: boolean }).pickB ? 'b' : 'a'} onChange={(v) => up({ pickB: v === 'b' } as never)} options={[['a', `Conjunto A (${(f.faces ?? []).length})`], ['b', `Conjunto B (${(f.faces2 ?? []).length})`]]} /></Row>
+          <div className="pick-info">Se empalman las aristas comunes a una cara de A y una de B.{((f.faces ?? []).length > 0 || (f.faces2 ?? []).length > 0) && <button className="link" onClick={() => up({ faces: [], faces2: [] })}>Borrar</button>}</div>
+        </>)}
+        {f.edges.mode === 'picked' && !(f.type === 'fillet' && f.f2f) && <div className="pick-info"><b>{f.edges.points.length}</b> arista(s) y <b>{(f.faces ?? []).length}</b> cara(s) seleccionadas: clic en una arista la añade; clic en una cara plana añade todas sus aristas{(f.edges.points.length > 0 || (f.faces ?? []).length > 0) && <button className="link" onClick={() => up({ edges: { mode: 'picked', points: [] }, faces: [] })}>Borrar</button>}</div>}
         {f.type === 'fillet' && <label className="check"><input type="checkbox" checked={!!f.radius2} onChange={(e) => up({ radius2: e.target.checked ? f.radius : undefined })} />Radio variable (del inicio al final de cada arista)</label>}
         {f.type === 'fillet' && f.radius2 && <Row label="Radio final"><Expr value={f.radius2} live onCommit={(v) => up({ radius2: v })} /></Row>}
       </>)}
@@ -438,7 +443,12 @@ function FeatureDialog() {
       </>)}
       {f.type === 'shell' && (<>
         <Row label="Espesor"><Expr value={f.thickness} live autoFocus onCommit={(v) => up({ thickness: v })} /></Row>
+        <Row label="Clic en cara"><Seg value={(f as { pickT?: boolean }).pickT ? 't' : 'r'} onChange={(v) => up({ pickT: v === 't' } as never)} options={[['r', 'Eliminar'], ['t', 'Espesor distinto']]} /></Row>
         <div className="pick-info"><b>{f.faces.length}</b> cara(s) a eliminar{f.faces.length > 0 && <button className="link" onClick={() => up({ faces: [] })}>Borrar</button>}</div>
+        {(f.faceT ?? []).map((x, i) => (
+          <Row key={i} label={`Cara ${i + 1}`}><Expr value={x.t} live onCommit={(v) => up({ faceT: (f.faceT ?? []).map((y, k) => (k === i ? { ...y, t: v } : y)) })} /><button className="link" title="Quitar" onClick={() => up({ faceT: (f.faceT ?? []).filter((_, k) => k !== i) })}>✕</button></Row>
+        ))}
+        {(f as { pickT?: boolean }).pickT && <div className="pick-info">Clic en una cara para darle otro espesor (se añade con el doble del espesor general; cámbialo en la lista).</div>}
       </>)}
       {f.type === 'workplane' && (<>
         <Row label="Plano base"><PlanePick value={f.base} onChange={(p) => up({ base: p })} exclude={f.id} /></Row>
@@ -450,13 +460,21 @@ function FeatureDialog() {
         <div className="chips">
           {closedSks.map((k) => { const on = f.sections.includes(k.id); return <button key={k.id} className={`chip ${on ? 'on' : ''}`} onClick={() => up({ sections: on ? f.sections.filter((i) => i !== k.id) : [...f.sections, k.id] })}>{on ? `${f.sections.indexOf(k.id) + 1}. ` : ''}{k.name}</button>; })}
         </div>
-        <label className="check"><input type="checkbox" checked={f.ruled} onChange={(e) => up({ ruled: e.target.checked })} />Superficie reglada (caras planas entre secciones)</label>
+        <label className="check"><input type="checkbox" checked={f.ruled} disabled={!!(f.rail || f.center)} onChange={(e) => up({ ruled: e.target.checked })} />Superficie reglada (caras planas entre secciones)</label>
+        {(() => { const paths = [...sketches.filter((x) => !f.sections.includes(x.id) && x.entities.some((e) => e.type === 'line' || e.type === 'arc' || e.type === 'spline')), ...sk3]; return (<>
+          <Row label="Curva guía"><select value={f.rail ?? ''} onChange={(e) => up({ rail: e.target.value || undefined })}><option value="">— ninguna —</option>{paths.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></Row>
+          <Row label="Línea central"><select value={f.center ?? ''} onChange={(e) => up({ center: e.target.value || undefined })}><option value="">— automática —</option>{paths.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></Row>
+          {(f.rail || f.center) && <div className="pick-info">Las secciones se unen a lo largo de la línea central{f.center ? '' : ' (por los centros de las secciones)'}{f.rail ? ' y el borde de cada sección sigue la curva guía, que debe tocar las secciones' : ''}.</div>}
+        </>); })()}
         <Row label="Operación">{opSeg(f.op)}</Row>
       </>)}
       {f.type === 'sweep' && (<>
         <Row label="Perfil">{skSel(f.profile, 'profile')}</Row>
         <Row label="Trayectoria">{skSel(f.path, 'path', [...sketches.filter((x) => x.entities.some((e) => e.type === 'line' || e.type === 'arc' || e.type === 'spline')), ...sk3])}</Row>
         <div className="pick-info">Trayectoria: líneas y arcos encadenados de otro boceto, empezando junto al perfil.</div>
+        <Row label="Torsión"><Expr value={f.twist ?? '0 deg'} unit="deg" live onCommit={(v) => up({ twist: v === '0 deg' || v === '0' ? undefined : v })} /></Row>
+        <Row label="Escala final"><Expr value={f.scale ?? '1'} unit="" live onCommit={(v) => up({ scale: v === '1' ? undefined : v })} /></Row>
+        {(f.twist || f.scale) && <div className="pick-info">Con torsión o escala el perfil gira y cambia de tamaño de forma lineal a lo largo de la trayectoria (secciones intermedias solevadas).</div>}
         <Row label="Operación">{opSeg(f.op)}</Row>
       </>)}
       {f.type === 'surf_extrude' && (<>

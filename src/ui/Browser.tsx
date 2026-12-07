@@ -19,7 +19,7 @@ const ICON: Record<Feature['type'], string> = {
   sm_face: 'smface', sm_flange: 'smflange', rib: 'rib', coil: 'coil', split: 'split', draft: 'draft', thicken: 'thicken',
   thread: 'thread', workaxis: 'axis', workpoint: 'point',
   sketch3d: 'sketch3d', surf_extrude: 'surfext', surf_revolve: 'surfrev', surf_loft: 'surfloft', surf_patch: 'patch', stitch: 'stitch', sm_loft: 'smloft',
-  combine: 'combine', movebody: 'move', derive: 'derive', pathpattern: 'pathpattern', sm_contour: 'smcontour', sm_punch: 'punch', sm_roll: 'smroll', sm_bend: 'smbend', sm_fold: 'smfold', sm_seam: 'smseam', sm_rip: 'smrip', sm_unfold: 'smunfold', sm_refold: 'smrefold', sm_mark: 'smmark', skpattern: 'skpattern', slot: 'slot', direct: 'direct', delface: 'delface', finish: 'finishf', decal: 'decal', unwrap: 'unwrap', ruled: 'ruled', surftrim: 'surftrim', surfextend: 'surfextend', sculpt: 'sculpt', replaceface: 'replaceface', repair: 'repair', ffbox: 'ffbox', ffface: 'ffface', simplify: 'simplify', meshref: 'meshfit', meshface: 'patch', pointcloud: 'cloud', mold: 'mold',
+  combine: 'combine', movebody: 'move', derive: 'derive', pathpattern: 'pathpattern', sm_contour: 'smcontour', sm_punch: 'punch', sm_roll: 'smroll', sm_bend: 'smbend', sm_fold: 'smfold', sm_seam: 'smseam', sm_rip: 'smrip', sm_unfold: 'smunfold', sm_refold: 'smrefold', sm_mark: 'smmark', skpattern: 'skpattern', slot: 'slot', direct: 'direct', delface: 'delface', finish: 'finishf', decal: 'decal', unwrap: 'unwrap', ruled: 'ruled', surftrim: 'surftrim', surfextend: 'surfextend', sculpt: 'sculpt', replaceface: 'replaceface', repair: 'repair', ffbox: 'ffbox', ffface: 'ffface', simplify: 'simplify', meshref: 'meshfit', meshface: 'patch', pointcloud: 'cloud', mold: 'mold', delbody: 'delface',
 };
 
 type Menu = { x: number; y: number; items: { label: string; danger?: boolean; run: () => void }[] } | null;
@@ -167,6 +167,29 @@ function PartTree({ setMenu }: { setMenu: (m: Menu) => void }) {
         );
       })}
     </Folder>
+    {(s.result?.props?.bodies ?? 1) > 1 && (() => {
+      const bl = s.result?.props?.bodyList ?? [], hid = new Set(s.doc.bodyHide ?? []), n = s.result?.props?.bodies ?? bl.length;
+      const nameOf = (i: number) => s.doc.bodyNames?.[i] ?? `Sólido ${i + 1}`;
+      return (
+        <Folder icon="combine" label="Cuerpos sólidos" count={n} defaultOpen>
+          {Array.from({ length: n }, (_, i) => (
+            <div key={'b' + i} className={`tree-row ${hid.has(i) ? 'supp' : ''}`} style={{ paddingLeft: 26 }} data-body={i}
+              onContextMenu={(ev) => { ev.preventDefault(); setMenu({ x: ev.clientX, y: ev.clientY, items: [
+                { label: hid.has(i) ? 'Mostrar' : 'Ocultar', run: () => { if (!hid.has(i) && hid.size + 1 >= n) { s.notify('Debe quedar al menos un cuerpo visible', 'info'); return; } s.commit((d) => { const h = new Set(d.bodyHide ?? []); if (h.has(i)) h.delete(i); else h.add(i); d.bodyHide = h.size ? [...h].sort() : undefined; }); } },
+                { label: 'Mostrar solo este', run: () => s.commit((d) => { d.bodyHide = Array.from({ length: n }, (_, k) => k).filter((k) => k !== i); }) },
+                { label: 'Mostrar todos', run: () => s.commit((d) => { d.bodyHide = undefined; }) },
+                { label: 'Renombrar…', run: () => { const t = prompt('Nombre del cuerpo', nameOf(i))?.trim(); if (t) s.commit((d) => { d.bodyNames = { ...(d.bodyNames ?? {}), [i]: t }; }); } },
+                { label: 'Nueva pieza con este cuerpo', run: () => partActions.bodyToPart(i) },
+                { label: 'Crear componentes (todos los cuerpos)', run: () => partActions.makeComponents() },
+                { label: '-', run: () => {} },
+                { label: 'Eliminar cuerpo', danger: true, run: () => s.commit((d) => { d.features.push({ id: uid('f'), name: `Eliminar ${nameOf(i)}`, type: 'delbody', bodies: [i] }); d.bodyHide = undefined; }) },
+              ] }); }}>
+              <Icon name="extrude" size={15} /><span className="tree-name">{nameOf(i)}</span>
+              <span className="tree-count">{hid.has(i) ? 'oculto' : bl[i] ? `${(Math.round(bl[i].volume / 100) / 10).toString().replace('.', ',')} cm³` : ''}</span>
+            </div>
+          ))}
+        </Folder>);
+    })()}
     {s.doc.sheet && <div className="tree-row" style={{ paddingLeft: 10 }} onDoubleClick={() => s.open({ kind: 'sheetstyle' })}><Icon name="style" size={16} /><span className="tree-name">Chapa: t = {sheetT(s.doc)}</span></div>}
     {s.doc.sheet?.flat && <>
       <div className={`tree-row ${!s.flatView ? 'sel' : ''}`} style={{ paddingLeft: 10, fontWeight: !s.flatView ? 600 : undefined }} title="Clic: ver el modelo plegado" onClick={() => useStore.setState({ flatView: false })}><Icon name="smrefold" size={16} /><span className="tree-name">Modelo plegado</span></div>

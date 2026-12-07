@@ -124,6 +124,17 @@ export const partActions = {
     S().commitAsm((a) => { ids.forEach((pid, i) => a.occurrences.push({ id: uid('o'), name: `${base}-${i + 1}:1`, part: pid, xf: { ...IDENTITY, pos: [0, 0, 0], quat: [0, 0, 0, 1] }, grounded: true })); });
     S().notify(`${n} componentes creados en un ensamblaje nuevo`);
   },
+  /** Multicuerpo: pieza nueva (derivada) con un solo cuerpo */
+  bodyToPart: (i: number) => {
+    const s = S();
+    const src = s.doc, srcName = s.fileName, base = srcName.replace(/\.i3p$/i, '');
+    const nm = src.bodyNames?.[i] ?? `Sólido ${i + 1}`;
+    const nd = newDoc();
+    nd.iProperties = { ...src.iProperties, partNumber: `${src.iProperties.partNumber}-${i + 1}`, description: `${src.iProperties.description || src.iProperties.partNumber} · ${nm}` };
+    nd.features = [{ id: uid('f'), name: nm, type: 'derive', source: s.active, sourceName: srcName, doc: structuredClone({ ...src, bodyHide: undefined }), scale: '1', mirror: '', op: 'join', body: i }];
+    s.addDocument('part', nd, `${base}-${i + 1}.i3p`, true);
+    S().notify(`${nm}: pieza nueva creada`);
+  },
   /** SCU: punto, tres planos y tres ejes de trabajo de un sistema de coordenadas de usuario */
   addUcs: (o: V3, rz: number, rx: number) => {
     const s = S();

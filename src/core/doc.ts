@@ -62,7 +62,7 @@ export interface ExtrudeF extends FBase {
 }
 export interface RevolveF extends FBase { type: 'revolve'; profile: string; axis: string; angle: string; op: BoolOp }
 /** Empalme: aristas elegidas, caras planas (todas sus aristas) o todas; radio variable con «radius2» (radio final) */
-export interface FilletF extends FBase { type: 'fillet'; radius: string; edges: EdgeSel; faces?: V3[]; radius2?: string }
+export interface FilletF extends FBase { type: 'fillet'; radius: string; edges: EdgeSel; faces?: V3[]; radius2?: string; /** empalme cara a cara: aristas comunes entre el conjunto de caras A (faces) y el B (faces2) */ f2f?: boolean; faces2?: V3[] }
 export interface ChamferF extends FBase { type: 'chamfer'; distance: string; edges: EdgeSel; faces?: V3[] }
 export interface ImportF extends FBase { type: 'import'; fileName: string; step: string }
 export type HoleKind = import('./holes').HoleType;
@@ -94,10 +94,10 @@ export interface PatternF extends FBase {
   axis: AxisName | string; count: string; angle: string;
 }
 export interface MirrorF extends FBase { type: 'mirror'; features: string[]; plane: StdPlane }
-export interface ShellF extends FBase { type: 'shell'; thickness: string; faces: V3[] }
+export interface ShellF extends FBase { type: 'shell'; thickness: string; faces: V3[]; /** espesor distinto por cara (punto de la cara + espesor) */ faceT?: { p: V3; t: string }[] }
 export interface WorkPlaneF extends FBase { type: 'workplane'; base: PlaneRef; offset: string; angle: string }
-export interface LoftF extends FBase { type: 'loft'; sections: string[]; ruled: boolean; op: BoolOp }
-export interface SweepF extends FBase { type: 'sweep'; profile: string; path: string; op: BoolOp; /** unión entre tramos rectos de la trayectoria: redondeada o a inglete */ transition?: 'round' | 'right' }
+export interface LoftF extends FBase { type: 'loft'; sections: string[]; ruled: boolean; op: BoolOp; /** curva guía (carril): boceto o boceto 3D que toca las secciones */ rail?: string; /** línea central (boceto o boceto 3D) */ center?: string }
+export interface SweepF extends FBase { type: 'sweep'; profile: string; path: string; op: BoolOp; /** unión entre tramos rectos de la trayectoria: redondeada o a inglete */ transition?: 'round' | 'right'; /** torsión total (°) a lo largo de la trayectoria */ twist?: string; /** escala del perfil al final (1 = igual) */ scale?: string }
 export interface SmFaceF extends FBase { type: 'sm_face'; profile: string }
 export type E3 = [string, string, string];
 export interface RibF extends FBase { type: 'rib'; profile: string; thickness: string; depth: string; flip: boolean; op: BoolOp }
@@ -199,12 +199,14 @@ export interface PointCloudF extends FBase { type: 'pointcloud'; fileName: strin
 export interface MoldF extends FBase { type: 'mold'; source: string; sourceName: string; doc: PartDoc | null; shrink: string; margin: string; plane: 'XY' | 'XZ' | 'YZ' }
 /** Patrón controlado por boceto: copia las operaciones en cada punto del boceto (el primero es la base) */
 export interface SkPatternF extends FBase { type: 'skpattern'; features: string[]; sketch: string }
+/** Eliminar o conservar cuerpos (multicuerpo): índices de cuerpo (0, 1…) en ese punto del historial */
+export interface DelBodyF extends FBase { type: 'delbody'; bodies: number[]; keep?: boolean }
 export type Feature = SketchF | ExtrudeF | RevolveF | FilletF | ChamferF | ImportF | HoleF | PatternF | MirrorF | ShellF
   | WorkPlaneF | LoftF | SweepF | SmFaceF | SmFlangeF | RibF | CoilF | SplitF | DraftF | ThickenF | ThreadF | WorkAxisF | WorkPointF
   | CombineF | MoveBodyF | DeriveF | PathPatternF | SmContourF | SmPunchF
   | Sketch3dF | SurfExtrudeF | SurfRevolveF | SurfLoftF | SurfPatchF | StitchF | SmLoftF
   | SmRollF | SmBendF | SmFoldF | SmSeamF | SmRipF | SmUnfoldF | SmRefoldF | SmMarkF | SkPatternF
-  | SlotF | DirectF | DelFaceF | FinishF | DecalF | UnwrapF | RuledF | SurfTrimF | SurfExtendF | SculptF | ReplaceFaceF | RepairF | FfBoxF | FfFaceF | SimplifyF | MeshRefF | MeshFaceF | PointCloudF | MoldF;
+  | SlotF | DirectF | DelFaceF | FinishF | DecalF | UnwrapF | RuledF | SurfTrimF | SurfExtendF | SculptF | ReplaceFaceF | RepairF | FfBoxF | FfFaceF | SimplifyF | MeshRefF | MeshFaceF | PointCloudF | MoldF | DelBodyF;
 export type FeatureType = Feature['type'];
 
 export interface IProps {
@@ -237,6 +239,9 @@ export interface PartDoc {
   tolStacks?: import('./pmi').TolStack[];
   /** Reglas (automatización): código que se ejecuta a mano o con eventos */
   rules?: import('./pmi').Rule[];
+  /** Multicuerpo: cuerpos ocultos (índices) y nombres */
+  bodyHide?: number[];
+  bodyNames?: Record<number, string>;
   /** Aspecto de la pieza (sustituye al color del material) */
   appearance?: { color: string; opacity: number; metal: number; rough: number };
   /** Configuración del documento */
@@ -575,7 +580,7 @@ export const FEATURE_NAMES: Record<FeatureType, string> = {
   combine: 'Combinar', movebody: 'Mover cuerpo', derive: 'Pieza derivada', pathpattern: 'Patrón por trayectoria', sm_contour: 'Pestaña de contorno', sm_punch: 'Punzonado',
   sketch3d: 'Boceto 3D', surf_extrude: 'Superficie extruida', surf_revolve: 'Superficie de revolución', surf_loft: 'Superficie solevada', surf_patch: 'Parche', stitch: 'Coser', sm_loft: 'Pestaña solevada',
   sm_roll: 'Rodillo de contorno', sm_bend: 'Pliegue', sm_fold: 'Plegado', sm_seam: 'Costura de esquina', sm_rip: 'Rasgadura', sm_unfold: 'Desplegar', sm_refold: 'Volver a plegar', sm_mark: 'Marca', skpattern: 'Patrón de boceto',
-  slot: 'Ranura', direct: 'Directa', delface: 'Eliminar cara', finish: 'Acabado', decal: 'Calcomanía', unwrap: 'Desenrollado', ruled: 'Superficie reglada', surftrim: 'Recorte', surfextend: 'Alargamiento', sculpt: 'Esculpido', replaceface: 'Sustitución de cara', repair: 'Reparación', ffbox: 'Forma libre', ffface: 'Cara libre', simplify: 'Simplificación', meshref: 'Malla', meshface: 'Cara ajustada', pointcloud: 'Nube de puntos', mold: 'Molde',
+  slot: 'Ranura', direct: 'Directa', delface: 'Eliminar cara', finish: 'Acabado', decal: 'Calcomanía', unwrap: 'Desenrollado', ruled: 'Superficie reglada', surftrim: 'Recorte', surfextend: 'Alargamiento', sculpt: 'Esculpido', replaceface: 'Sustitución de cara', repair: 'Reparación', ffbox: 'Forma libre', ffface: 'Cara libre', simplify: 'Simplificación', meshref: 'Malla', meshface: 'Cara ajustada', pointcloud: 'Nube de puntos', mold: 'Molde', delbody: 'Eliminar cuerpo',
 };
 
 export const OP_NAMES: Record<BoolOp, string> = { join: 'Unir', cut: 'Cortar', intersect: 'Intersección', new: 'Nuevo sólido' };

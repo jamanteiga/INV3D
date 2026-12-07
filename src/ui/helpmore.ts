@@ -416,7 +416,21 @@ Clic derecho en el 3D: alrededor del cursor salen 8 órdenes del contexto y **Re
 ## Cotas en el 3D
 En una pieza, pulsa una cara de una operación (extrusión, revolución, empalme, chaflán, vaciado, taladro, engrosar, nervio): aparece su cota principal en un cuadro editable; *Intro* aplica. En la tapa de una extrusión sale una **flecha naranja**: arrástrala para cambiar la distancia (Mayús = sin redondeo).
 ` },
+  { id: 'partadv', group: 'Modelado', title: 'Pieza: guía, torsión, multicuerpo, vaciado y empalme cara a cara', body: `
+## Solevación con curva guía o línea central
+*Modelo 3D › Solevación*: además de las secciones, **Curva guía** (boceto o boceto 3D que toca el borde de las secciones) y **Línea central**. Con línea central las secciones se unen a lo largo de ella; con curva guía el tamaño de las secciones intermedias sigue a la guía (se escalan hasta tocarla).
+## Barrido con torsión y escala
+*Modelo 3D › Barrido*: **Torsión** (grados totales a lo largo de la trayectoria) y **Escala final** (1 = igual, 0,5 = la mitad). El perfil gira y cambia de tamaño de forma lineal.
+## Multicuerpo
+Con *Operación › Nuevo* (extrusión, revolución, barrido…) la pieza tiene varios cuerpos. En el árbol aparece **Cuerpos sólidos (n)** con el volumen de cada uno; clic derecho: *Ocultar / Mostrar*, *Mostrar solo este*, *Renombrar*, **Nueva pieza con este cuerpo**, *Crear componentes* (una pieza por cuerpo y un ensamblaje) y **Eliminar cuerpo** (operación en el historial). *Combinar* une, resta o interseca cuerpos.
+## Vaciado con espesor por cara
+*Modelo 3D › Vaciado*: *Clic en cara › Espesor distinto* y pulsa las caras que van con otro espesor; cada una sale en la lista con su valor editable (por defecto el doble del general). Las caras a eliminar se eligen con *Clic en cara › Eliminar*.
+## Empalme cara a cara
+*Modelo 3D › Empalme* › **Cara a cara (conjuntos A y B)**: pulsa las caras del conjunto A (azul) y, con *Conjunto B*, las del B (naranja); se empalman todas las aristas comunes entre una cara de A y una de B. El núcleo geométrico no admite retroceso (setback) en las esquinas: los vértices se resuelven con el empalme de esquina estándar.
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.78
+- **Pieza**: solevación con **curva guía** y **línea central**, barrido con **torsión** y **escala**, carpeta **Cuerpos sólidos** (ocultar, eliminar, pieza nueva por cuerpo), **vaciado con espesor por cara** y **empalme cara a cara**. Ver [[partadv|Pieza: guía, torsión, multicuerpo…]].
 ## 0.77
 - **Ensamblaje**: restricciones de **anchura**, **leva** y **trayectoria**, **límites** en coincidir/al ras/ángulo, **Alt + arrastrar** (restricción inteligente), **subensamblajes flexibles** y **modo ensamblaje grande**. Ver [[asmadv|Restricciones avanzadas y ensamblajes grandes]].
 ## 0.76
@@ -489,7 +503,8 @@ export const TIPS: Record<string, string> = {
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
-  whatsnew: 'Lo último: anchura, leva, trayectoria, Alt+arrastrar, subensamblajes flexibles y ensamblaje grande.',
+  whatsnew: 'Lo último: solevación con guía, barrido con torsión, multicuerpo, vaciado por cara y empalme cara a cara.',
+  partadv: 'Guía y línea central, torsión, cuerpos, vaciado por cara y empalme cara a cara.',
   asmadv: 'Anchura, leva, trayectoria, límites, Alt+arrastrar, flexibles y LOD.',
   quick: 'Espacio, Ctrl+K, clic derecho radial y cotas 3D.',
   insulate: 'Asociado a cada pieza: se rehace solo al cambiar el tendido. Las piezas preaisladas se omiten.',

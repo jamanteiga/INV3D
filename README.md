@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.77.0
+## Versión 0.78.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,13 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.78** — pieza
+- **Solevación con curva guía y línea central** (Modelo 3D › Solevación): con línea central las secciones se unen a lo largo de ella; con curva guía el tamaño de las secciones intermedias sigue a la guía.
+- **Barrido con torsión y escala final** (Modelo 3D › Barrido).
+- **Multicuerpo**: carpeta *Cuerpos sólidos* en el árbol con volumen por cuerpo; ocultar/mostrar, mostrar solo uno, renombrar, **pieza nueva con un cuerpo**, crear componentes y **Eliminar cuerpo** (operación del historial).
+- **Vaciado con espesor distinto por cara** (Modelo 3D › Vaciado › Clic en cara › Espesor distinto).
+- **Empalme cara a cara** (Modelo 3D › Empalme › Cara a cara): aristas comunes entre dos conjuntos de caras.
 
 **Novedades 0.77** — ensamblaje avanzado
 - **Restricciones nuevas** (Ensamblar › Restringir › *Avanzadas*): **Anchura** (dos caras de cada componente; planos medios coincidentes), **Leva** (superficie de leva muestreada y seguidor plano o de rodillo, siempre en contacto) y **Trayectoria** (arista con sus tangentes o líneas de esqueleto unidas; posición libre o conducida en mm; *Conducir* la anima).
@@ -558,6 +565,7 @@ Visualización nítida: supermuestreo en monitores 1x, aristas con grosor real e
 - La carpeta de trabajo necesita Chrome o Edge en escritorio abriendo la web directamente; el navegador pide un clic de «Reconectar» en cada sesión.
 - Desarrollo de chapa: no se desarrollan el pliegue entre caras ni una segunda cara base; el rodillo con tramos cónicos se desarrolla aproximado (radio neutro medio). Al volver a plegar, los cortes que cruzan una zona de pliegue no se aplican en ella.
 - Uniones: el origen es el centro de la cara elegida (o el eje del cilindro).
+- Empalme: sin retroceso (setback) en esquinas; el empalme cara a cara necesita caras contiguas. La curva guía de la solevación escala las secciones (no las deforma).
 - Subensamblajes flexibles: solo se mueven sus piezas directas; un subensamblaje dentro de uno flexible se mueve como bloque.
 
 ## Desarrollo
