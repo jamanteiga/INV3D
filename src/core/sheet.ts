@@ -777,7 +777,18 @@ function finishSheet(P: Prim[], _drw: DrawingDoc, bom: SheetInput['bom']): Prim[
 }
 
 // ---------- Tablas (taladros, revisiones, pliegues) ----------
+/** Datos externos para las tablas (lista de cortes de la estructura del ensamblaje de la vista) */
+export const sheetHooks: { cutList?: (source: string) => import('./cutlist').CutRow[] | null } = {};
 export function tableData(drw: DrawingDoc, proj: (v: DView) => ProjData | null, tb: { kind: string; view?: string }): { title: string; cols: number[]; rows: string[][]; extra: Prim[] } | null {
+  if (tb.kind === 'cut') {
+    const v = drw.views.find((x) => x.id === tb.view); if (!v) return null;
+    const rows = sheetHooks.cutList?.(v.source); if (!rows) return null;
+    const ang = (a: number) => (a > 0.05 ? `${fmt(a, 1)}°` : '0°');
+    const tot = rows.reduce((t, r) => t + r.mass, 0);
+    return { title: 'LISTA DE CORTES', cols: [10, 10, 32, 22, 22, 14, 14, 30, 18], rows: [['Elem.', 'Cant.', 'Perfil', 'L eje', 'L máx.', 'Áng. 1', 'Áng. 2', 'Material', 'Masa kg'],
+      ...rows.map((r) => [String(r.item), String(r.qty), r.profile, fmt(r.lAxis, 1), fmt(r.lMax, 1), ang(r.a1), ang(r.a2), r.material, fmt(r.mass, 2)]),
+      ['', String(rows.reduce((t, r) => t + r.qty, 0)), 'TOTAL', '', '', '', '', '', fmt(tot, 2)]], extra: [] };
+  }
   if (tb.kind === 'rev') {
     const revs = drw.revisions ?? [];
     return { title: 'REVISIONES', cols: [12, 78, 24, 26], rows: [['Rev.', 'Descripción', 'Fecha', 'Aprobado'], ...revs.map((r) => [r.rev, r.desc, r.date, r.by])], extra: [] };

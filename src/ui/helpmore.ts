@@ -428,7 +428,17 @@ Con *Operación › Nuevo* (extrusión, revolución, barrido…) la pieza tiene 
 ## Empalme cara a cara
 *Modelo 3D › Empalme* › **Cara a cara (conjuntos A y B)**: pulsa las caras del conjunto A (azul) y, con *Conjunto B*, las del B (naranja); se empalman todas las aristas comunes entre una cara de A y una de B. El núcleo geométrico no admite retroceso (setback) en las esquinas: los vértices se resuelven con el empalme de esquina estándar.
 ` },
+  { id: 'drwauto', group: 'Planos', title: 'Cotas automáticas, lista de cortes y vistas explosionadas', body: `
+## Cotas automáticas
+Selecciona una vista ortogonal y pulsa *Anotar › Cota › **Cotas automáticas*** (o el botón en las propiedades de la vista). Se acotan: las **medidas totales**, la **posición de los taladros** desde la esquina inferior izquierda (en línea base, abajo y a la izquierda), los **diámetros** (con el número de taladros iguales, p. ej. *4×Ø10*) y los **radios** distintos. Al repetir se sustituyen las cotas automáticas de esa vista; cada cota se puede mover o borrar.
+## Lista de cortes (estructura)
+En un plano de un ensamblaje con perfiles de estructura: *Anotar › Tabla › **Lista de cortes***. Agrupa las barras iguales y da cantidad, perfil, **L eje** (por la línea del perfil), **L máx.** (punta larga de ingletes y recortes), **ángulos de corte**, material, masa y totales. Se actualiza sola al cambiar la estructura.
+## Vista explosionada
+En las propiedades de una vista de ensamblaje, casilla **Vista explosionada**: el ensamblaje se dibuja con los desplazamientos del explosionado de la *Presentación* (automático o manual). Los globos y la lista de piezas siguen funcionando.
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.79
+- **Planos**: **cotas automáticas**, **lista de cortes** de estructura y **vistas explosionadas**. Ver [[drwauto|Cotas automáticas, lista de cortes y vistas explosionadas]].
 ## 0.78
 - **Pieza**: solevación con **curva guía** y **línea central**, barrido con **torsión** y **escala**, carpeta **Cuerpos sólidos** (ocultar, eliminar, pieza nueva por cuerpo), **vaciado con espesor por cara** y **empalme cara a cara**. Ver [[partadv|Pieza: guía, torsión, multicuerpo…]].
 ## 0.77
@@ -503,7 +513,8 @@ export const TIPS: Record<string, string> = {
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
-  whatsnew: 'Lo último: solevación con guía, barrido con torsión, multicuerpo, vaciado por cara y empalme cara a cara.',
+  whatsnew: 'Lo último: cotas automáticas, lista de cortes y vistas explosionadas en los planos.',
+  drwauto: 'Cotas automáticas, lista de cortes y vista explosionada.',
   partadv: 'Guía y línea central, torsión, cuerpos, vaciado por cara y empalme cara a cara.',
   asmadv: 'Anchura, leva, trayectoria, límites, Alt+arrastrar, flexibles y LOD.',
   quick: 'Espacio, Ctrl+K, clic derecho radial y cotas 3D.',

@@ -13,7 +13,8 @@ import type { AsmDoc } from '../core/asm';
 import { fmt } from '../core/expr';
 import { bomRows } from './bom';
 import { modelDims, refreshModelDims, holeNotes, type ModelDim } from '../core/retrieve';
-import { buildSheet, sheetParts, dimGeometry, geomOf, detectCircles, chainSegments, breakMap, tbHeight, BREAK_GAP, type ProjData, type Prim, type ViewGeom } from '../core/sheet';
+import { cutList } from '../core/cutlist';
+import { buildSheet, sheetHooks, sheetParts, dimGeometry, geomOf, detectCircles, chainSegments, breakMap, tbHeight, BREAK_GAP, type ProjData, type Prim, type ViewGeom } from '../core/sheet';
 
 export type { ProjData };
 const projStore = new WeakMap<object, Map<string, Promise<ProjData>>>();
@@ -48,6 +49,23 @@ export function viewCamera(v: DView): { toward: V3; x: V3; up: V3 } {
   return { toward, x: cam.x, up: v3.cross(toward, cam.x) };
 }
 
+// Lista de cortes: estructura del ensamblaje de la vista
+sheetHooks.cutList = (source: string) => {
+  const d = useStore.getState().docData(source) as AsmDoc | null;
+  if (!d || d.format !== 'inv3d.assembly' || !(d.frames ?? []).length) return null;
+  return cutList(d, (x: string) => { try { return makeEval([])(x); } catch { return NaN; } });
+};
+/** Ensamblaje explosionado: posiciones resueltas + desplazamientos de la presentación (sin restricciones) */
+const explodedCache = new WeakMap<object, AsmDoc>();
+function exploded(s: State, a: AsmDoc): AsmDoc {
+  let r = explodedCache.get(a); if (r) return r;
+  const get = docGetter(s), ev = (x: string) => { try { return makeEval([])(x); } catch { return NaN; } };
+  let sol: Record<string, import('../core/asm').Xform> = {};
+  try { sol = solveAssembly(normalizeAsm(a, get, ev), ev).xf; } catch { /* */ }
+  const ex = a.explode ?? {};
+  r = { ...a, joints: [], motions: [], occurrences: a.occurrences.map((o) => { const x = sol[o.id] ?? o.xf, k = ex[(o as { sub?: string }).sub ?? o.id] ?? [0, 0, 0]; return { ...o, xf: { pos: [x.pos[0] + k[0], x.pos[1] + k[1], x.pos[2] + k[2]] as V3, quat: x.quat } }; }) };
+  explodedCache.set(a, r); return r;
+}
 const insFreeCache = new WeakMap<object, import('../core/asm').AsmDoc>();
 function insFree(a: import('../core/asm').AsmDoc) { let r = insFreeCache.get(a); if (!r) { r = { ...a, occurrences: a.occurrences.filter((o) => o.tag !== 'insulation') }; insFreeCache.set(a, r); } return r; }
 export function getProjection(s: State, v: DView): Promise<ProjData> | null {
@@ -55,7 +73,8 @@ export function getProjection(s: State, v: DView): Promise<ProjData> | null {
   const src0 = sourceFor(s, v.source);
   if (!src0) return null;
   // el aislamiento no se dibuja salvo que la vista lo pida (como en el 3D con el aislamiento oculto)
-  const src = src0.kind === 'asm' && !v.showIns && src0.asm.occurrences.some((o) => o.tag === 'insulation') ? { ...src0, asm: insFree(src0.asm) } : src0;
+  let src = src0.kind === 'asm' && !v.showIns && src0.asm.occurrences.some((o) => o.tag === 'insulation') ? { ...src0, asm: insFree(src0.asm) } : src0;
+  if (src.kind === 'asm' && v.exploded) src = { ...src, asm: exploded(s, src.asm) };
   const key = src.kind === 'part' ? src.doc : src.asm;
   let m = projStore.get(key);
   if (!m) { m = new Map(); projStore.set(key, m); }

@@ -495,7 +495,7 @@ function DrwTree({ setMenu }: { setMenu: (m: Menu) => void }) {
           ))}
           {(s.drw.tables ?? []).map((t) => (
             <div key={t.id} className={`tree-row ${s.selItem === t.id ? 'sel' : ''}`} style={{ paddingLeft: 30 }} onClick={() => s.set({ selItem: t.id })}>
-              <Icon name={t.kind === 'rev' ? 'revtable' : 'holetable'} size={15} /><span className="tree-name">{t.kind === 'hole' ? 'Tabla de taladros' : t.kind === 'bend' ? 'Tabla de pliegues' : 'Tabla de revisiones'}</span>
+              <Icon name={t.kind === 'rev' ? 'revtable' : 'holetable'} size={15} /><span className="tree-name">{t.kind === 'hole' ? 'Tabla de taladros' : t.kind === 'bend' ? 'Tabla de pliegues' : t.kind === 'cut' ? 'Lista de cortes' : 'Tabla de revisiones'}</span>
             </div>
           ))}
           {s.drw.dims.length > 0 && <div className="tree-row" style={{ paddingLeft: 30 }}><Icon name="dim" size={15} /><span className="tree-name">Cotas</span><span className="tree-count">{s.drw.dims.length}</span></div>}

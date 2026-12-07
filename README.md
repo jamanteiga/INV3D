@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.78.0
+## Versión 0.79.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.79** — planos
+- **Cotas automáticas** (Anotar › Cota › *Cotas automáticas*, o en las propiedades de la vista): totales, posición de taladros en línea base desde la esquina inferior izquierda, diámetros con número de taladros iguales (*4×Ø10*) y radios; al repetir se sustituyen.
+- **Lista de cortes** de estructura (Anotar › Tabla › *Lista de cortes*): barras agrupadas con cantidad, perfil, longitud por el eje y de punta larga, ángulos de corte, material, masa y totales.
+- **Vistas explosionadas** (propiedades de la vista de ensamblaje › *Vista explosionada*): con los desplazamientos de la presentación.
 
 **Novedades 0.78** — pieza
 - **Solevación con curva guía y línea central** (Modelo 3D › Solevación): con línea central las secciones se unen a lo largo de ella; con curva guía el tamaño de las secciones intermedias sigue a la guía.

@@ -754,6 +754,7 @@ export default function Ribbon() {
           <Group label="Cota">
             <Big icon="dim" label="Cota" kbd="D" active={tool === 'drwDim'} onClick={T('drwDim')} title="Cota lineal entre dos puntos (D)" />
             <Big icon="retrieve" label="Recuperar" onClick={() => s.open({ kind: 'retrieve' })} title="Recuperar las cotas del modelo en la vista seleccionada (asociativas)" />
+            <Big icon="dimbase" label="Cotas automáticas" onClick={() => void D.autoDims()} title="Acota la vista seleccionada: medidas totales, posición de los taladros desde la esquina inferior izquierda, diámetros (con número de taladros iguales) y radios. Al repetir se sustituyen" />
             <Col>
               <Small icon="dimdia" label="Diámetro" active={tool === 'drwDimD'} onClick={T('drwDimD')} />
               <Small icon="dimrad" label="Radio" active={tool === 'drwDimR'} onClick={T('drwDimR')} />
@@ -793,6 +794,7 @@ export default function Ribbon() {
               <Small icon="holetable" label="Taladros" onClick={() => D.addTable('hole')} title="Tabla de taladros de la vista seleccionada" />
               <Small icon="revtable" label="Revisiones" onClick={() => D.addTable('rev')} title="Tabla de revisiones" />
               <Small icon="flat" label="Pliegues" onClick={() => D.addTable('bend')} title="Tabla de pliegues de la vista de desarrollo" />
+              <Small icon="frame" label="Lista de cortes" onClick={() => D.addTable('cut')} title="Lista de cortes de la estructura (perfiles) del ensamblaje de la vista: cantidad, perfil, longitudes y ángulos de corte, masa" />
             </Col>
           </Group>
         </>)}

@@ -73,6 +73,8 @@ export interface DView {
   showIns?: boolean;
   /** Escala propia (no sigue a la de la vista padre) */
   ownScale?: boolean;
+  /** Ensamblaje explosionado (posiciones de la presentación) */
+  exploded?: boolean;
 }
 export interface DBreak { axis: 'x' | 'y'; a: number; b: number }
 export type DimKind2 = 'h' | 'v' | 'a' | 'r' | 'd' | 'ang' | 'ord';
@@ -90,6 +92,8 @@ export interface DDim {
   ref?: { sk?: string; con?: string; feat?: string; ent?: string };
   /** La referencia del modelo ya no existe */
   orphan?: boolean;
+  /** Creada por Cotas automáticas (se sustituye al repetir) */
+  auto?: boolean;
 }
 export interface DNote { id: string; x: number; y: number; text: string; size: number; anchor?: 'start' | 'middle' | 'end';
   /** vista a la que pertenece (se mueve y se borra con ella) */ view?: string;
@@ -115,7 +119,7 @@ export interface DAnn {
   /** Polilínea («poly»): trazo fino (contorno de chapa) en lugar de grueso */
   thin?: boolean;
 }
-export type TableKind = 'hole' | 'rev' | 'bend';
+export type TableKind = 'hole' | 'rev' | 'bend' | 'cut';
 /** Tablas colocadas en la hoja (x, y = esquina superior izquierda). */
 export interface DTable { id: string; kind: TableKind; view?: string; x: number; y: number }
 export interface DRev { rev: string; desc: string; date: string; by: string }

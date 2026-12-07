@@ -1157,14 +1157,64 @@ export const drwActions = {
     let view: string | undefined;
     if (kind !== 'rev') {
       const sv = selView();
-      const ok = (v: DView) => (kind === 'bend' ? v.kind === 'flat' : v.kind !== 'iso' && v.kind !== 'flat');
+      const isAsm = (v: DView) => (s.docData(v.source) as { format?: string; frames?: unknown[] } | null)?.format === 'inv3d.assembly';
+      const ok = (v: DView) => (kind === 'bend' ? v.kind === 'flat' : kind === 'cut' ? isAsm(v) && !!(s.docData(v.source) as { frames?: unknown[] }).frames?.length : v.kind !== 'iso' && v.kind !== 'flat');
       view = (sv && ok(sv) ? sv : s.drw.views.find(ok))?.id;
-      if (!view) return s.notify(kind === 'bend' ? 'Coloca antes una vista de desarrollo (Colocar vistas › Desarrollo)' : 'Selecciona una vista con taladros', 'error');
+      if (!view) return s.notify(kind === 'bend' ? 'Coloca antes una vista de desarrollo (Colocar vistas › Desarrollo)' : kind === 'cut' ? 'Coloca antes una vista de un ensamblaje con estructura (perfiles)' : 'Selecciona una vista con taladros', 'error');
     }
     const id = uid('tb');
     const pos = kind === 'rev' ? { x: W - 10 - 140, y: H - 10 } : { x: 15, y: 62 };
     s.commitDrw((d) => { (d.tables ??= []).push({ id, kind, view, ...pos }); if (kind === 'rev') (d.revisions ??= []).length || d.revisions.push({ rev: d.title.revision || 'A', desc: 'Primera edición', date: d.title.date, by: d.title.approved ?? '' }); });
     useStore.setState({ selItem: id });
+  },
+  /** Cotas automáticas de la vista seleccionada: totales, posiciones de taladros desde la esquina inferior izquierda (línea base), diámetros y radios */
+  autoDims: async (opts: { overall?: boolean; holes?: boolean; dia?: boolean; radii?: boolean } = {}) => {
+    const s = S(); const o = { overall: true, holes: true, dia: true, radii: true, ...opts };
+    const v = selView() ?? s.drw.views.find((x) => x.kind !== 'iso' && x.kind !== 'detail');
+    if (!v || v.kind === 'iso') return s.notify('Selecciona una vista ortogonal (no isométrica)', 'error');
+    const pr = getProjection(s, v); if (pr) await pr;
+    const g = viewGeom(S(), v); if (!g) return s.notify('La vista aún no está calculada', 'error');
+    const [x0, y0, x1, y1] = g.rect, W0 = x1 - x0, H0 = y1 - y0;
+    const rel = (p: [number, number]): [number, number] => [p[0] - v.x, p[1] - v.y];
+    const dims: import('../core/drawing').DDim[] = [];
+    const add = (d: Omit<import('../core/drawing').DDim, 'id' | 'view' | 'auto'>) => dims.push({ ...d, id: uid('dm'), view: v.id, auto: true });
+    const full = g.circles.filter((c) => c.full && c.r >= 0.4 && !(2 * c.r > Math.min(W0, H0) * 0.95));
+    // centros únicos
+    const cs: [number, number][] = [];
+    for (const c of full) if (!cs.some((q) => Math.hypot(q[0] - c.c[0], q[1] - c.c[1]) < 0.05)) cs.push(c.c);
+    const ux = [...new Set(cs.map((c) => Math.round(c[0] * 20) / 20))].sort((a, b) => a - b).filter((x) => x - x0 > 0.3);
+    const uy = [...new Set(cs.map((c) => Math.round(c[1] * 20) / 20))].sort((a, b) => a - b).filter((y) => y - y0 > 0.3);
+    const gapH = 10, step = 6;
+    let kx = 0, ky = 0;
+    if (o.holes) {
+      for (const x of ux) { const c = cs.find((q) => Math.abs(q[0] - x) < 0.06)!; const ty = y0 - gapH - step * kx++; add({ kind: 'h', a: rel([x0, y0]), b: rel(c), offset: ty - Math.max(y0, c[1]) }); }
+      for (const y of uy) { const c = cs.find((q) => Math.abs(q[1] - y) < 0.06)!; const tx = x0 - gapH - step * ky++; add({ kind: 'v', a: rel([x0, y0]), b: rel(c), offset: tx - Math.max(x0, c[0]) }); }
+    }
+    if (o.overall) {
+      if (!ux.some((x) => Math.abs(x - x1) < 0.1)) add({ kind: 'h', a: rel([x0, y0]), b: rel([x1, y0]), offset: -(gapH + step * kx) });
+      if (!uy.some((y) => Math.abs(y - y1) < 0.1)) add({ kind: 'v', a: rel([x0, y0]), b: rel([x0, y1]), offset: -(gapH + step * ky) });
+    }
+    if (o.dia) {
+      const byD = new Map<number, { c: [number, number]; r: number; n: number }>();
+      for (const c of full) { const k = Math.round(c.r * 200); const e = byD.get(k); if (e) e.n++; else byD.set(k, { c: c.c, r: c.r, n: 1 }); }
+      for (const e of [...byD.values()].sort((a, b) => b.r - a.r)) {
+        const u = Math.SQRT1_2, L = e.r + 6;
+        add({ kind: 'd', a: rel(e.c), b: rel([e.c[0] + u * L, e.c[1] + u * L]), r: e.r, offset: 0, ...(e.n > 1 ? { prefix: `${e.n}×` } : {}) });
+      }
+    }
+    if (o.radii) {
+      const arcs = g.circles.filter((c) => !c.full && c.r >= 0.4);
+      const seen: number[] = [];
+      for (const a of arcs) {
+        if (seen.some((r) => Math.abs(r - a.r) < 0.01) || seen.length >= 6) continue; seen.push(a.r);
+        // punto del arco más alejado del centro de la vista
+        const dx = a.c[0] - (x0 + x1) / 2, dy = a.c[1] - (y0 + y1) / 2, l = Math.hypot(dx, dy) || 1;
+        add({ kind: 'r', a: rel(a.c), b: rel([a.c[0] + (dx / l) * (a.r + 5), a.c[1] + (dy / l) * (a.r + 5)]), r: a.r, offset: 0 });
+      }
+    }
+    if (!dims.length) return s.notify('No hay nada que acotar en esa vista', 'info');
+    s.commitDrw((d) => { d.dims = [...d.dims.filter((x) => !(x.auto && x.view === v.id)), ...dims]; });
+    s.notify(`${v.name}: ${dims.length} cotas automáticas (se sustituyen al repetir; se pueden mover y borrar una a una)`);
   },
   addRevision: () => S().commitDrw((d) => {
     const revs = (d.revisions ??= []);

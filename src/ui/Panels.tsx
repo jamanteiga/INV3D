@@ -1426,6 +1426,8 @@ function DrwPanel() {
         <label className="check"><input type="checkbox" checked={v.hidden} onChange={(e) => upV({ hidden: e.target.checked })} />Aristas ocultas</label>
         <label className="check"><input type="checkbox" checked={v.centers !== false} onChange={(e) => upV({ centers: e.target.checked })} />Marcas de centro automáticas</label>
         <label className="check"><input type="checkbox" checked={v.axes !== false} onChange={(e) => upV({ axes: e.target.checked })} />Ejes automáticos</label>
+        {(s.docData(v.source) as { format?: string } | null)?.format === 'inv3d.assembly' && v.kind !== 'detail' && v.kind !== 'flat' && <label className="check" title="Dibuja el ensamblaje con los desplazamientos del explosionado de la presentación"><input type="checkbox" checked={!!v.exploded} onChange={(e) => { upV({ exploded: e.target.checked || undefined }); if (e.target.checked && !Object.keys((s.docData(v.source) as { explode?: object }).explode ?? {}).length) s.notify('El ensamblaje no tiene explosionado: defínelo en Presentación (explosionado automático o manual)', 'info'); }} />Vista explosionada</label>}
+        <button className="btn wide" onClick={() => { useStore.setState({ selItem: v.id }); void drwActions.autoDims(); }}>Cotas automáticas</button>
         {v.kind === 'section' && <button className="btn wide" onClick={drwActions.flipSection}>Invertir dirección de la sección</button>}
         {(v.breaks?.length || v.crop) && <button className="btn wide" onClick={drwActions.clearBreaks}>Quitar roturas y recorte</button>}
         {v.breakout && (<>
@@ -1474,7 +1476,8 @@ function DrwPanel() {
     )}
     {tab && (
       <div className="psec">
-        <div className="psec-title">{tab.kind === 'hole' ? 'Tabla de taladros' : tab.kind === 'bend' ? 'Tabla de pliegues' : 'Tabla de revisiones'}</div>
+        <div className="psec-title">{tab.kind === 'hole' ? 'Tabla de taladros' : tab.kind === 'bend' ? 'Tabla de pliegues' : tab.kind === 'cut' ? 'Lista de cortes' : 'Tabla de revisiones'}</div>
+        {tab.kind === 'cut' && <p className="phelp">Barras de la estructura del ensamblaje de la vista agrupadas por perfil, longitud, ángulos y material. L eje: por la línea del perfil; L máx.: punta larga de los ingletes y recortes.</p>}
         {tab.kind === 'hole' && <Row label="Vista"><select value={tab.view} onChange={(e) => s.commitDrw((dd) => { dd.tables!.find((x) => x.id === tab.id)!.view = e.target.value; })}>{d.views.filter((x) => x.kind !== 'iso').map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Row>}
         {tab.kind === 'hole' && <p className="phelp">Origen 0,0 en la esquina inferior izquierda de la vista. Las etiquetas A1, A2… se colocan junto a cada taladro.</p>}
         {tab.kind === 'rev' && (<>
