@@ -2860,7 +2860,10 @@ function SpiroDialog({ sk, D0, edit, onClose }: { sk: string; D0?: number; edit?
           </>)}
           {kind === 'nippleNwt' && NWT_EA[Dv] && <Row label="TABLE 4C-1 / 4G-2"><span className="ro">a {NWT_EA[Dv].a} + cordón 10 + a {NWT_EA[Dv].a} = <b>{2 * NWT_EA[Dv].a + 10} mm</b> · e {String(NWT_EA[Dv].e).replace('.', ',')} mm · {NWT_MAT.nippleNwt!.desc} (TABLE 4G-1 ID 4, COPIC CATALOGUE)</span></Row>}
           {nwt && kind !== 'nippleNwt' && NWT_EA[Dv] && NWT_EA[d2] && <Row label="TABLE 4B-1 / 4G-2"><span className="ro">L = (Ø{Dv} − Ø{d2}) × 2 = <b>{nwtRedL(Dv, d2)} mm</b> · a DN1 {NWT_EA[Dv].a} · a DN2 {NWT_EA[d2].a} · cordones 10 · e {String(NWT_EA[Dv].e).replace('.', ',')} mm · total {NWT_EA[Dv].a + 20 + nwtRedL(Dv, d2) + NWT_EA[d2].a} mm · {NWT_MAT[kind]!.desc} (TABLE 4G-1 ID {NWT_MAT[kind]!.id}, COPIC CATALOGUE)</span></Row>}
-          {kind === 'tube' && <Row label="Longitud"><select value={L} onChange={(e) => setL(Number(e.target.value))}>{(SPIRO_L.includes(L) ? SPIRO_L : [...SPIRO_L, L].sort((a, b) => a - b)).map((l) => <option key={l} value={l}>{l} mm{l === 3000 ? ' (estándar)' : ''}</option>)}</select></Row>}
+          {kind === 'tube' && (<>
+            <Row label="Longitud (mm)"><LenField min={50} max={6000} step={10} value={L} onChange={setL} /></Row>
+            <div className="chips" style={{ marginLeft: 0 }}>{SPIRO_L.map((l) => <button key={l} className={`chip ${L === l ? 'on' : ''}`} title={l === 3000 ? 'Longitud estándar' : 'Longitud de catálogo'} onClick={() => setL(l)}>{l}</button>)}</div>
+          </>)}
           {kind === 'elbow' && (<>
             <Row label="Ángulo"><Seg value={String(angle)} onChange={(v) => setAngle(Number(v))} options={SPIRO_ANGLES.map((a) => [String(a), `${a}°`] as [string, string])} /></Row>
             <Row label="Radio"><Seg value={String(rd)} onChange={(v) => setRd(Number(v))} options={[['1', 'R = 1·D'], ['1.5', 'R = 1,5·D']]} /></Row>

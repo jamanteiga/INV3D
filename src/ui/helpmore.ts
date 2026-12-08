@@ -461,6 +461,8 @@ Las versiones se guardan en el navegador y, con carpeta de trabajo, también en 
 Un PDF 3D interactivo (U3D/PRC) no se puede generar desde el navegador: el visor HTML hace ese papel.
 ` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.81.1
+- **Tubo espiral con longitud libre** (HVAC › Espirotubo › Tubo espiral): se escribe cualquier longitud de 50 a 6000 mm; los botones 500…6000 dan las de catálogo.
 ## 0.81
 - **Datos**: **empaquetar** (pack and go), **bóveda** con check-in/check-out, versiones y revisiones, **visor 3D HTML** y **ficha PDF** con vistas. Ver [[datamgmt|Empaquetar, bóveda y exportación 3D]].
 ## 0.80
