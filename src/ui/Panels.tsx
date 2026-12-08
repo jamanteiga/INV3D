@@ -2044,14 +2044,15 @@ function AuxSketchDialog({ onClose, init }: { onClose: () => void; init?: { pt?:
   );
 }
 
-function ContentDialog({ onClose, init }: { onClose: () => void; init?: string }) {
+function ContentDialog({ onClose, init, size0 }: { onClose: () => void; init?: string; size0?: string }) {
   const [fam, setFam] = useState(init && CONTENT.some((c) => c.id === init) ? init : CONTENT[0].id);
   const kind = useStore((s) => s.kind);
   const F = CONTENT.find((f) => f.id === fam)!;
-  const [size, setSize] = useState(F.sizes[2] ?? F.sizes[0]);
+  const [size, setSize] = useState(size0 && F.sizes.includes(size0) ? size0 : F.sizes[2] ?? F.sizes[0]);
   const lens = F.lengths?.(size) ?? [];
-  const [len, setLen] = useState(lens[Math.floor(lens.length / 3)] ?? 0);
-  useEffect(() => { const sz = F.sizes.includes(size) ? size : F.sizes[Math.min(2, F.sizes.length - 1)]; setSize(sz); const l = F.lengths?.(sz) ?? []; if (l.length && !l.includes(len)) setLen(l[Math.floor(l.length / 3)]); }, [fam]);
+  const defL = (l: number[]) => (F.defLen != null && l.includes(F.defLen) ? F.defLen : l[Math.floor(l.length / 3)]);
+  const [len, setLen] = useState(defL(lens) ?? 0);
+  useEffect(() => { const sz = F.sizes.includes(size) ? size : size0 && F.sizes.includes(size0) ? size0 : F.sizes[Math.min(2, F.sizes.length - 1)]; setSize(sz); const l = F.lengths?.(sz) ?? []; if (l.length) setLen(defL(l)); }, [fam]);
   const cats = [...new Set(CONTENT.map((c) => c.category))];
   return (
     <Modal title="Centro de contenido" onClose={onClose} wide>
@@ -2065,7 +2066,7 @@ function ContentDialog({ onClose, init }: { onClose: () => void; init?: string }
           <div className="psec-title">{F.name} · {F.std}</div>
           <Row label="Tamaño"><select value={size} onChange={(e) => setSize(e.target.value)}>{F.sizes.map((z) => <option key={z}>{z}</option>)}</select></Row>
           {lens.length > 0 && <Row label={F.lenLabel ?? 'Longitud'}><select value={len} onChange={(e) => setLen(Number(e.target.value))}>{lens.map((l) => <option key={l} value={l}>{F.fmtLen ? `${F.fmtLen(l)} (${l} mm)` : `${l} mm`}</option>)}</select></Row>}
-          {F.category === 'Juntas' && <p className="phelp">Ø interior = Ø exterior del tubo y Ø exterior tangente a los pernos de la brida. Espirometálica: aros y espiral con medidas aproximadas a partir de la brida.</p>}
+          {F.category === 'Juntas' && <p className="phelp">Ø interior = Ø exterior del tubo y Ø exterior tangente a los pernos de la brida. Espirometálica: aros y espiral con medidas aproximadas a partir de la brida. Tiene un ePoint en cada cara: al colocarla desde la cara de una brida queda apoyada contra ella, y la brida siguiente se une a su otra cara.</p>}
           <p className="phelp">{kind === 'assembly' ? 'Se crea una pieza paramétrica normalizada (con sus eProperties y rosca cosmética) y se coloca en el ensamblaje. Después se restringe con Insertar o Coincidir.' : 'Se crea una pieza paramétrica normalizada (con sus eProperties y rosca cosmética) y se abre como documento nuevo.'}</p>
           <div className="modal-btns"><span className="grow" /><button className="btn" onClick={onClose}>Cancelar</button>
             <button className="btn primary" onClick={() => { asmActions.placeContent(F.id, size, len); onClose(); }}>{kind === 'assembly' ? 'Colocar' : 'Crear pieza'}</button></div>
@@ -3538,7 +3539,7 @@ export function Modals() {
     case 'fileinfo': return <FileInfoDialog title={d.title} info={d.info} onClose={close} />;
     case 'place': return <PlaceDialog onClose={close} />;
     case 'content': return <ContentDialog onClose={close} />;
-    case 'contentf': return <ContentDialog onClose={close} init={d.fam} />;
+    case 'contentf': return <ContentDialog onClose={close} init={d.fam} size0={d.size} />;
     case 'fastener': return <FastenerDialog onClose={close} />;
     case 'cpattern': return <CompPatternDialog onClose={close} />;
     case 'drive': return <DriveDialog onClose={close} />;

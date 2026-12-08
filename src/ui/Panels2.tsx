@@ -771,6 +771,8 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
     return { size: second ? ps.size2 : ps.size, sch: ps.sch, wall: second ? ps.wall2 ?? ps.wall : ps.wall, material: ps.material, ...(ps.kind === 'flange' ? { flStd: ps.flStd, rating: ps.rating, flType: ps.flType } : {}) };
   };
   const P = (pk: string, norm: string) => ({ kind: 'piping', pk, norm, init: pInit(norm) }) as never;
+  // junta: tamaño de la brida de referencia (NPS · Clase o DN · PN)
+  const gk = ps?.kind === 'flange' && ps.rating ? (ps.norm === 'ASME' ? { as: `NPS ${ps.size} · Clase ${ps.rating}`, en: undefined } : { en: `DN${ps.size} · PN${ps.rating}`, as: undefined }) : null;
   const cancel = () => { useStore.setState({ createTarget: null, createCat: null }); onClose(); };
   return (
     <Modal title={`Crear componente · ${cat === 'hvac' ? 'HVAC' : 'Mecánica'}`} onClose={cancel} wide>
@@ -819,11 +821,23 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
           <div className="cc-grid">
             {([['Tubo', 'pipe'], ['Brida', 'flange'], ['Codo', 'elbow'], ['Te', 'tee'], ['Te reducida', 'rtee'], ['Cruz', 'cross'], ['Reducción', 'reducer'], ['Casquete', 'cap'], ['Manguito', 'coupling'], ['Portabridas', 'stub']] as const).map(([l, k]) => <B key={k} l={l} d={P(k, n)} />)}
           </div></div>))}
+        <div className="plabel">Juntas{gk ? ` · para ${gk.en ?? gk.as}` : ''}</div>
+        <div className="cc-grid">
+          <B l="Junta plana EN 1514-1" d={{ kind: 'contentf', fam: 'gkenflat', size: gk?.en } as never} />
+          <B l="Junta espirometálica EN 1514-2" d={{ kind: 'contentf', fam: 'gkenspiral', size: gk?.en } as never} />
+          <B l="Junta plana ASME B16.21" d={{ kind: 'contentf', fam: 'gkasflat', size: gk?.as } as never} />
+          <B l="Junta espirometálica ASME B16.20" d={{ kind: 'contentf', fam: 'gkasspiral', size: gk?.as } as never} />
+        </div>
         <div className="plabel">Tornillería</div>
         <div className="cc-grid">
           <B l="Tornillo EN" d={{ kind: 'contentf', fam: 'iso4014' } as never} />
           <B l="Espárrago EN" d={{ kind: 'contentf', fam: 'enstud' } as never} />
-          <B l="Tuerca / arandela EN" d={{ kind: 'contentf', fam: 'iso4032' } as never} />
+          <B l="Tuerca EN" d={{ kind: 'contentf', fam: 'iso4032' } as never} />
+          <B l="Arandela EN" d={{ kind: 'contentf', fam: 'iso7089' } as never} />
+          <B l="Tornillo ASME" d={{ kind: 'contentf', fam: 'asmebolt' } as never} />
+          <B l="Espárrago ASME" d={{ kind: 'contentf', fam: 'asmestud' } as never} />
+          <B l="Tuerca ASME 2H" d={{ kind: 'contentf', fam: 'asmenut' } as never} />
+          <B l="Arandela F436" d={{ kind: 'contentf', fam: 'f436' } as never} />
         </div>
       </>)}
       <div className="modal-btns">

@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.81.1
+## Versión 0.81.2
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,10 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.81.2**
+- **Juntas al añadir componentes de Mecánica** (Mecánica › Tendido › Añadir, o Ensamblar › Crear › Mecánica): grupo *Juntas* (plana EN 1514-1, espirometálica EN 1514-2, plana ASME B16.21, espirometálica ASME B16.20) que toma el tamaño de la brida elegida; grupo *Tornillería* con EN y ASME.
+- **Junta apoyada en la brida**: las juntas tienen un ePoint en cada cara con el nombre de la cara de la brida; se colocan contra la cara (no dentro) y la brida siguiente se une a su otra cara.
 
 **Novedades 0.81.1**
 - **Tubo espiral con longitud libre** (HVAC › Espirotubo › Tubo espiral): cualquier longitud de 50 a 6000 mm escrita a mano; botones con las de catálogo (500, 1000, 1500, 2000, 3000, 6000).

@@ -180,6 +180,14 @@ export function makeGasket(std: FStd, key: string, type: GasketType, t: number):
   const A = fd.pipeOD, bd = boltDia(fd), OD = r2(fd.bc - bd - (std === 'EN' ? 2 : 0));
   const stdName = type === 'flat' ? (std === 'ASME' ? 'ASME B16.21' : 'EN 1514-1 IBC') : (std === 'ASME' ? 'ASME B16.20' : 'EN 1514-2');
   const d = base(`${stdName} - ${key.replace(' · ', ' ')} - ${type === 'flat' ? `${t} mm` : 'SW'}`, `Junta ${type === 'flat' ? 'plana' : 'espirometálica'} ${key}`, type === 'flat' ? 'Caucho EPDM' : 'Acero inoxidable AISI 316L');
+  // ePoints en las dos caras, con el mismo nombre que la cara de la brida: la junta se apoya contra la brida (no se mete en ella)
+  // y la brida siguiente se une a la otra cara
+  const faceName = `Cara brida ${fd.size} ${fd.rating}`;
+  d.epoints = [
+    { id: 'ep1', name: faceName, kind: 'insert', point: [0, 0, 0], dir: [0, 0, -1], radius: r2(OD / 2) },
+    { id: 'ep2', name: faceName, kind: 'insert', point: [0, 0, r2(t)], dir: [0, 0, 1], radius: r2(OD / 2) },
+  ];
+  (d as PartDoc & { gasketSpec?: unknown }).gasketSpec = { std, key, type, t };
   if (type === 'flat') {
     d.parameters = [{ name: 'Di', expr: `${r2(A)} mm`, comment: 'Ø interior' }, { name: 'De', expr: `${OD} mm`, comment: 'Ø exterior (centrada en los pernos)' }, { name: 't', expr: `${t} mm`, comment: 'Espesor' }];
     d.features = [

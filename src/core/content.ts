@@ -10,6 +10,8 @@ export interface ContentFamily {
   make: (size: string, length: number) => PartDoc;
   /** Rótulo del campo de longitud y formato (por defecto «Longitud» en mm) */
   lenLabel?: string; fmtLen?: (l: number) => string;
+  /** espesor / longitud por defecto */
+  defLen?: number;
 }
 const ASME_LEN = Array.from({ length: 4 * 24 - 3 }, (_, i) => Math.round((1 + i * 0.25) * 25.4 * 100) / 100); // 1" … 24" cada 1/4"
 const fmtIn = (l: number) => lengthLabel('ASME', l);
@@ -47,10 +49,10 @@ export const CONTENT: ContentFamily[] = [
   { id: 'asmestud', name: 'Espárrago para bridas', std: 'ASME B18.31.2 / B16.5', category: 'Tornillería ASME', sizes: FASTENER_SIZES.ASME, lengths: () => ASME_LEN, fmtLen: fmtIn, make: (m, L) => makeStud('ASME', m, L) },
   { id: 'asmenut', name: 'Tuerca hexagonal pesada 2H', std: 'ASME B18.2.2', category: 'Tornillería ASME', sizes: FASTENER_SIZES.ASME, make: (m) => makeNut('ASME', m) },
   { id: 'f436', name: 'Arandela endurecida', std: 'ASTM F436', category: 'Tornillería ASME', sizes: FASTENER_SIZES.ASME, make: (m) => makeWasher('ASME', m) },
-  { id: 'gkenflat', name: 'Junta plana IBC', std: 'EN 1514-1', category: 'Juntas', sizes: gasketSizes('EN'), lengths: () => [1, 1.5, 2, 3, 4], lenLabel: 'Espesor', make: (k, t) => makeGasket('EN', k, 'flat', t) },
-  { id: 'gkenspiral', name: 'Junta espirometálica', std: 'EN 1514-2', category: 'Juntas', sizes: gasketSizes('EN'), lengths: () => [4.5, 3.2, 6.4], lenLabel: 'Espesor espiral', make: (k, t) => makeGasket('EN', k, 'spiral', t) },
-  { id: 'gkasflat', name: 'Junta plana', std: 'ASME B16.21', category: 'Juntas', sizes: gasketSizes('ASME'), lengths: () => [1.6, 3.2], lenLabel: 'Espesor', make: (k, t) => makeGasket('ASME', k, 'flat', t) },
-  { id: 'gkasspiral', name: 'Junta espirometálica', std: 'ASME B16.20', category: 'Juntas', sizes: gasketSizes('ASME'), lengths: () => [4.5, 3.2, 6.4], lenLabel: 'Espesor espiral', make: (k, t) => makeGasket('ASME', k, 'spiral', t) },
+  { id: 'gkenflat', name: 'Junta plana IBC', std: 'EN 1514-1', category: 'Juntas', sizes: gasketSizes('EN'), lengths: () => [1, 1.5, 2, 3, 4], defLen: 2, lenLabel: 'Espesor', make: (k, t) => makeGasket('EN', k, 'flat', t) },
+  { id: 'gkenspiral', name: 'Junta espirometálica', std: 'EN 1514-2', category: 'Juntas', sizes: gasketSizes('EN'), lengths: () => [4.5, 3.2, 6.4], defLen: 4.5, lenLabel: 'Espesor espiral', make: (k, t) => makeGasket('EN', k, 'spiral', t) },
+  { id: 'gkasflat', name: 'Junta plana', std: 'ASME B16.21', category: 'Juntas', sizes: gasketSizes('ASME'), lengths: () => [1.6, 3.2], defLen: 3.2, lenLabel: 'Espesor', make: (k, t) => makeGasket('ASME', k, 'flat', t) },
+  { id: 'gkasspiral', name: 'Junta espirometálica', std: 'ASME B16.20', category: 'Juntas', sizes: gasketSizes('ASME'), lengths: () => [4.5, 3.2, 6.4], defLen: 4.5, lenLabel: 'Espesor espiral', make: (k, t) => makeGasket('ASME', k, 'spiral', t) },
   {
     id: 'iso4762', name: 'Tornillo de cabeza cilíndrica allen', std: 'ISO 4762', category: 'Tornillería EN / ISO', sizes: Object.keys(ISO4762), lengths: () => LEN.filter((l) => l >= 8),
     make: (m, L) => {

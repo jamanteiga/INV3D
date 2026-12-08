@@ -461,6 +461,8 @@ Las versiones se guardan en el navegador y, con carpeta de trabajo, también en 
 Un PDF 3D interactivo (U3D/PRC) no se puede generar desde el navegador: el visor HTML hace ese papel.
 ` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.81.2
+- **Juntas en Mecánica › Añadir / Crear componente**: grupo *Juntas* con plana EN 1514-1, espirometálica EN 1514-2, plana ASME B16.21 y espirometálica ASME B16.20, con el tamaño (NPS · Clase o DN · PN) de la brida elegida. La junta tiene un ePoint en cada cara: queda **apoyada contra la cara de la brida** (antes salía metida en ella) y la brida siguiente se une a su otra cara. También tornillería ASME (tornillo, espárrago, tuerca 2H, arandela F436).
 ## 0.81.1
 - **Tubo espiral con longitud libre** (HVAC › Espirotubo › Tubo espiral): se escribe cualquier longitud de 50 a 6000 mm; los botones 500…6000 dan las de catálogo.
 ## 0.81

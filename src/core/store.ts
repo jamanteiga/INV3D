@@ -120,7 +120,7 @@ export type Dialog =
   | { kind: 'savenewpart'; part: string; occ: string }
   | { kind: 'createcomp' }
   | { kind: 'toolbars' }
-  | { kind: 'contentf'; fam: string }
+  | { kind: 'contentf'; fam: string; size?: string }
   | { kind: 'fastener'; fx: Record<string, unknown> }
   | { kind: 'projto'; mode: 'face' | 'surf' }
   | { kind: 'auxsketch'; init?: { pt?: string; ax?: string } }
