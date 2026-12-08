@@ -444,7 +444,25 @@ En las propiedades de una vista de ensamblaje, casilla **Vista explosionada**: e
 ## Simulación dinámica
 *Inspeccionar › Simulación › **Simulación dinámica*** en un ensamblaje con una unión de **rotación**, **corredera** o una restricción de **trayectoria** que hace de motor: *Desde/Hasta*, *Duración*, *Pasos* y **ley de movimiento** (cicloidal, armónica o velocidad constante), con o sin **gravedad**. *Simular* mueve el mecanismo y calcula, para cada componente, posición, velocidad y aceleración de su centro de gravedad, y el **par o fuerza del motor** y la **potencia** (dinámica inversa por energía). *Reproducir*, deslizador de tiempo, gráficas y **CSV**. No incluye rozamiento ni choques; inercias de giro aproximadas por la caja de cada pieza.
 ` },
+  { id: 'datamgmt', group: 'Archivos', title: 'Empaquetar, bóveda (check-in/check-out) y exportación 3D', body: `
+## Empaquetar (pack and go)
+*Archivo › **Empaquetar (pack and go)…***: lista el documento activo y todo lo que usa (piezas, subensamblajes, origen de las vistas) y, si se marca, los planos abiertos que los usan. Se puede quitar alguno, poner **prefijo** y **sufijo** a los nombres (y al nº de pieza), ordenar en carpetas *Piezas / Ensamblajes / Planos* y añadir el **STEP**. Sale un ZIP con un *LEEME.txt*; cada fichero lleva sus piezas embebidas.
+## Bóveda: check-in y check-out
+*Archivo › **Bóveda…*** (o el indicador 🔒 de la barra de estado):
+- **Check-in**: guarda una **versión** (con comentario, usuario y fecha) y deja el documento **protegido**: no se puede modificar.
+- **Check-out**: lo retira para editar (indica quién).
+- **Nueva revisión**: al hacer check-in pasa A → B → C… y la escribe en eProperties (y en el cajetín).
+- **Deshacer check-out**: descarta los cambios y vuelve a la última versión.
+- **Historial**: cada versión se puede **abrir** como copia.
+Las versiones se guardan en el navegador y, con carpeta de trabajo, también en *_Boveda/*.
+## Exportación 3D
+- *Archivo › **Exportar visor 3D (HTML)***: un solo fichero .html con el modelo y un visor (girar, vistas, alámbrico, sección y medir) que se abre en cualquier navegador; necesita internet para cargar el visor.
+- *Archivo › **Exportar ficha PDF 3D (vistas)***: PDF con isométrica, alzado, planta y perfil, datos de la pieza o lista de piezas.
+Un PDF 3D interactivo (U3D/PRC) no se puede generar desde el navegador: el visor HTML hace ese papel.
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.81
+- **Datos**: **empaquetar** (pack and go), **bóveda** con check-in/check-out, versiones y revisiones, **visor 3D HTML** y **ficha PDF** con vistas. Ver [[datamgmt|Empaquetar, bóveda y exportación 3D]].
 ## 0.80
 - **Cálculo**: **tensiones en ensamblajes** con contactos unidos, **análisis modal** (pieza y ensamblaje) y **simulación dinámica** de mecanismos. Ver [[simadv|Ensamblaje a tensiones, análisis modal y simulación dinámica]].
 ## 0.79
@@ -523,7 +541,8 @@ export const TIPS: Record<string, string> = {
   spirotight: 'Uniones a tope por soldadura: sin manguitos; tubos hasta 6000 mm.',
   spirotake: 'Metros de tubo por Ø y accesorios por COPIC, abrazaderas y juntas; exporta a Excel o BC3.',
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
-  whatsnew: 'Lo último: tensiones en ensamblajes, análisis modal y simulación dinámica.',
+  whatsnew: 'Lo último: empaquetar, bóveda con check-in/check-out y visor 3D HTML.',
+  datamgmt: 'Pack and go, bóveda y exportación 3D.',
   simadv: 'Ensamblaje a tensiones, modal y simulación dinámica.',
   drwauto: 'Cotas automáticas, lista de cortes y vista explosionada.',
   partadv: 'Guía y línea central, torsión, cuerpos, vaciado por cara y empalme cara a cara.',

@@ -1071,6 +1071,11 @@ function FileMenu() {
         {s.kind !== 'drawing' && <button onClick={act(() => exportIFC())}><Icon name="stl" size={20} />Exportar IFC4 (BIM)</button>}
         {s.kind === 'drawing' && <button onClick={act(drwActions.exportDxf)}><Icon name="dxf" size={20} />Exportar DXF</button>}
         {s.kind === 'drawing' && <button onClick={act(drwActions.exportPdf)}><Icon name="pdf" size={20} />Exportar PDF</button>}
+        {s.kind !== 'drawing' && <button onClick={act(() => void import('./datamgmt').then((m) => m.export3DHtml()))}><Icon name="stl" size={20} />Exportar visor 3D (HTML)</button>}
+        {s.kind !== 'drawing' && <button onClick={act(() => void import('./datamgmt').then((m) => m.export3DPdf()))}><Icon name="pdf" size={20} />Exportar ficha PDF 3D (vistas)</button>}
+        <hr />
+        <button onClick={act(() => s.open({ kind: 'packgo' }))}><Icon name="save" size={20} />Empaquetar (pack and go)…</button>
+        <button onClick={act(() => s.open({ kind: 'vault' }))}><Icon name="project" size={20} />Bóveda: check-in / check-out…</button>
         <hr />
         <button onClick={act(() => s.open({ kind: 'project' }))}><Icon name="project" size={20} />Proyectos (.fdp)…</button>
         {s.kind === 'assembly' && (() => { const e = asmEnv(s.asm); const tg = (p: { hvac?: boolean; mech?: boolean }) => s.commitAsm((a) => { a.env = { ...asmEnv(a), ...p }; }); return (<>

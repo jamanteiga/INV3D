@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.80.0
+## Versión 0.81.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,11 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.81** — datos
+- **Empaquetar (pack and go)** (Archivo): ZIP con el documento y todo lo que usa (y los planos abiertos que lo usan), prefijo/sufijo, carpetas por tipo, STEP opcional y LEEME.
+- **Bóveda** (Archivo › Bóveda, o 🔒 en la barra de estado): check-in con comentario (versión y documento protegido, solo lectura), check-out, nueva revisión A→B… en eProperties, deshacer check-out, historial con apertura de versiones; en el navegador y en *_Boveda/* de la carpeta de trabajo.
+- **Visor 3D (HTML)**: fichero único con el modelo y visor (vistas, alámbrico, sección, medir). **Ficha PDF 3D**: cuatro vistas y datos o lista de piezas. (Un PDF 3D U3D/PRC no se puede generar en el navegador.)
 
 **Novedades 0.80** — cálculo
 - **Tensiones en ensamblajes** (Inspeccionar › Simulación › Análisis de tensiones): voxelizado de todo el ensamblaje, piezas en contacto unidas (contacto pegado) y E de cada material; caras fijas y cargadas en cualquier componente.

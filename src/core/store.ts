@@ -109,7 +109,7 @@ export type Dialog =
   | { kind: 'firstplace'; pid: string; extras?: string[] }
   | { kind: 'routeto'; occ: string; ep: string }
   | { kind: 'params' | 'iprops' | 'project' | 'about' | 'shortcuts' | 'place' | 'bom' | 'sheetstyle' | 'flat' | 'asmcalc' | 'newdoc' | 'ilogic' | 'drwview' | 'content' | 'cpattern' | 'interf' | 'spacemouse' | 'drive' | 'replace' | 'viewreps' | 'mstates' | 'ductnet' | 'pipenet' | 'pressure' | 'vessel' | 'framecalc' | 'jointcalc' | 'gen' | 'tbtpl' | 'ifc' | 'epoint' | 'drwsection' | 'drwdetail' | 'options' | 'folder' | 'drwstyle' | 'retrieve' | 'motion' | 'ipart' | 'ifeature' | 'osnap' | 'projsk' | 'sheettpl' | 'ucs' | 'simplify' | 'meshfit' }
-  | { kind: 'fem'; shape?: boolean; modal?: boolean } | { kind: 'dynsim' }
+  | { kind: 'fem'; shape?: boolean; modal?: boolean } | { kind: 'dynsim' } | { kind: 'packgo' } | { kind: 'vault' }
   | { kind: 'fab'; tab?: 'nest' | 'spools' | 'draw' | 'units' | 'labels' | 'bolts' | 'budget' | 'status' | 'rev' }
   | { kind: 'segunits' }
   | { kind: 'spirotake' }
@@ -392,6 +392,14 @@ const uniqueName = (docs: DocEntry[], base: string, ext: string) => {
 /** Ajustes automáticos tras cada cambio del ensamblaje, en el mismo paso de deshacer (p. ej. aislamiento asociado) */
 export const asmPostHooks: ((a: AsmDoc) => void)[] = [];
 
+/** Bóveda: documentos protegidos (check-in) que no se pueden modificar hasta hacer check-out */
+export const vaultLocked = new Set<string>();
+let vaultToldAt = 0;
+function vaultBlocked(get: () => { active: string; notify: (m: string, t?: 'error' | 'info') => void }): boolean {
+  if (!vaultLocked.has(get().active)) return false;
+  if (Date.now() - vaultToldAt > 1500) { vaultToldAt = Date.now(); get().notify('Documento protegido en la bóveda: Archivo › Bóveda › Check-out para modificarlo', 'error'); }
+  return true;
+}
 export const useStore = create<State>((set, get) => ({
   docs: [{ id: FIRST_ID, kind: 'part', fileName: 'Pieza1.i3p', data: firstPart, past: [], future: [], dirty: false, blank: true }],
   active: FIRST_ID,
@@ -525,6 +533,7 @@ export const useStore = create<State>((set, get) => ({
   },
 
   commit: (fn) => {
+    if (vaultBlocked(get)) return;
     const { doc, past } = get();
     const next = clone(doc);
     fn(next);
@@ -565,6 +574,7 @@ export const useStore = create<State>((set, get) => ({
   },
   deleteConstraint: (id) => { get().sketchCommit((k) => { k.constraints = (k.constraints ?? []).filter((c) => c.id !== id); }); set({ selCon: null }); },
   commitAsm: (fn) => {
+    if (vaultBlocked(get)) return;
     const { asm, past } = get();
     const next = clone(asm);
     fn(next);
@@ -593,6 +603,7 @@ export const useStore = create<State>((set, get) => ({
     set({ docs: get().docs.map((d) => (d.id === id && d.data !== orig ? { ...d, past: [...d.past.slice(-99), orig], future: [], dirty: true } : d)) });
   },
   commitDrw: (fn) => {
+    if (vaultBlocked(get)) return;
     const { drw, past } = get();
     const next = clone(drw);
     fn(next);

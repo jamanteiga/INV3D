@@ -4,6 +4,7 @@ import { hvacFlatResult, hvacSpecOf } from '../core/hvacflat';
 import { epFrame as epFrameOf } from './hvacroute';
 import FemPanel from './FemPanel';
 import DynSimDialog from './DynSim';
+import { PackGoDialog, VaultDialog } from './DataDialogs';
 import * as PX from './Panels2';
 import TbTplDialog, { SheetTplDialog } from './TbDialog';
 import OccPropsDialog from './OccPropsDialog';
@@ -3562,6 +3563,8 @@ export function Modals() {
     case 'gen': return <GenDialog onClose={close} />;
     case 'fem': return <FemPanel key={(d as { modal?: boolean }).modal ? 'm' : 's'} onClose={close} shape={!!(d as { shape?: boolean }).shape} modal={!!(d as { modal?: boolean }).modal} />;
     case 'dynsim': return <DynSimDialog onClose={close} />;
+    case 'packgo': return <PackGoDialog onClose={close} />;
+    case 'vault': return <VaultDialog onClose={close} />;
     case 'tbtpl': return <TbTplDialog onClose={close} />;
     case 'sheettpl': return <SheetTplDialog onClose={close} />;
     case 'epoint': return <EPointPanel onClose={close} />;

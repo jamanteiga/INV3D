@@ -58,6 +58,7 @@ function StatusBar() {
       {s.cursor && s.mode === 'sketch' && <span className="st-item mono">X {fmt(s.cursor[0], 2)} · Y {fmt(s.cursor[1], 2)} mm</span>}
       {(s.kind === 'part' || s.kind === 'assembly') && <button className={`st-item st-os ${s.settings.osnap?.on === false ? '' : 'on'}`} title="Referencias a objetos (F3) · clic derecho: modos"
         onClick={toggleOsnap} onContextMenu={(e) => { e.preventDefault(); s.open({ kind: 'osnap' }); }}>REFENT</button>}
+      <VaultBadge />
       {s.spaceMouse && <span className="st-item sm" title="Ratón 3D conectado">⬤ {s.spaceMouse}</span>}
       {s.busy && <span className="st-item">Regenerando…</span>}
       {!s.busy && ms !== undefined && <span className="st-item">{fmt(ms, 0)} ms</span>}
@@ -271,3 +272,12 @@ export default function App() {
     </div>
   );
 }
+
+function VaultBadge() {
+  const [st, setSt] = useState<{ entry: { state: string; by?: string; versions: { rev: string; ver: number }[] } | null } | null>(null);
+  useEffect(() => { let un = () => {}; void import('./ui/datamgmt').then((m) => { setSt(m.useVault.getState()); un = m.useVault.subscribe(setSt); }); return () => un(); }, []);
+  const e = st?.entry; if (!e) return null;
+  const l = e.versions[e.versions.length - 1];
+  return <button className="st-item" data-testid="vault-badge" title="Bóveda (Archivo › Bóveda)" onClick={() => useStore.getState().open({ kind: 'vault' })}>{e.state === 'in' ? `🔒 Rev. ${l?.rev ?? '-'} · v${l?.ver ?? 0}` : `✎ Retirado${e.by ? ` (${e.by})` : ''}`}</button>;
+}
+
