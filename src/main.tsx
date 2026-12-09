@@ -3,7 +3,10 @@ import './ui/insul';
 import App from './App';
 import './styles.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+import AuthGate from './ui/Login';
+import { initAuth } from './core/auth';
+void initAuth();
+createRoot(document.getElementById('root')!).render(<AuthGate><App /></AuthGate>);
 
 // Acceso para depuración y pruebas automatizadas
 import { useStore } from './core/store';

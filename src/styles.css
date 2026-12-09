@@ -973,3 +973,13 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .i3d-u { color: var(--fg-2); }
 
 .lod-badge { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: var(--panel, #fff); border: 1px solid var(--line, #ccd); border-radius: 4px; padding: 2px 8px; font-size: 11px; color: var(--muted, #667); pointer-events: none; z-index: 4; }
+
+/* acceso */
+.login-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg, #eef1f5); padding: 16px; }
+.login-card { width: 100%; max-width: 340px; background: var(--panel, #fff); border: 1px solid var(--line, #d5dbe3); border-radius: 8px; padding: 26px 24px; box-shadow: 0 8px 30px #0001; display: flex; flex-direction: column; }
+.login-card label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; margin-bottom: 12px; }
+.login-card input { padding: 7px 8px; font-size: 14px; border: 1px solid var(--line, #c8d0da); border-radius: 4px; background: var(--input, #fff); color: inherit; width: 100%; box-sizing: border-box; }
+.login-pw { display: flex; gap: 6px; align-items: center; }
+.login-logo { font-size: 26px; font-weight: 700; letter-spacing: 1px; color: var(--accent, #2f6fe0); }
+.login-err { color: #c62828; font-size: 12.5px; margin-bottom: 10px; }
+.login-info { color: #2e7d32; font-size: 12.5px; margin-bottom: 10px; }

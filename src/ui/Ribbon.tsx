@@ -5,6 +5,7 @@ import { openRecent } from './session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useStore, surfaceIds } from '../core/store';
 import { Icon } from './icons';
+import { authConfigured, useAuth, logout } from '../core/auth';
 import { noteLast } from './quick';
 import { ICON_THEMES, iconThemeOf } from '../core/persist';
 import { toggleClipTool } from './ClipBar';
@@ -1086,6 +1087,7 @@ function FileMenu() {
         <button onClick={act(() => s.open({ kind: 'iprops' }))}><Icon name="iprops" size={20} />eProperties</button>
         <hr />
         <button onClick={act(() => s.open({ kind: 'options' }))}><Icon name="settings" size={20} />Opciones de la aplicación…</button>
+        {authConfigured && <button title={useAuth.getState().user?.email ?? ''} onClick={act(() => { void logout(); })}><Icon name="close" size={20} />Cerrar sesión ({useAuth.getState().user?.email ?? ''})</button>}
         <button onClick={act(() => openHelp())}><Icon name="help" size={20} />Ayuda de INV3D</button>
         <button onClick={act(() => s.open({ kind: 'about' }))}><Icon name="help" size={20} />Acerca de INV3D</button>
         <div className="fm-foot">Abre .i3p, .i3a, .i3d, .fdp, .step/.stp, .ipj, .dwg, .dxf · lee metadatos y miniatura de .ipt, .iam, .idw, .ipn</div>
