@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.82.0
+## Versión 0.82.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -29,9 +29,10 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
 
-**Novedades 0.82** — acceso con usuario y contraseña
-- **Pantalla de acceso** (correo + contraseña) con **Supabase Auth**; sin registro público: las cuentas las crea el administrador. *¿Has olvidado la contraseña?* envía un enlace para poner una nueva. *Archivo › Cerrar sesión*.
-- Se activa al definir en GitHub (*Settings › Secrets and variables › Actions*) los secretos `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`; sin ellos INV3D se abre sin pedir acceso.
+**Novedades 0.82** — acceso con usuario y contraseña propios de INV3D
+- **Usuarios propios** (tabla `inv3d_users` en Supabase, independiente de Supabase Auth y de otras apps): contraseñas cifradas (bcrypt), sesiones de 30 días, bloqueo de 5 min tras 5 intentos fallidos.
+- **Primer acceso**: pide crear el **usuario administrador**. Después, *Archivo › Usuarios…* (solo administrador): alta, rol, activar/desactivar, poner contraseña y borrar. *Archivo › Cambiar mi contraseña…* y *Cerrar sesión*.
+- **Puesta en marcha**: ejecutar `supabase/inv3d_users.sql` en Supabase (SQL Editor) y definir en GitHub (*Settings › Secrets and variables › Actions*) `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Sin ellos INV3D se abre sin pedir acceso.
 
 **Novedades 0.81.2**
 - **Juntas al añadir componentes de Mecánica** (Mecánica › Tendido › Añadir, o Ensamblar › Crear › Mecánica): grupo *Juntas* (plana EN 1514-1, espirometálica EN 1514-2, plana ASME B16.21, espirometálica ASME B16.20) que toma el tamaño de la brida elegida; grupo *Tornillería* con EN y ASME.

@@ -109,7 +109,7 @@ export type Dialog =
   | { kind: 'firstplace'; pid: string; extras?: string[] }
   | { kind: 'routeto'; occ: string; ep: string }
   | { kind: 'params' | 'iprops' | 'project' | 'about' | 'shortcuts' | 'place' | 'bom' | 'sheetstyle' | 'flat' | 'asmcalc' | 'newdoc' | 'ilogic' | 'drwview' | 'content' | 'cpattern' | 'interf' | 'spacemouse' | 'drive' | 'replace' | 'viewreps' | 'mstates' | 'ductnet' | 'pipenet' | 'pressure' | 'vessel' | 'framecalc' | 'jointcalc' | 'gen' | 'tbtpl' | 'ifc' | 'epoint' | 'drwsection' | 'drwdetail' | 'options' | 'folder' | 'drwstyle' | 'retrieve' | 'motion' | 'ipart' | 'ifeature' | 'osnap' | 'projsk' | 'sheettpl' | 'ucs' | 'simplify' | 'meshfit' }
-  | { kind: 'fem'; shape?: boolean; modal?: boolean } | { kind: 'dynsim' } | { kind: 'packgo' } | { kind: 'vault' }
+  | { kind: 'fem'; shape?: boolean; modal?: boolean } | { kind: 'dynsim' } | { kind: 'packgo' } | { kind: 'vault' } | { kind: 'users' } | { kind: 'mypw' }
   | { kind: 'fab'; tab?: 'nest' | 'spools' | 'draw' | 'units' | 'labels' | 'bolts' | 'budget' | 'status' | 'rev' }
   | { kind: 'segunits' }
   | { kind: 'spirotake' }

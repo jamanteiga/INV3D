@@ -1087,7 +1087,9 @@ function FileMenu() {
         <button onClick={act(() => s.open({ kind: 'iprops' }))}><Icon name="iprops" size={20} />eProperties</button>
         <hr />
         <button onClick={act(() => s.open({ kind: 'options' }))}><Icon name="settings" size={20} />Opciones de la aplicación…</button>
-        {authConfigured && <button title={useAuth.getState().user?.email ?? ''} onClick={act(() => { void logout(); })}><Icon name="close" size={20} />Cerrar sesión ({useAuth.getState().user?.email ?? ''})</button>}
+        {authConfigured && useAuth.getState().user?.role === 'admin' && <button onClick={act(() => s.open({ kind: 'users' } as never))}><Icon name="project" size={20} />Usuarios…</button>}
+        {authConfigured && <button onClick={act(() => s.open({ kind: 'mypw' } as never))}><Icon name="settings" size={20} />Cambiar mi contraseña…</button>}
+        {authConfigured && <button onClick={act(() => { void logout(); })}><Icon name="close" size={20} />Cerrar sesión ({useAuth.getState().user?.username ?? ''})</button>}
         <button onClick={act(() => openHelp())}><Icon name="help" size={20} />Ayuda de INV3D</button>
         <button onClick={act(() => s.open({ kind: 'about' }))}><Icon name="help" size={20} />Acerca de INV3D</button>
         <div className="fm-foot">Abre .i3p, .i3a, .i3d, .fdp, .step/.stp, .ipj, .dwg, .dxf · lee metadatos y miniatura de .ipt, .iam, .idw, .ipn</div>
