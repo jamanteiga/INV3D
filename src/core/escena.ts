@@ -72,6 +72,14 @@ export function escenaToPart(esc: Escena, titulo: string, copic?: string): Escen
           const o: V3 = [q.c[0] - ax[0] * q.largo / 2, q.c[1] - ax[1] * q.largo / 2, q.c[2] - ax[2] * q.largo / 2];
           b.ext(nm, custom(o, ax, xd, nm), [circ(q.d), ...(q.di ? [circ(q.di)] : [])], q.largo); break;
         }
+        case 'barra': {
+          // pletina ancho (a lo largo de Z) × espesor, de a a b: se extruye su sección a lo largo del eje de la barra
+          const q = p as unknown as { a: V3; b: V3; ancho: number; esp: number };
+          const dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1], dz = q.b[2] - q.a[2], len = Math.hypot(dx, dy, dz);
+          if (!(len > 0.01)) break;
+          const ax: V3 = [dx / len, dy / len, dz / len]; const xd: V3 = Math.abs(ax[2]) > 0.99 ? [1, 0, 0] : [0, 0, 1];
+          b.ext(nm, custom(q.a, ax, xd, nm), [rect(q.ancho, q.esp)], len); break;
+        }
         case 'cordon': {
           const q = p as unknown as { d: number; z: number; ancho: number };
           const r = q.d / 2, h = 0.15 * r;
