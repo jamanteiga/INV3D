@@ -1313,6 +1313,11 @@ export const drwActions = {
   },
   exportDxf: async () => {
     const s = S();
+    await saveText(await drwActions.dxfText(), s.fileName.replace(/\.[^.]+$/, '.dxf'), 'DXF', '.dxf', 'application/dxf');
+  },
+  /** Texto DXF de la hoja actual (exportar y enviar a WebCAD) */
+  dxfText: async (): Promise<string> => {
+    const s = S();
     const e = await sheetEntities();
     const ml = new Map(s.drw.notes.filter((n) => n.text.includes('\n')).map((n) => [n.id, n]));
     const layerOf: Record<string, string> = { frame: 'MARCO', tb: 'MARCO', vis: 'VISIBLES', hid: 'OCULTAS', dim: 'COTAS', center: 'EJES', cutline: 'EJES', hatch: 'RAYADO', thin: 'ANOTACIONES', thick: 'ANOTACIONES', ann: 'ANOTACIONES', cutend: 'ANOTACIONES', detailc: 'DETALLES' };
@@ -1323,7 +1328,7 @@ export const drwActions = {
     };
     // notas de varias líneas: un bloque de texto con sus renglones alineados
     for (const n of ml.values()) doc.texts.push({ layer: 'TEXTO', x: n.x, y: n.y + n.size, h: n.size, text: n.text, align: n.anchor === 'middle' ? 2 : n.anchor === 'end' ? 3 : 1 });
-    await saveText(writeDxf(doc), s.fileName.replace(/\.[^.]+$/, '.dxf'), 'DXF', '.dxf', 'application/dxf');
+    return writeDxf(doc);
   },
   exportPdf: async () => {
     const s = S();

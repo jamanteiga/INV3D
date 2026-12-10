@@ -812,9 +812,17 @@ export default function Ribbon() {
             <Big icon="pdf" label="PDF" onClick={D.exportPdf} />
             <Big icon="svgfile" label="SVG" onClick={D.exportSvg} />
           </Group>
+          <Group label="WebCAD">
+            <Big icon="webcad" label="Editar en WebCAD" onClick={() => void import('./cadlink').then((m) => m.sendDrawing()).catch((e) => s.notify((e as Error).message, 'error'))} title="Envía la hoja a WebCAD Libre como dibujo DXF editable (capas, cajetín, P&ID…) para guardarla en DWG/DXF" />
+            <Big icon="open" label="Abrir WebCAD" onClick={() => void import('./cadlink').then((m) => m.openWebcad())} />
+          </Group>
         </>)}
         {/* ---------- COMUNES ---------- */}
         {k === 'part' && cur === 'tools' && (<>
+          <Group label="WebCAD">
+            <Big icon="webcad" label="Enviar a WebCAD" disabled={!hasSolid} onClick={() => void import('./cadlink').then((m) => m.sendModel()).catch((e) => s.notify((e as Error).message, 'error'))} title="Inserta la pieza en WebCAD Libre como referencia 3D (malla con el color del material)" />
+            <Big icon="open" label="Abrir WebCAD" onClick={() => void import('./cadlink').then((m) => m.openWebcad())} title="WebCAD Libre: dibujo 2D, planos DWG/DXF y P&ID; sus objetos se pueden enviar aquí como boceto" />
+          </Group>
           <Group label="Material y aspecto">
             <Big icon="material" label="Material" onClick={() => s.open({ kind: 'material' })} />
             <Big icon="appearance" label="Aspecto" onClick={() => s.open({ kind: 'appearance' })} />
@@ -902,6 +910,12 @@ export default function Ribbon() {
           <Group label="Entornos">
             <Big icon="hduct" label="HVAC" active={env.hvac} onClick={() => setEnv({ hvac: !env.hvac })} title="Activa o desactiva la pestaña HVAC en este ensamblaje" />
             <Big icon="pipe" label="Mecánica" active={env.mech} onClick={() => setEnv({ mech: !env.mech })} title="Activa o desactiva la pestaña Mecánica en este ensamblaje" />
+          </Group>
+        )}
+        {k === 'assembly' && cur === 'tools' && (
+          <Group label="WebCAD">
+            <Big icon="webcad" label="Enviar a WebCAD" onClick={() => void import('./cadlink').then((m) => m.sendModel()).catch((e) => s.notify((e as Error).message, 'error'))} title="Inserta el ensamblaje en WebCAD Libre como referencia 3D: una malla por componente con el color de su material, agrupadas" />
+            <Big icon="open" label="Abrir WebCAD" onClick={() => void import('./cadlink').then((m) => m.openWebcad())} />
           </Group>
         )}
         {cur === 'help' && (<>
@@ -1072,6 +1086,9 @@ function FileMenu() {
         {s.kind !== 'drawing' && <button onClick={act(() => exportIFC())}><Icon name="stl" size={20} />Exportar IFC4 (BIM)</button>}
         {s.kind === 'drawing' && <button onClick={act(drwActions.exportDxf)}><Icon name="dxf" size={20} />Exportar DXF</button>}
         {s.kind === 'drawing' && <button onClick={act(drwActions.exportPdf)}><Icon name="pdf" size={20} />Exportar PDF</button>}
+        {s.kind !== 'drawing' && <button onClick={act(() => import('./cadlink').then((m) => m.sendModel()))}><Icon name="webcad" size={20} />Enviar a WebCAD (referencia 3D)</button>}
+        {s.kind === 'drawing' && <button onClick={act(() => import('./cadlink').then((m) => m.sendDrawing()))}><Icon name="webcad" size={20} />Editar el plano en WebCAD</button>}
+        <button onClick={act(() => import('./cadlink').then((m) => m.openWebcad()))}><Icon name="webcad" size={20} />Abrir WebCAD Libre</button>
         {s.kind !== 'drawing' && <button onClick={act(() => void import('./datamgmt').then((m) => m.export3DHtml()))}><Icon name="stl" size={20} />Exportar visor 3D (HTML)</button>}
         {s.kind !== 'drawing' && <button onClick={act(() => void import('./datamgmt').then((m) => m.export3DPdf()))}><Icon name="pdf" size={20} />Exportar ficha PDF 3D (vistas)</button>}
         <hr />

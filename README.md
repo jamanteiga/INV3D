@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.82.1
+## Versión 0.83.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,14 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.83** — enlace con WebCAD Libre (CAD 2D/3D publicado en el mismo sitio, `…/CAD/`)
+- **Boceto desde WebCAD**: en WebCAD, *Colaborar › INV3D › Enviar como boceto* (orden ENVIARBOCETO) manda los objetos elegidos (líneas, arcos, círculos, polilíneas, elipses, splines, puntos y textos; los bloques se descomponen) con un punto base como origen y en el plano XY, XZ o YZ. En INV3D llega como **boceto nuevo** de la pieza abierta (o de una pieza nueva), listo para restringir, acotar y extruir.
+- **Plano a WebCAD**: en un plano, *Exportar › WebCAD › Editar en WebCAD* (o *Archivo › Editar el plano en WebCAD*) abre la hoja en WebCAD como dibujo DXF editable (capas MARCO, VISIBLES, OCULTAS, COTAS, EJES…), para retocarla, añadir P&ID o cajetín y guardarla en DWG/DXF.
+- **Modelo a WebCAD**: en pieza o ensamblaje, *Herramientas › WebCAD › Enviar a WebCAD* (o *Archivo › Enviar a WebCAD*) inserta el modelo en WebCAD como **referencia 3D**: una malla por componente con el color de su material o aspecto, en la capa `INV3D_<nombre>` y agrupada, en vista isométrica.
+- **Usuarios comunes**: WebCAD usa los usuarios de INV3D y la misma sesión (entrar o salir en una aplicación vale para las dos). INV3D publica en el navegador la dirección y la clave pública de su servidor de usuarios; basta abrir INV3D una vez.
+- **Proyecto común**: WebCAD lee la carpeta de trabajo, el proyecto (.fdp) y los ajustes de INV3D (*Colaborar › INV3D › Guardar en el proyecto / Abrir del proyecto / Datos del proyecto*); los DXF que guarda en la subcarpeta de planos aparecen en la carpeta de trabajo de INV3D.
+- Funcionamiento: las dos aplicaciones comparten origen (`jamanteiga.github.io`) y se hablan por el canal del navegador «cad-inv3d» con acuse de recibo a la última pestaña usada; si la otra no está abierta, el envío se deja en IndexedDB y se abre en una pestaña nueva (`#link=`).
 
 **Novedades 0.82** — acceso con usuario y contraseña propios de INV3D
 - **Usuarios propios** (tabla `inv3d_users` en Supabase, independiente de Supabase Auth y de otras apps): contraseñas cifradas (bcrypt), sesiones de 30 días, bloqueo de 5 min tras 5 intentos fallidos.

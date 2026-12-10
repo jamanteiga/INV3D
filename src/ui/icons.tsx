@@ -305,6 +305,7 @@ export const Icons: Record<string, (p: { size?: number }) => JSX.Element> = {
   spring: (p) => <S {...p}><path d="M8 4h16M8 28h16M10 4l12 4-12 4 12 4-12 4 12 4-12 4" stroke={A} /></S>,
   bearing: (p) => <S {...p}><circle cx="16" cy="16" r="12" fill={B} /><circle cx="16" cy="16" r="5" /><circle cx="16" cy="7.5" r="2.3" stroke={A} /><circle cx="24.5" cy="16" r="2.3" stroke={A} /><circle cx="16" cy="24.5" r="2.3" stroke={A} /><circle cx="7.5" cy="16" r="2.3" stroke={A} /></S>,
   epoint: (p) => <S {...p}><circle cx="13" cy="19" r="4.5" fill={A} stroke="none" /><path d="M13 19L25 7" stroke={A} strokeWidth="2.2" /><path d="M25 7l-6 1.2M25 7l-1.2 6" stroke={A} strokeWidth="2.2" /><path d="M4 27h18" /><path d="M13 23.5V27" /></S>,
+  webcad: (p) => <S {...p}><rect x="4" y="6" width="24" height="18" rx="2" /><path d="M4 10h24" /><path d="M8 20l5-6 4 4 3-3 4 5" stroke={A} /><path d="M12 28h8" /></S>,
   shaft: (p) => <S {...p}><path d="M3 13h6v-3h10v-2h6v16h-6v-2H9v-3H3z" fill={B} /><path d="M12 13h5" stroke={A} /></S>,
 };
 
