@@ -983,3 +983,13 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .login-logo { font-size: 26px; font-weight: 700; letter-spacing: 1px; color: var(--accent, #2f6fe0); }
 .login-err { color: #c62828; font-size: 12.5px; margin-bottom: 10px; }
 .login-info { color: #2e7d32; font-size: 12.5px; margin-bottom: 10px; }
+/* catálogo ampliado */
+.cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px 14px; margin: 4px 0 10px; }
+.cx-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.cx-field > span { color: var(--muted, #888); }
+.cx-field select, .cx-field input { width: 100%; }
+.cx-search { width: 100%; margin-bottom: 6px; }
+.cx-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.pick-info.err { color: #d04a3a; }
+.bom-table tr.sel td { background: rgba(80, 160, 90, 0.16); }
+.bom-table tr.warn td { color: #d04a3a; }

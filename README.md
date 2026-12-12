@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.83.0
+## Versión 0.84.0
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,12 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.84** — catálogo ampliado HVAC y Mecánica (*HVAC / Mecánica › Catálogo ampliado*, y en *Crear componente*)
+- **HVAC**: difusor lineal de ranuras, rotacional, tobera, desplazamiento y viga fría; toma exterior antilluvia, rejilla de suelo y boca de extracción; caja VAV/CAV, compuertas antirretorno, de sobrepresión, motorizada y de control de humos (EN 12101-8); ventilador en línea, extractor de cubierta, recuperador de calor, UTA modular por secciones, batería, caja de filtros y campana de cocina; unidades split/VRF interiores y exteriores, línea frigorífica con coquilla y refnet; registro de inspección, lona antivibratoria, toma de medida, conducto de panel de lana de vidrio, textil y EI; naval: seta de ventilación, cuello de cisne, cierre estanco, compuerta A-60 y paso de cubierta. Todos con ePoints que casan con conductos de la misma sección y doble clic para editar.
+- **Selección de VAV y difusores** por caudal y NC, **balance de presiones** por recinto (transferencias y rendijas).
+- **Mecánica**: válvulas de compuerta, globo, bola, mariposa, retención, macho y aguja (ASME B16.10 / EN 558) con volante, palanca, reductor, actuador eléctrico o neumático; filtros en Y y de cesta, purgadores, mirillas y juntas de expansión; soportes (patín, guía, anclaje, abarcón, abrazadera, muelles variable y constante) y **soportes automáticos** por vanos; instrumentación (vaina, manómetro, termómetro, presostato, caudalímetros, válvula de seguridad); tubería de cobre, inox de prensar, PVC, PE, PP-R, multicapa y ranurado con accesorios; PCI (rociadores, BIE, hidrantes, columna seca, puesto de control).
+- **Cálculos**: Hazen-Williams para rociadores/BIE (EN 12845), flexibilidad simplificada (L, Z, lira; B31.3 / EN 13480) y aislamiento RITE de tuberías asociado con medición.
 
 **Novedades 0.83** — enlace con WebCAD Libre (CAD 2D/3D publicado en el mismo sitio, `…/CAD/`)
 - **Boceto desde WebCAD**: en WebCAD, *Colaborar › INV3D › Enviar como boceto* (orden ENVIARBOCETO) manda los objetos elegidos (líneas, arcos, círculos, polilíneas, elipses, splines, puntos y textos; los bloques se descomponen) con un punto base como origen y en el plano XY, XZ o YZ. En INV3D llega como **boceto nuevo** de la pieza abierta (o de una pieza nueva), listo para restringir, acotar y extruir.

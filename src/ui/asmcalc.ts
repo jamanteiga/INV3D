@@ -199,7 +199,7 @@ export function clearanceCheck(occ: string, clear = 25) {
 // ---------- utilidades ----------
 function partFor(doc: PartDoc) { const s = S(); const fn = doc.iProperties.partNumber.replace(/[\\/:*?"<>|]+/g, '_') + '.i3p'; return s.docs.find((d) => d.fileName === fn)?.id ?? s.addDocument('part', doc, fn, false); }
 const nameOf = (pid: string) => (S().docs.find((d) => d.id === pid)?.fileName ?? 'Pieza').replace(/\.i3p$/, '');
-function quatFromBasis(x: V3, y: V3, z: V3): Xform['quat'] {
+export function quatFromBasis(x: V3, y: V3, z: V3): Xform['quat'] {
   const m = [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; const tr = m[0] + m[4] + m[8]; let qx, qy, qz, qw;
   if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; qw = s / 4; qx = (m[7] - m[5]) / s; qy = (m[2] - m[6]) / s; qz = (m[3] - m[1]) / s; }
   else if (m[0] > m[4] && m[0] > m[8]) { const s = Math.sqrt(1 + m[0] - m[4] - m[8]) * 2; qw = (m[7] - m[5]) / s; qx = s / 4; qy = (m[1] + m[3]) / s; qz = (m[2] + m[6]) / s; }

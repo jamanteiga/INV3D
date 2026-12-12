@@ -13,7 +13,7 @@ export interface Occurrence {
   /** Caudal de diseño (m³/h) en terminales HVAC */
   flow?: number;
   /** Generado automáticamente (soportes, aislamiento): se rehace al repetir la orden */
-  tag?: 'support' | 'insulation' | 'penetration';
+  tag?: 'support' | 'insulation' | 'penetration' | 'psupport';
   /** Pieza sobre la que va (pasos por mamparo, aislamiento) */
   host?: string;
   /** Aislamiento de esta pieza (se genera y actualiza solo); en la pieza de aislamiento, su desfase local */

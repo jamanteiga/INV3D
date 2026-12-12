@@ -746,6 +746,8 @@ export const asmActions = {
     const pd = s.docData(o.part) as PartDoc & { hvacSpec?: { kind: string; shape?: string }; pipeSpec?: { kind: string; norm: 'ASME' | 'EN'; size: string; sch?: string; wall?: number; material: string; flStd?: string; rating?: number; flType?: string } };
     const ssp = (pd as { spiroSpec?: import('../core/spiro').SpiroSpec }).spiroSpec;
     if (ssp) { s.open({ kind: 'spiro', sk: ssp.kind, edit: { pid: o.part, spec: ssp, occ } } as never); return; }
+    const csp = (pd as { catxSpec?: { id: string; v: Record<string, number | string> } }).catxSpec;
+    if (csp) { s.open({ kind: 'catx', id: csp.id, edit: { pid: o.part, v: csp.v } }); return; }
     if (pd?.hvacSpec) { s.open({ kind: 'hvac', hk: pd.hvacSpec.kind, edit: { pid: o.part, spec: pd.hvacSpec, occ } } as never); return; }
     if (pd?.pipeSpec) { const p = pd.pipeSpec; s.open({ kind: 'piping', pk: p.kind, norm: p.norm, init: { size: p.size, sch: p.sch, wall: p.wall, material: p.material, flStd: p.flStd, rating: p.rating, flType: p.flType }, edit: { pid: o.part, spec: p, occ } } as never); return; }
     s.open({ kind: 'occprops', occ });

@@ -11,6 +11,12 @@ export const HVAC_MATERIALS = [
   { name: 'Espuma elastomérica', density: 60, color: '#3a3d42' },
   { name: 'Panel sándwich UTA 50 mm (equivalente)', density: 300, color: '#c9ced6' },
   { name: 'Lona flexible / aluminio', density: 300, color: '#c8c8c0' },
+  { name: 'Panel lana de vidrio (conducto autoportante)', density: 70, color: '#d9d2a8' },
+  { name: 'Tejido poliéster (conducto textil)', density: 200, color: '#e8eef4' },
+  { name: 'Silicato cálcico (placa EI)', density: 450, color: '#e6e2d8' },
+  { name: 'Polipropileno PP-R', density: 900, color: '#7fa57a' },
+  { name: 'Multicapa PE-RT/Al/PE-RT', density: 1300, color: '#f0f0ec' },
+  { name: 'Polietileno PE100', density: 960, color: '#2b2d31' },
 ] as const;
 
 /** EN 1505: lados preferentes de conductos rectangulares (mm, dimensiones interiores). */

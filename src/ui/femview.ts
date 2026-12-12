@@ -52,7 +52,7 @@ export function asmFemMesh(s: State): { mesh: MeshData; off: Map<string, number>
   const V: number[] = [], N: number[] = [], T: number[] = [], FG: { start: number; count: number; faceId: number }[] = [];
   const off = new Map<string, number>(), bodies: { start: number; count: number; E: number; rho: number; occ: string }[] = [];
   for (const o of occs) {
-    if (o.suppressed || o.hidden || o.tag === 'insulation' || o.tag === 'support') continue;
+    if (o.suppressed || o.hidden || o.tag === 'insulation' || o.tag === 'support' || o.tag === 'psupport') continue;
     const m = r.occCut?.[o.id]?.mesh ?? r.parts[o.part]?.mesh; if (!m) continue;
     const x = r.xf[o.id] ?? o.xf;
     const v0 = V.length / 3, t0 = T.length;
@@ -73,7 +73,7 @@ export function asmFemOffsets(s: State): Map<string, number> {
   const occs = (r.view?.occurrences ?? s.asm.occurrences) as { id: string; part: string; suppressed?: boolean; hidden?: boolean; tag?: string }[];
   let n = 0;
   for (const o of occs) {
-    if (o.suppressed || o.hidden || o.tag === 'insulation' || o.tag === 'support') continue;
+    if (o.suppressed || o.hidden || o.tag === 'insulation' || o.tag === 'support' || o.tag === 'psupport') continue;
     const m = r.occCut?.[o.id]?.mesh ?? r.parts[o.part]?.mesh; if (!m) continue;
     off.set(o.id, n); n += m.faceGroups.length;
   }

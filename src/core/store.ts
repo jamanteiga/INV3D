@@ -121,6 +121,9 @@ export type Dialog =
   | { kind: 'createcomp' }
   | { kind: 'toolbars' }
   | { kind: 'contentf'; fam: string; size?: string }
+  | { kind: 'catx'; id: string; init?: Record<string, number | string>; edit?: { pid: string; v: Record<string, number | string> } }
+  | { kind: 'catxlib'; cat: 'hvac' | 'mech' }
+  | { kind: 'engcalc'; tab?: string }
   | { kind: 'fastener'; fx: Record<string, unknown> }
   | { kind: 'projto'; mode: 'face' | 'surf' }
   | { kind: 'auxsketch'; init?: { pt?: string; ax?: string } }

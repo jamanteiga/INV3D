@@ -460,7 +460,56 @@ Las versiones se guardan en el navegador y, con carpeta de trabajo, también en 
 - *Archivo › **Exportar ficha PDF 3D (vistas)***: PDF con isométrica, alzado, planta y perfil, datos de la pieza o lista de piezas.
 Un PDF 3D interactivo (U3D/PRC) no se puede generar desde el navegador: el visor HTML hace ese papel.
 ` },
+  { id: 'hvacx', group: 'HVAC', title: 'Catálogo ampliado HVAC: terminales, regulación, equipos, split/VRF, accesorios y naval', body: `
+*HVAC › Catálogo ampliado › Catálogo* (o *Crear componente* en la pestaña HVAC, al final de la lista). Cada elemento tiene sus **ePoints**: las bocas se llaman *Conducto W×H* o *Conducto ØD* y se unen solas con conductos de la misma sección. Si se abre desde una boca libre, el elemento **toma la sección** de esa boca. **Doble clic** sobre el componente vuelve a abrir su diálogo para cambiarlo.
+## Difusión
+- **Difusor lineal de ranuras** (1–6 ranuras, plenum con boca), **rotacional (swirl)**, **tobera** de largo alcance, **desplazamiento** (circular, semicircular, rectangular) y **viga fría** activa/pasiva con conexiones de agua Cu Ø15.
+## Rejillas y bocas
+- **Toma exterior antilluvia** (lamas de 50/100/150 mm y malla), **rejilla de suelo** con caja y **boca de extracción** de disco.
+## Regulación
+- **Caja VAV / CAV** (entrada circular, salida rectangular con caja atenuadora o circular), compuerta **antirretorno**, de **sobrepresión** con contrapeso, **motorizada** (actuador 24/230 V) y de **control de humos** EN 12101-8.
+## Equipos
+- **Ventilador en línea** (circular o en caja), **extractor de cubierta**, **recuperador de calor** (4 bocas), **UTA modular** por secciones (escribe las letras: C compuertas, F filtro, G bolsas, B batería, R placas, T rotativo, V ventilador, S silenciador, H humectador, E vacía), **batería** de agua/DX/eléctrica, **caja de filtros** y **campana de cocina**.
+## Split / VRF
+- **Unidad interior** (mural, cassette, conductos, suelo-techo), **unidad exterior** (split o VRF por módulos), **línea frigorífica** líquido + gas con su coquilla (diámetros por capacidad) y **derivación refnet**. Las conexiones de cobre se llaman *Tubo Cu ØX* y casan entre sí.
+## Accesorios de conducto
+- **Registro de inspección** (EN 12097), **lona antivibratoria**, **toma de medida**, conducto de **panel de lana de vidrio**, **textil** y **resistente al fuego EI** (chapa + placas de silicato, que se colocan juntas).
+## Naval
+- **Seta de ventilación** (brazolas 450/760/900 mm), **cuello de cisne** con cierre de flotador o clapeta, **cierre estanco** con tapa y trincas, **compuerta A-60** y **paso de cubierta / mamparo**.
+## Selección y balance
+*HVAC › Catálogo ampliado › Selección VAV / difusores* y *Balance de presiones*:
+- **VAV**: con el caudal máximo, el mínimo y el NC admisible propone el diámetro (rango regulable y ruido radiado orientativo) y crea la caja.
+- **Difusores**: por tipo, caudal, número y NC, da velocidad de cuello, NC estimado y alcance; crea el difusor elegido.
+- **Balance de presiones**: recintos con impulsión, extracción, rendijas (cm²) y presión objetivo, y transferencias entre recintos; calcula el caudal neto, la presión resultante (Q = 0,827·A·√Δp) y el caudal que falta. Exporta a CSV.
+Los niveles sonoros son orientativos: confírmalos con el catálogo del fabricante.
+` },
+  { id: 'mechx', group: 'Mecánica', title: 'Válvulas, accesorios de línea, soportes, instrumentación, otros materiales y PCI', body: `
+*Mecánica › Catálogo ampliado* (o *Crear componente* en la pestaña Mecánica). Al abrirlo desde el extremo de una tubería toma su **norma, tamaño y clase/PN**. **Doble clic** sobre el componente vuelve a abrir su diálogo.
+## Válvulas
+- Compuerta, globo, bola, mariposa (wafer), retención, macho y aguja; extremos con **bridas**, **para soldar** o **roscados**; accionamiento **manual** (volante o palanca), **reductor**, **eléctrico** o **neumático**.
+- Longitud entre caras **ASME B16.10** (clase 150 y 300; 600+ orientativa) o **EN 558** (series 1, 14, 15 y 20). Los extremos con brida tienen el ePoint *Cara brida …* y casan con bridas y juntas del mismo tamaño y clase.
+## Accesorios de línea
+- **Filtro en Y y de cesta**, **purgadores** (termodinámico, boya, cubeta invertida, termostático), **mirillas**, **juntas de expansión** axial, angular y de goma.
+## Soportes
+- **Patín, guía, anclaje, abarcón, abrazadera con varilla, muelle variable y constante** (origen en el eje del tubo, apoyando hacia −Y).
+- **Soportes automáticos** (*Catálogo ampliado › Soportes automáticos*): recorre los tubos rectos y reparte soportes con el vano máximo (acero ASME B31.1 / MSS SP-58; cobre, inox, plásticos y multicapa con los suyos); los verticales llevan abrazadera. Se rehacen al repetir y se pueden quitar.
+## Instrumentación
+- **Vaina termométrica**, **manómetro** (sifón y válvula), **termómetro**, **presostato**, **caudalímetro** (electromagnético, vórtex, ultrasónico, placa de orificio) y **válvula de seguridad** (salida dos tamaños mayor).
+## Otros materiales
+- **Cobre** EN 1057, **inoxidable de prensar** EN 10312, **PVC** EN 1452, **PE100**, **PP-R**, **multicapa** y **acero ranurado**: tubo, codos 90°/45°, te, manguito/acoplamiento ranurado, reducción y tapón. Los extremos se llaman *Tubo Cu Ø22*, *Tubo PE Ø63*… y casan dentro del mismo sistema.
+## Protección contra incendios
+- **Rociadores** (colgante, montante, pared, oculto; K57–K363), **BIE 25/45**, **hidrantes** de columna y arqueta, **toma de columna seca** y **puesto de control** (húmedo, seco, preacción, diluvio).
+- **Hazen-Williams**: demanda del rociador más desfavorable por riesgo EN 12845 (densidad, área, K) y presión necesaria tramo a tramo (p = 6,05·10⁵·L·Q^1,85/(C^1,85·d^4,87), desnivel y longitud equivalente).
+## Flexibilidad
+- Configuración **en L, en Z o lira**, material (acero al carbono, 316L, cobre), Ø, espesor, radio del codo y temperaturas: dilatación, **fuerza y momento en anclajes**, tensión S<sub>E</sub> con el SIF del codo y comparación con **S<sub>A</sub> = f·(1,25·Sc + 0,25·Sh)** (B31.3; EN 13480 análogo); da la longitud mínima del tramo flector. Método simplificado (voladizo guiado).
+## Aislamiento RITE de tuberías
+- Espesores de **RITE IT 1.2.4.2.1** por Ø exterior y temperatura (calientes y fríos, interior y exterior) con corrección por **λ**; **Aislar todas las tuberías** (o la rama seleccionada) crea coquillas asociadas en tubos y codos, y la **medición** da metros, m² y m³ por Ø y espesor (CSV).
+` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.84
+- **Catálogo ampliado HVAC**: difusores lineales, rotacionales, toberas, desplazamiento y vigas frías; toma exterior, rejilla de suelo y boca de extracción; VAV/CAV y compuertas antirretorno, sobrepresión, motorizadas y de humos; ventilador en línea, extractor de cubierta, recuperador, UTA modular, batería, caja de filtros y campana; split/VRF con líneas frigoríficas y refnet; registros, lonas, tomas, panel de lana de vidrio, textil y EI; naval (setas, cuellos de cisne, cierres estancos, A-60, pasos de cubierta). Ver [[hvacx|Catálogo ampliado HVAC]].
+- **Selección de VAV y difusores** por caudal y ruido y **balance de presiones** por recinto.
+- **Mecánica**: válvulas ASME B16.10 / EN 558 con actuador, filtros, purgadores, mirillas, juntas de expansión, soportes (y **soportes automáticos** por vanos), instrumentación, cobre / inox prensar / PVC / PE / PP-R / multicapa / ranurado, PCI con **Hazen-Williams**, **flexibilidad** simplificada y **aislamiento RITE** de tuberías con medición. Ver [[mechx|Válvulas, soportes, materiales y PCI]].
 ## 0.81.2
 - **Juntas en Mecánica › Añadir / Crear componente**: grupo *Juntas* con plana EN 1514-1, espirometálica EN 1514-2, plana ASME B16.21 y espirometálica ASME B16.20, con el tamaño (NPS · Clase o DN · PN) de la brida elegida. La junta tiene un ePoint en cada cara: queda **apoyada contra la cara de la brida** (antes salía metida en ella) y la brida siguiente se une a su otra cara. También tornillería ASME (tornillo, espárrago, tuerca 2H, arandela F436).
 ## 0.81.1
@@ -547,6 +596,8 @@ export const TIPS: Record<string, string> = {
   hvaclink: 'En HVAC › 6 · Componentes, «Exportar a INV3D» crea la pieza aquí; el espirotubo llega paramétrico.',
   whatsnew: 'Lo último: empaquetar, bóveda con check-in/check-out y visor 3D HTML.',
   datamgmt: 'Pack and go, bóveda y exportación 3D.',
+  hvacx: 'Difusión, regulación, equipos, split/VRF, accesorios, naval, selección y balance.',
+  mechx: 'Válvulas, accesorios, soportes, instrumentación, materiales, PCI, flexibilidad y RITE.',
   simadv: 'Ensamblaje a tensiones, modal y simulación dinámica.',
   drwauto: 'Cotas automáticas, lista de cortes y vista explosionada.',
   partadv: 'Guía y línea central, torsión, cuerpos, vaciado por cara y empalme cara a cara.',

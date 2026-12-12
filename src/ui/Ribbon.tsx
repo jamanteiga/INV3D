@@ -348,6 +348,13 @@ export default function Ribbon() {
               <Small icon="hduct" label="Conducto estanco" onClick={() => s.open({ kind: 'spiro', sk: 'tubeTight' })} title="Conducto circular estanco de acero (TABLE 4U-2) y codos de 90°/45° radio corto para soldadura a tope (TABLE 4V-2) — no es espirotubo" />
             </Col>
           </Group>
+          <Group label="Catálogo ampliado">
+            <Big icon="content" label="Catálogo" onClick={() => s.open({ kind: 'catxlib', cat: 'hvac' })} title="Difusores lineales, rotacionales, toberas, desplazamiento y vigas frías; rejillas exteriores, de suelo y bocas de extracción; VAV/CAV y compuertas antirretorno, sobrepresión, motorizadas y de humos; ventiladores, extractores, recuperadores, UTA modular, baterías, filtros y campanas; split/VRF con líneas y refnet; registros, lonas, tomas, panel de lana de vidrio, textil y EI; naval (setas, cuellos de cisne, cierres estancos, A-60, pasos de cubierta)" />
+            <Col>
+              <Small icon="hcalc" label="Selección VAV / difusores" onClick={() => s.open({ kind: 'engcalc', tab: 'vav' })} title="Elige el tamaño de caja VAV y de difusor por caudal y nivel sonoro (NC)" />
+              <Small icon="calc" label="Balance de presiones" onClick={() => s.open({ kind: 'engcalc', tab: 'bal' })} title="Caudal neto y presión de cada recinto (impulsión, extracción, transferencias y rendijas)" />
+            </Col>
+          </Group>
                     <Group label="Cálculo"><Big icon="hcalc" label="Dimensionar" onClick={() => s.open({ kind: 'ductcalc' })} title="Dimensionado de conductos por pérdida de carga o velocidad (Darcy-Weisbach / Colebrook)" /></Group>
         </>); })()}
         {cur === 'pipe' && (<>
@@ -394,6 +401,20 @@ export default function Ribbon() {
               <Small icon="pflange" label="Junta EN" onClick={() => s.open({ kind: 'contentf', fam: 'gkenflat' })} title="EN 1514-1 plana · EN 1514-2 espirometálica" />
               <Small icon="pflange" label="Junta ASME" onClick={() => s.open({ kind: 'contentf', fam: 'gkasflat' })} title="ASME B16.21 plana · B16.20 espirometálica" />
             </Col>
+          </Group>
+          <Group label="Catálogo ampliado">
+            <Big icon="content" label="Catálogo" onClick={() => s.open({ kind: 'catxlib', cat: 'mech' })} title="Válvulas (ASME B16.10 / EN 558) con actuador, filtros, purgadores, mirillas, juntas de expansión, soportes, instrumentación, cobre / inox prensar / PVC / PE / PP-R / multicapa / ranurado y protección contra incendios" />
+            <Col>
+              <Small icon="pflange" label="Válvula" onClick={() => s.open({ kind: 'catx', id: 'valve' })} title="Compuerta, globo, bola, mariposa, retención, macho y aguja; manual, reductor, eléctrica o neumática" />
+              <Small icon="pipe" label="Otros materiales" onClick={() => s.open({ kind: 'catx', id: 'xpipe' })} title="Cobre, inoxidable de prensar, PVC, PE, PP-R, multicapa y acero ranurado con sus accesorios" />
+              <Small icon="content" label="Soporte" onClick={() => s.open({ kind: 'catx', id: 'psupport' })} title="Patín, guía, anclaje, abarcón, abrazadera, muelle variable y constante" />
+            </Col>
+            <Col>
+              <Small icon="content" label="Soportes automáticos" disabled={k !== 'assembly'} onClick={() => s.open({ kind: 'engcalc', tab: 'psup' })} title="Coloca soportes en los tubos rectos según los vanos máximos de la norma" />
+              <Small icon="shell" label="Aislamiento RITE" onClick={() => s.open({ kind: 'engcalc', tab: 'pins' })} title="Espesores RITE IT 1.2.4.2.1 por diámetro y temperatura, aislamiento asociado de tuberías y medición" />
+              <Small icon="hcalc" label="Hazen-Williams" onClick={() => s.open({ kind: 'engcalc', tab: 'hw' })} title="Rociadores y BIE: demanda por riesgo (EN 12845) y presión necesaria por tramos" />
+            </Col>
+            <Col><Small icon="calc" label="Flexibilidad" onClick={() => s.open({ kind: 'engcalc', tab: 'flex' })} title="Dilatación térmica en L, Z o lira: fuerzas en anclajes y tensión frente al rango admisible (B31.3 / EN 13480)" /></Col>
           </Group>
           <Group label="Redes y cálculo a presión">
             <Big icon="pipe" label="Red de tuberías" disabled={k !== 'assembly'} onClick={() => s.open({ kind: 'pipenet' })} title={k === 'assembly' ? 'Trazado, dimensionado, pérdidas, espesores, PED, vanos, generación e isométrico' : 'Disponible en un ensamblaje'} />

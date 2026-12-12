@@ -1,4 +1,6 @@
 // Diálogos de Anotar, Inspeccionar, Herramientas, Administrar y Entornos (pieza).
+import { HVAC_X } from '../core/catx';
+import { MECH_X } from '../core/catxm';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../core/store';
 import { Icon } from './icons';
@@ -736,6 +738,12 @@ function catOfPart(d: PartDoc | null): 'hvac' | 'mech' | null {
   return null;
 }
 const CAT_LS = 'inv3d.createCat';
+/** Catálogo ampliado dentro de Crear componente: los elementos que toman la sección/tubería de referencia la reciben */
+function XGroups({ cat, go, init }: { cat: 'hvac' | 'mech'; go: (d: never) => void; init?: Record<string, string | number> }) {
+  const items = cat === 'hvac' ? HVAC_X : MECH_X; const groups = [...new Set(items.map((x) => x.grp))];
+  return <>{groups.map((g) => (<div key={g}><div className="plabel">{g}</div>
+    <div className="cc-grid">{items.filter((x) => x.grp === g).map((x) => <button key={x.id} className="btn" title={x.hint ?? ''} onClick={() => go({ kind: 'catx', id: x.id, init: x.takes ? init : undefined } as never)}>{x.name.replace(/ \(.*\)$/, '')}</button>)}</div></div>))}</>;
+}
 
 /** Crear componente: centro de contenido HVAC o Mecánica (o pieza modelada) para la geometría elegida */
 type PipeSpecLite = { kind: string; norm: string; size: string; size2?: string; sch?: string; wall?: number; wall2?: number; material: string; flStd?: string; rating?: number; flType?: string };
@@ -815,6 +823,7 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
         <div className="cc-grid">
           {([['Conducto estanco', 'tubeTight'], ['Codo 90° a tope', 'elbowBW90'], ['Codo 45° a tope', 'elbowBW45']] as const).map(([l, k]) => <B key={l} l={l} d={{ kind: 'spiro', sk: k, ...(F?.m ? { D: F.m.D } : {}) } as never} />)}
         </div>
+        <XGroups cat="hvac" go={go} init={F?.m ? { sh: F.m.shape === 'round' ? 'round' : 'rect', W: Math.round(F.m.W), H: Math.round(F.m.H), D: Math.round(F.m.D || F.m.W) } : undefined} />
       </>) : (<>
         {(ps?.norm === 'EN' ? ['EN', 'ASME'] as const : ['ASME', 'EN'] as const).map((n) => (<div key={n}>
           <div className="plabel">Tubería {n === 'ASME' ? 'ASME (B16.5, B16.9, B16.11)' : 'EN (EN 1092-1, EN 10253)'}</div>
@@ -839,6 +848,7 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
           <B l="Tuerca ASME 2H" d={{ kind: 'contentf', fam: 'asmenut' } as never} />
           <B l="Arandela F436" d={{ kind: 'contentf', fam: 'f436' } as never} />
         </div>
+        <XGroups cat="mech" go={go} init={ps ? { norm: ps.norm, size: ps.size, ...(ps.rating ? { rat: String(ps.rating) } : {}) } : undefined} />
       </>)}
       <div className="modal-btns">
         <button className="btn" onClick={() => { useStore.setState({ createTarget: null, createCat: null }); onClose(); void import('./actions').then((m) => m.asmActions.createPart()); }}>Modelar pieza nueva en contexto</button>

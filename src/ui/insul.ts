@@ -7,6 +7,7 @@ import { MATERIALS, type PartDoc, type V3 } from '../core/doc';
 import { makeHvacPart, autoT, type HvacSpec } from '../core/hvac';
 import { partFor } from './hvacops';
 import { isPreInsulated } from '../core/spiro';
+import { G, xdoc } from '../core/catx';
 
 const S = () => useStore.getState();
 export type InsType = NonNullable<Occurrence['ins']>['type'];
@@ -40,6 +41,23 @@ function insPart(pid: string, ins: NonNullable<Occurrence['ins']>): { pid: strin
       const d = makeHvacPart(isp);
       return { pid: partFor(fin(d, `Aislamiento ${T.name} codo ${sp.angle ?? 90} ${sz} e=${e}`, `${T.name}${T.clad ? ' · ' + T.clad : ''} de ${e} mm, codo ${sz} ${sp.angle ?? 90}°`)), off: [0, 0, 0], area: (per(inner ? 0 : 2 * t) * Rc * ((sp.angle ?? 90) * Math.PI) / 180) / 1e6, out: (per(inner ? 0 : 2 * t + 2 * e) * Rc * ((sp.angle ?? 90) * Math.PI) / 180) / 1e6 };
     } catch { /* geometría imposible: envolvente */ }
+  }
+  // tubería: coquilla sobre tubos rectos y codos (acero ASME/EN y otros materiales)
+  {
+    const pd = S().docData(pid) as (PartDoc & { pipeSpec?: { kind: string }; xpipe?: { pc: string; od: number; L: number; R?: number; a?: number; z0?: number } }) | null;
+    const P = (n: string) => { const p = pd?.parameters.find((x) => x.name === n); return p ? parseFloat(p.expr) : NaN; };
+    const isP = pd?.pipeSpec?.kind === 'pipe' || pd?.xpipe?.pc === 'pipe', isE = pd?.pipeSpec?.kind === 'elbow' || (!!pd?.xpipe?.R && !!pd?.xpipe?.a);
+    const OD = pd?.xpipe ? pd.xpipe.od : P('OD');
+    if (pd && OD > 0 && (isP || isE)) {
+      const b = new G();
+      if (isP) { const L = pd.xpipe ? pd.xpipe.L : P('L'); b.cylZ('Coquilla', OD + 2 * e, 0, L, OD);
+        const d = xdoc('mech', 'coquilla', {}, `Coquilla ${T.name} Ø${+OD.toFixed(1)} e=${e} L=${L}`, `${T.name}${T.clad ? ' · ' + T.clad : ''} de ${e} mm sobre tubo Ø${+OD.toFixed(1)} · L ${L}`, T.mat, b, []); delete (d as { catxSpec?: unknown }).catxSpec;
+        return { pid: partFor(d), off: [0, 0, 0], area: Math.PI * OD * L / 1e6, out: Math.PI * (OD + 2 * e) * L / 1e6 }; }
+      const R = pd.xpipe?.R ?? P('R'), a = pd.xpipe?.a ?? P('ang'), z0 = pd.xpipe?.z0 ?? 0;
+      b.bend('Coquilla', OD + 2 * e, OD, R, a, z0);
+      const d = xdoc('mech', 'coquilla', {}, `Coquilla codo ${a} ${T.name} Ø${+OD.toFixed(1)} R${+R.toFixed(1)} e=${e}`, `${T.name} de ${e} mm sobre codo ${a}° Ø${+OD.toFixed(1)}`, T.mat, b, []); delete (d as { catxSpec?: unknown }).catxSpec;
+      const Lc = R * a * Math.PI / 180; return { pid: partFor(d), off: [0, 0, 0], area: Math.PI * OD * Lc / 1e6, out: Math.PI * (OD + 2 * e) * Lc / 1e6 };
+    }
   }
   // resto (transiciones, tes, compuertas, plenums, codos rectos…): funda rectangular sobre la caja de la pieza (eje Z local)
   const m = S().asmResult?.parts[pid]?.mesh; if (!m) return null;
