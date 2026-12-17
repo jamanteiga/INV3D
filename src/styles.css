@@ -211,7 +211,7 @@ code, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 
 /* ---------- Modales ---------- */
 .modal-shade { position: fixed; inset: 0; z-index: 50; background: rgba(15, 22, 30, 0.35); display: grid; place-items: center; padding: 16px; }
-.modal { width: min(460px, 100%); max-height: calc(100% - 32px); background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.modal { width: min(460px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); min-height: 0; background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .modal.wide { width: min(760px, 100%); }
 .modal-shade.nb { background: transparent; pointer-events: none; }
 .modal-shade.nb .modal { pointer-events: auto; }
@@ -993,3 +993,11 @@ body { text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
 .pick-info.err { color: #d04a3a; }
 .bom-table tr.sel td { background: rgba(80, 160, 90, 0.16); }
 .bom-table tr.warn td { color: #d04a3a; }
+
+/* Crear componente: más columnas y botones compactos para que quepa en pantallas bajas */
+.modal.ccdlg { width: min(1100px, calc(100vw - 32px)); }
+.modal.ccdlg .cc-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px; margin: 0 0 4px; }
+.modal.ccdlg .cc-grid .btn { padding: 3px 6px; line-height: 1.2; min-height: 0; }
+.modal.ccdlg .plabel { margin: 2px 0 1px; }
+.modal.ccdlg .modal-body { gap: 6px; }
+@media (max-height: 820px) { .modal.ccdlg .cc-tabs button span { display: none; } .modal.ccdlg .cc-tabs button { padding: 4px 8px; } }

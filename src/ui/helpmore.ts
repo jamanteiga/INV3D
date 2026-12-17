@@ -506,6 +506,8 @@ Los niveles sonoros son orientativos: confírmalos con el catálogo del fabrican
 - Espesores de **RITE IT 1.2.4.2.1** por Ø exterior y temperatura (calientes y fríos, interior y exterior) con corrección por **λ**; **Aislar todas las tuberías** (o la rama seleccionada) crea coquillas asociadas en tubos y codos, y la **medición** da metros, m² y m³ por Ø y espesor (CSV).
 ` },
   { id: 'whatsnew', group: 'Empezar', title: 'Novedades recientes', body: `
+## 0.84.1
+- Los cuadros de diálogo caben siempre en la pantalla: altura limitada a la ventana con desplazamiento interior; *Crear componente* más ancho y compacto.
 ## 0.84
 - **Catálogo ampliado HVAC**: difusores lineales, rotacionales, toberas, desplazamiento y vigas frías; toma exterior, rejilla de suelo y boca de extracción; VAV/CAV y compuertas antirretorno, sobrepresión, motorizadas y de humos; ventilador en línea, extractor de cubierta, recuperador, UTA modular, batería, caja de filtros y campana; split/VRF con líneas frigoríficas y refnet; registros, lonas, tomas, panel de lana de vidrio, textil y EI; naval (setas, cuellos de cisne, cierres estancos, A-60, pasos de cubierta). Ver [[hvacx|Catálogo ampliado HVAC]].
 - **Selección de VAV y difusores** por caudal y ruido y **balance de presiones** por recinto.

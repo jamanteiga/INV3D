@@ -12,6 +12,7 @@ export function restoreDlg(el: HTMLElement | null) {
 function clamp(el: HTMLElement) {
   const r = el.getBoundingClientRect(); let x = Number(el.dataset.dx ?? 0), y = Number(el.dataset.dy ?? 0);
   if (r.top < 0) y -= r.top; if (r.top > innerHeight - 40) y -= r.top - (innerHeight - 40);
+  else if (r.bottom > innerHeight && r.top > 0) y -= Math.min(r.top, r.bottom - innerHeight);
   if (r.width <= innerWidth) { if (r.left < 0) x -= r.left; else if (r.right > innerWidth) x -= r.right - innerWidth; }
   else { if (r.right < 80) x += 80 - r.right; if (r.left > innerWidth - 80) x -= r.left - (innerWidth - 80); }
   apply(el, x, y);
@@ -19,6 +20,7 @@ function clamp(el: HTMLElement) {
 let installed = false;
 export function installDlgDrag() {
   if (installed) return; installed = true;
+  window.addEventListener('resize', () => document.querySelectorAll(SEL).forEach((el) => { if (!(el as HTMLElement).classList.contains('confirm')) clamp(el as HTMLElement); }));
   document.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const t = e.target as HTMLElement;

@@ -3,7 +3,7 @@
 CAD paramétrico 3D libre en el navegador.
 Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor Three.js, interfaz React.
 
-## Versión 0.84.0
+## Versión 0.84.1
 
 | Entorno | Qué hace |
 | --- | --- |
@@ -28,6 +28,9 @@ Núcleo geométrico OpenCascade (vía [replicad](https://replicad.xyz)), visor T
 | **Intercambio** | Proyectos propios `.fdp` (directorio de trabajo y subdirectorios), lectura de `.ipj`, miniatura y propiedades de `.ipt/.iam/.idw/.ipn`, visor `.dwg` (LibreDWG) y `.dxf`, regla VB.NET de exportación a STEP/DWG |
 
 **Barra de vista** en la parte superior del área gráfica de pieza y ensamblaje: zoom para ajustar, **zoom encuadre**, **vista anterior**, **vista de sección** (plano frontal, superior o lateral con desfase e inversión), orientación (6 vistas, isométrica, dimétrica, trimétrica, normal al boceto), **estilo de visualización** (sombreado con aristas, sombreado, sin líneas ocultas, líneas ocultas visibles, alámbrico), ocultar/mostrar (planos y ejes de trabajo, bocetos, triedro, cubo de vistas, aristas) y **escena** (fondo); se recuerda entre sesiones.
+
+**Novedades 0.84.1**
+- **Los cuadros de diálogo caben siempre en la pantalla** (cualquier monitor o resolución): altura limitada a la ventana con desplazamiento interior; *Crear componente* más ancho y compacto (más columnas). Al cambiar el tamaño de la ventana o arrastrar un cuadro, se recoloca para que no quede cortado.
 
 **Novedades 0.84** — catálogo ampliado HVAC y Mecánica (*HVAC / Mecánica › Catálogo ampliado*, y en *Crear componente*)
 - **HVAC**: difusor lineal de ranuras, rotacional, tobera, desplazamiento y viga fría; toma exterior antilluvia, rejilla de suelo y boca de extracción; caja VAV/CAV, compuertas antirretorno, de sobrepresión, motorizada y de control de humos (EN 12101-8); ventilador en línea, extractor de cubierta, recuperador de calor, UTA modular por secciones, batería, caja de filtros y campana de cocina; unidades split/VRF interiores y exteriores, línea frigorífica con coquilla y refnet; registro de inspección, lona antivibratoria, toma de medida, conducto de panel de lana de vidrio, textil y EI; naval: seta de ventilación, cuello de cisne, cierre estanco, compuerta A-60 y paso de cubierta. Todos con ePoints que casan con conductos de la misma sección y doble clic para editar.

@@ -783,7 +783,7 @@ export function CreateCompDialog({ onClose }: { onClose: () => void }) {
   const gk = ps?.kind === 'flange' && ps.rating ? (ps.norm === 'ASME' ? { as: `NPS ${ps.size} · Clase ${ps.rating}`, en: undefined } : { en: `DN${ps.size} · PN${ps.rating}`, as: undefined }) : null;
   const cancel = () => { useStore.setState({ createTarget: null, createCat: null }); onClose(); };
   return (
-    <Modal title={`Crear componente · ${cat === 'hvac' ? 'HVAC' : 'Mecánica'}`} onClose={cancel} wide>
+    <Modal title={`Crear componente · ${cat === 'hvac' ? 'HVAC' : 'Mecánica'}`} onClose={cancel} cls="ccdlg">
       <div className="pick-info">{T ? <>Se restringirá a: <b>{T.label}</b> {T.ep ? '(ePoint)' : ''}</> : <>Sin geometría de referencia: se colocará con el ratón.</>}
         {' '}<button className="btn sm" onClick={() => { onClose(); useStore.setState({ createTarget: null }); void import('./actions').then((m) => m.asmActions.createComponent(cat)); }}>Cambiar</button></div>
       {F && (<div className="cc-turn">
